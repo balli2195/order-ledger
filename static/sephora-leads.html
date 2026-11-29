@@ -67,6 +67,14 @@
   #catTable tbody tr { cursor: default; }
   #qTable .prod { min-width: 200px; max-width: 300px; white-space: normal; }
   #qTable td { vertical-align: top; }
+  /* 19 columns: tighter cells and two-line FBA headers keep the Approve / Reject buttons on screen (Nov 29 2026) */
+  #qTable th, #qTable td { padding-left: 8px; padding-right: 8px; }
+  #qTable th.fba-h { white-space: normal; line-height: 1.2; }
+  /* On a narrow window the table scrolls sideways inside its box (the header still sticks), and the action buttons stay in view */
+  #queue .table-wrap { overflow: auto; max-height: calc(100vh - 230px); }
+  #qTable th:last-child, #qTable td:last-child { position: sticky; right: 0; background: var(--panel); }
+  #qTable th:last-child { z-index: 3; }
+  #qTable td:last-child { box-shadow: -8px 0 10px -8px rgba(20,16,10,.18); }
   #catTable .prod { min-width: 220px; max-width: 320px; white-space: normal; }
   #catTable .mk { white-space: nowrap; }
   #catTable .mk .btn { padding: 2px 7px; font-size: 12px; }
@@ -290,8 +298,8 @@
       <th class="num sortable" data-qs="roi" title="Click to sort: high first, low first, then newest first">ROI now${arrow('roi')}</th>
       <th class="num sortable" data-qs="score" title="Lead Score band and predicted ROI. Click to sort.">Lead Score${arrow('score')}</th>
       <th class="num sortable" data-qs="sold">Sold/mo${arrow('sold')}</th><th class="num">FBA offers</th>
-      <th class="num sortable" data-qs="fba_avail" title="Your FBA stock available to sell on Amazon, all SKUs of this ASIN (read daily)">FBA available${arrow('fba_avail')}</th>
-      <th class="num sortable" data-qs="fba_inb" title="Units inbound to Amazon (working, shipped, receiving), all SKUs of this ASIN (read daily)">Inbound${arrow('fba_inb')}</th>
+      <th class="num sortable fba-h" data-qs="fba_avail" title="Your FBA stock available to sell on Amazon, all SKUs of this ASIN (read daily)">FBA available${arrow('fba_avail')}</th>
+      <th class="num sortable fba-h" data-qs="fba_inb" title="Units inbound to Amazon (working, shipped, receiving), all SKUs of this ASIN (read daily)">Inbound${arrow('fba_inb')}</th>
       <th>Notes</th><th>${decided ? 'Decision' : ''}</th>
       </tr></thead><tbody>${rows.map(qRow).join('')}</tbody></table></div>` : '';
     $('#queueEmpty').classList.toggle('hidden', rows.length > 0);
