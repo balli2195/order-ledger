@@ -73,6 +73,9 @@
   #qTable th.fba-h { white-space: normal; line-height: 1.2; }
   #qTable td.found-d { white-space: normal; min-width: 72px; }
   #qTable .sl-acts { min-width: 0; }
+  .sl-bought { font-size: 12px; margin-top: 4px; }
+  .sl-hist { font-size: 12px; margin-top: 4px; }
+  .sl-hist-row { padding: 1px 0; color: var(--muted); }
   #catTable .prod { min-width: 220px; max-width: 320px; white-space: normal; }
   #catTable .mk { white-space: nowrap; }
   #catTable .mk .btn { padding: 2px 7px; font-size: 12px; }
@@ -241,6 +244,15 @@
       ${rej}
       <button class="btn small ghost danger" data-act="wrong" data-id="${esc(c.id)}" title="This Sephora product isn't the Amazon listing; it won't be suggested again">Wrong match</button></div>`;
   }
+  // Last time this ASIN was bought, and its purchase history (ledger orders; Nick, Nov 29 2026). Under the product name
+  // so the table keeps its columns.
+  function purchaseLine(c) {
+    const p = c.purchases;
+    if (!p || !p.count) return '<div class="sl-bought muted">Not bought before</div>';
+    const hist = (p.history || []).map((h) => `<div class="sl-hist-row">${esc(fmtDate(h.date))} · ${esc(h.store || '')}${h.order_ref ? ` · ${esc(h.order_ref)}` : ''} · ${num(h.qty)} × ${h.cost == null ? '—' : money(h.cost)}</div>`).join('');
+    return `<div class="sl-bought">Last bought <b>${esc(fmtDate(p.last))}</b> · ${num(p.count)} order${p.count === 1 ? '' : 's'}, ${num(p.units)} units</div>
+      <details><summary class="muted">Purchase history</summary><div class="sl-hist">${hist}${p.count > (p.history || []).length ? `<div class="muted">Newest ${(p.history || []).length} of ${num(p.count)}</div>` : ''}</div></details>`;
+  }
   function qRow(c) {
     const list = listPrice(c);
     const sephora = c.on_sale && c.sale_price != null ? `<span class="sl-strike">${list}</span>${money(c.sale_price)}` : list;
@@ -252,7 +264,7 @@
     return `<tr data-card="${esc(c.id)}">
       <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
-      <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}</td>
+      <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${purchaseLine(c)}</td>
       <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
       <td class="num"><b>${money(c.cost)}</b></td>
       <td class="num">${sephora}</td>

@@ -543,9 +543,48 @@ async def list_candidates(status: str | None = None, since: str | None = None, l
         rows = [jsonable(dict(r)) for r in await cur.fetchall()]
     # FBA stock and inbound for each suggestion's ASIN (daily read of the whole account; see app/fba_stock.py)
     stock = await fba_stock.rollup([r.get("asin") for r in rows])
+    purchases = await purchases_for([r.get("asin") for r in rows])
     for r in rows:
         r["fba"] = stock.get(r.get("asin"))
+        r["purchases"] = purchases.get(r.get("asin"))
     return {"candidates": rows, "count": len(rows)}
+
+
+PURCHASE_HISTORY_MAX = 50
+
+
+async def purchases_for(asins: list) -> dict:
+    """Purchases of each ASIN from the ledger (orders and their lines), newest first.
+
+    {ASIN: {last: 'YYYY-MM-DD', count, units, history: [{date, store, order_ref, qty, cost}] (newest 50)}}
+    """
+    asins = sorted({a for a in (str(x or "").strip().upper() for x in asins) if a})
+    if not asins:
+        return {}
+    async with db.pool.connection() as conn:
+        cur = await conn.execute(
+            """SELECT upper(oi.asin) AS asin, o.order_date, o.store, o.order_ref, oi.qty_ordered, oi.cost_per_unit
+               FROM order_items oi JOIN orders o ON o.id = oi.order_id
+               WHERE upper(oi.asin) = ANY(%s)
+               ORDER BY o.order_date DESC, o.created_at DESC""",
+            (asins,),
+        )
+        rows = [dict(r) for r in await cur.fetchall()]
+    out: dict = {}
+    for r in rows:
+        p = out.setdefault(r["asin"], {"last": None, "count": 0, "units": 0, "history": []})
+        d = r["order_date"].isoformat() if r["order_date"] else None
+        if p["last"] is None or (d and d > p["last"]):
+            p["last"] = d
+        p["count"] += 1
+        p["units"] += int(r["qty_ordered"] or 0)
+        if len(p["history"]) < PURCHASE_HISTORY_MAX:
+            p["history"].append({
+                "date": d, "store": r["store"], "order_ref": r["order_ref"],
+                "qty": int(r["qty_ordered"] or 0),
+                "cost": float(r["cost_per_unit"]) if r["cost_per_unit"] is not None else None,
+            })
+    return jsonable(out)
 
 
 MISMATCH_KINDS =("wrong", "held", "rejected")
