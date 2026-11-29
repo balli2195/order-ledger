@@ -544,13 +544,46 @@ async def list_candidates(status: str | None = None, since: str | None = None, l
     # FBA stock and inbound for each suggestion's ASIN (daily read of the whole account; see app/fba_stock.py)
     stock = await fba_stock.rollup([r.get("asin") for r in rows])
     purchases = await purchases_for([r.get("asin") for r in rows])
+    in_leads = await leads_for([r.get("asin") for r in rows])
     for r in rows:
         r["fba"] = stock.get(r.get("asin"))
         r["purchases"] = purchases.get(r.get("asin"))
+        r["in_leads"] = in_leads.get(r.get("asin"))
     return {"candidates": rows, "count": len(rows)}
 
 
 PURCHASE_HISTORY_MAX = 50
+
+
+async def leads_for(asins: list) -> dict:
+    """Lead rows already in the Leads table for each ASIN (any quantity), newest first.
+
+    {ASIN: {count, latest: {id, date, qty_ordered, buy_qty, cost, sourced_by, store}}}. Matched by ASIN only, so a
+    lead for another product on the same ASIN also shows.
+    """
+    asins = sorted({a for a in (str(x or "").strip().upper() for x in asins) if a})
+    if not asins:
+        return {}
+    async with db.pool.connection() as conn:
+        cur = await conn.execute(
+            """SELECT upper(asin) AS asin, id, lead_date, qty_ordered, buy_qty, cost, sourced_by, stores
+               FROM leads WHERE upper(asin) = ANY(%s)
+               ORDER BY lead_date DESC NULLS LAST, created_at DESC""",
+            (asins,),
+        )
+        rows = [dict(r) for r in await cur.fetchall()]
+    out: dict = {}
+    for r in rows:
+        e = out.setdefault(r["asin"], {"count": 0, "latest": None})
+        e["count"] += 1
+        if e["latest"] is None:
+            e["latest"] = {
+                "id": str(r["id"]), "date": r["lead_date"].isoformat() if r["lead_date"] else None,
+                "qty_ordered": r["qty_ordered"], "buy_qty": r["buy_qty"],
+                "cost": float(r["cost"]) if r["cost"] is not None else None,
+                "sourced_by": r["sourced_by"], "store": (r["stores"] or [None])[0],
+            }
+    return jsonable(out)
 
 
 async def purchases_for(asins: list) -> dict:

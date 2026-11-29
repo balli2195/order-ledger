@@ -246,6 +246,13 @@
       ${rej}
       <button class="btn small ghost danger" data-act="wrong" data-id="${esc(c.id)}" title="This Sephora product isn't the Amazon listing; it won't be suggested again">Wrong match</button></div>`;
   }
+  // Whether this ASIN is already a row in the Leads table, and when (Nick, Nov 29 2026). Matched by ASIN.
+  function leadsLine(c) {
+    const l = c.in_leads;
+    if (!l || !l.count) return '<div class="sl-inleads muted">Not in Leads</div>';
+    const x = l.latest;
+    return `<div class="sl-inleads"><span class="sl-tag good">In Leads</span> ${esc(fmtDate(x.date))}${x.qty_ordered != null ? ` · ${num(x.qty_ordered)} ordered` : ''}${l.count > 1 ? ` · ${num(l.count)} lead rows` : ''} <a href="/leads#lead=${esc(x.id)}" style="font-size:12px">open</a></div>`;
+  }
   // Last time this ASIN was bought, and its purchase history (ledger orders; Nick, Nov 29 2026). Under the product name
   // so the table keeps its columns.
   function purchaseLine(c) {
@@ -271,7 +278,7 @@
     return `<tr data-card="${esc(c.id)}">
       <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
-      <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${purchaseLine(c)}</td>
+      <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${leadsLine(c)}${purchaseLine(c)}</td>
       <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
       <td class="num"><b>${money(c.cost)}</b></td>
       <td class="num">${sephora}</td>
