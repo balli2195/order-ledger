@@ -65,16 +65,14 @@
   .sl-brands button .n { color: var(--muted); margin-left: 3px; font-variant-numeric: tabular-nums; }
   #catTable td { vertical-align: top; font-size: 13px; }
   #catTable tbody tr { cursor: default; }
-  #qTable .prod { min-width: 200px; max-width: 300px; white-space: normal; }
+  #qTable .prod { min-width: 170px; max-width: 260px; white-space: normal; }
   #qTable td { vertical-align: top; }
-  /* 19 columns: tighter cells and two-line FBA headers keep the Approve / Reject buttons on screen (Nov 29 2026) */
+  /* 19 columns, no sideways scrolling (Nick, Nov 29 2026): tighter cells, two-line FBA headers, narrower
+     product / date / action cells so Approve / Reject / Wrong match stay inside the box */
   #qTable th, #qTable td { padding-left: 8px; padding-right: 8px; }
   #qTable th.fba-h { white-space: normal; line-height: 1.2; }
-  /* On a narrow window the table scrolls sideways inside its box (the header still sticks), and the action buttons stay in view */
-  #queue .table-wrap { overflow: auto; max-height: calc(100vh - 230px); }
-  #qTable th:last-child, #qTable td:last-child { position: sticky; right: 0; background: var(--panel); }
-  #qTable th:last-child { z-index: 3; }
-  #qTable td:last-child { box-shadow: -8px 0 10px -8px rgba(20,16,10,.18); }
+  #qTable td.found-d { white-space: normal; min-width: 72px; }
+  #qTable .sl-acts { min-width: 0; }
   #catTable .prod { min-width: 220px; max-width: 320px; white-space: normal; }
   #catTable .mk { white-space: nowrap; }
   #catTable .mk .btn { padding: 2px 7px; font-size: 12px; }
@@ -238,7 +236,7 @@
           <div class="sl-rej"><input id="rejReason" placeholder="Why? (optional)" maxlength="300"><button class="btn small danger" data-act="reject-go" data-id="${esc(c.id)}">Reject</button></div>
           <button type="button" class="btn small ghost" data-act="reject-cancel">Cancel</button></div>`
       : `<button class="btn small" data-act="reject" data-id="${esc(c.id)}">Reject</button>`;
-    return `<div class="sl-acts" style="min-width:130px">${size}
+    return `<div class="sl-acts">${size}
       <button class="btn primary small" data-act="approve" data-id="${esc(c.id)}">Approve → lead</button>
       ${rej}
       <button class="btn small ghost danger" data-act="wrong" data-id="${esc(c.id)}" title="This Sephora product isn't the Amazon listing; it won't be suggested again">Wrong match</button></div>`;
@@ -252,7 +250,7 @@
     if (c.rechecked_at && c.status === 'new') notes.push(`<span class="sl-tag">Re-priced ${esc(when(c.rechecked_at))}</span>`);
     const txt = [c.price_basis, c.note].filter(Boolean).join(' · ');
     return `<tr data-card="${esc(c.id)}">
-      <td style="white-space:nowrap">${esc(fmtDate(c.found_on))}</td>
+      <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
       <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}</td>
       <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
@@ -268,7 +266,7 @@
       <td class="num" title="${c.fba ? 'Read ' + esc(when(c.fba.read_at)) : 'No FBA read for this ASIN yet'}">${fbaNum(c, 'available')}</td>
       <td class="num">${fbaNum(c, 'inbound')}</td>
       <td class="num">${num(c.offers_fba)}</td>
-      <td style="min-width:180px;max-width:320px;white-space:normal;font-size:12px">${notes.join(' ')}${txt ? `<div class="muted">${esc(txt)}</div>` : ''}${c.lead_score_notes ? `<details><summary class="muted">Lead Score notes</summary><div style="white-space:pre-wrap">${esc(c.lead_score_notes)}</div></details>` : ''}</td>
+      <td style="min-width:100px;max-width:260px;white-space:normal;font-size:12px">${notes.join(' ')}${txt ? `<div class="muted">${esc(txt)}</div>` : ''}${c.lead_score_notes ? `<details><summary class="muted">Lead Score notes</summary><div style="white-space:pre-wrap">${esc(c.lead_score_notes)}</div></details>` : ''}</td>
       <td class="mk">${qActs(c)}</td></tr>`;
   }
   // a lead is "on sale" when its cost came from the item's sale price, a promo code or a store event discount
