@@ -554,35 +554,49 @@ PURCHASE_HISTORY_MAX = 50
 
 
 async def purchases_for(asins: list) -> dict:
-    """Purchases of each ASIN from the ledger (orders and their lines), newest first.
+    """Purchases of each ASIN, newest first, from two places in the ledger:
 
-    {ASIN: {last: 'YYYY-MM-DD', count, units, history: [{date, store, order_ref, qty, cost}] (newest 50)}}
+    - orders: the order lines (what the order ledger recorded);
+    - leads: lead rows with a quantity ordered. Most of Nick's buys are only recorded here (Nov 29 2026: 5,217 lead
+      rows with 167,869 units have no order line), so without them the history misses most purchases.
+
+    {ASIN: {last, count, units, history: [{source, date, store, order_ref, qty, cost}] (newest 50),
+            orders: {count, units}, leads: {count, units}}}
     """
     asins = sorted({a for a in (str(x or "").strip().upper() for x in asins) if a})
     if not asins:
         return {}
     async with db.pool.connection() as conn:
         cur = await conn.execute(
-            """SELECT upper(oi.asin) AS asin, o.order_date, o.store, o.order_ref, oi.qty_ordered, oi.cost_per_unit
+            """SELECT upper(oi.asin) AS asin, 'order' AS source, o.order_date AS date, o.store AS store,
+                      o.order_ref AS order_ref, oi.qty_ordered AS qty, oi.cost_per_unit AS cost
                FROM order_items oi JOIN orders o ON o.id = oi.order_id
                WHERE upper(oi.asin) = ANY(%s)
-               ORDER BY o.order_date DESC, o.created_at DESC""",
-            (asins,),
+               UNION ALL
+               SELECT upper(l.asin), 'lead', l.lead_date, COALESCE(l.stores[1], ''), NULL, l.qty_ordered, l.cost
+               FROM leads l
+               WHERE upper(l.asin) = ANY(%s) AND l.qty_ordered > 0""",
+            (asins, asins),
         )
         rows = [dict(r) for r in await cur.fetchall()]
+    rows.sort(key=lambda r: (r["date"] is None, -(r["date"].toordinal() if r["date"] else 0)))
     out: dict = {}
     for r in rows:
-        p = out.setdefault(r["asin"], {"last": None, "count": 0, "units": 0, "history": []})
-        d = r["order_date"].isoformat() if r["order_date"] else None
+        p = out.setdefault(r["asin"], {"last": None, "count": 0, "units": 0, "history": [],
+                                       "orders": {"count": 0, "units": 0}, "leads": {"count": 0, "units": 0}})
+        d = r["date"].isoformat() if r["date"] else None
+        qty = int(r["qty"] or 0)
         if p["last"] is None or (d and d > p["last"]):
             p["last"] = d
         p["count"] += 1
-        p["units"] += int(r["qty_ordered"] or 0)
+        p["units"] += qty
+        bucket = p["orders"] if r["source"] == "order" else p["leads"]
+        bucket["count"] += 1
+        bucket["units"] += qty
         if len(p["history"]) < PURCHASE_HISTORY_MAX:
             p["history"].append({
-                "date": d, "store": r["store"], "order_ref": r["order_ref"],
-                "qty": int(r["qty_ordered"] or 0),
-                "cost": float(r["cost_per_unit"]) if r["cost_per_unit"] is not None else None,
+                "source": r["source"], "date": d, "store": r["store"] or None, "order_ref": r["order_ref"],
+                "qty": qty, "cost": float(r["cost"]) if r["cost"] is not None else None,
             })
     return jsonable(out)
 

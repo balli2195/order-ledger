@@ -249,8 +249,13 @@
   function purchaseLine(c) {
     const p = c.purchases;
     if (!p || !p.count) return '<div class="sl-bought muted">Not bought before</div>';
-    const hist = (p.history || []).map((h) => `<div class="sl-hist-row">${esc(fmtDate(h.date))} · ${esc(h.store || '')}${h.order_ref ? ` · ${esc(h.order_ref)}` : ''} · ${num(h.qty)} × ${h.cost == null ? '—' : money(h.cost)}</div>`).join('');
-    return `<div class="sl-bought">Last bought <b>${esc(fmtDate(p.last))}</b> · ${num(p.count)} order${p.count === 1 ? '' : 's'}, ${num(p.units)} units</div>
+    const hist = (p.history || []).map((h) => `<div class="sl-hist-row">${esc(fmtDate(h.date))} · ${h.source === 'lead' ? 'lead' : 'order'}${h.store ? ` · ${esc(h.store)}` : ''}${h.order_ref ? ` · ${esc(h.order_ref)}` : ''} · ${num(h.qty)} × ${h.cost == null ? '—' : money(h.cost)}</div>`).join('');
+    const o = p.orders || { count: 0, units: 0 };
+    const l = p.leads || { count: 0, units: 0 };
+    const parts = [];
+    if (o.count) parts.push(`${num(o.count)} order${o.count === 1 ? '' : 's'}, ${num(o.units)} units`);
+    if (l.count) parts.push(`${num(l.count)} lead${l.count === 1 ? '' : 's'}, ${num(l.units)} units ordered`);
+    return `<div class="sl-bought">Last bought <b>${esc(fmtDate(p.last))}</b> · ${parts.join(' · ')}</div>
       <details><summary class="muted">Purchase history</summary><div class="sl-hist">${hist}${p.count > (p.history || []).length ? `<div class="muted">Newest ${(p.history || []).length} of ${num(p.count)}</div>` : ''}</div></details>`;
   }
   function qRow(c) {
