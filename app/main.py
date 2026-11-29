@@ -35,6 +35,7 @@ from . import order_bonus
 from . import inbound
 from . import recovery
 from . import sephora
+from . import fba_stock
 from . import sysmap
 from . import giftcards as gc
 from . import repricer as rp
@@ -1848,6 +1849,25 @@ async def engine_sephora_candidates_get(request: Request, status: str | None = N
                                         asin: str | None = None, limit: int = 2000):
     auth.require_engine_key(request)
     return await sephora.list_candidates(status, since, limit, asin)
+
+
+@app.post("/api/engine/fba-stock")
+async def engine_fba_stock_post(request: Request, body: dict = Body(...)):
+    """Daily FBA stock read of the whole account (jobs/fba_stock): {day, read_at, complete: true, rows: [...]}."""
+    auth.require_engine_key(request)
+    return await fba_stock.store_snapshot(body)
+
+
+@app.get("/api/engine/fba-stock")
+async def engine_fba_stock_get(request: Request, asin: str | None = None, asins: str | None = None):
+    """Stock and inbound for one ASIN (asin=) or several (asins=A,B,C), or the job's status when neither is given."""
+    auth.require_engine_key(request)
+    if asin:
+        return await fba_stock.for_asin(asin)
+    if asins:
+        data = await fba_stock.rollup(asins.split(","))
+        return {"stock": data}
+    return await fba_stock.status()
 
 
 @app.post("/api/engine/sephora/run")

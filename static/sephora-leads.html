@@ -257,6 +257,8 @@
       <td class="num"><b class="${roiCls(c.roi_now)}">${pct(c.roi_now)}</b></td>
       <td class="num">${c.lead_score_band != null ? `<span class="band b${esc(c.lead_score_band)}">${esc(c.lead_score_band)}</span> ${pct(c.lead_score_pred_roi)}` : '<span class="muted">—</span>'}</td>
       <td class="num">${num(c.monthly_sold)}</td>
+      <td class="num" title="${c.fba ? 'Read ' + esc(when(c.fba.read_at)) : 'No FBA read for this ASIN yet'}">${fbaNum(c, 'available')}</td>
+      <td class="num">${fbaNum(c, 'inbound')}</td>
       <td class="num">${num(c.offers_fba)}</td>
       <td style="min-width:180px;max-width:320px;white-space:normal;font-size:12px">${notes.join(' ')}${txt ? `<div class="muted">${esc(txt)}</div>` : ''}${c.lead_score_notes ? `<details><summary class="muted">Lead Score notes</summary><div style="white-space:pre-wrap">${esc(c.lead_score_notes)}</div></details>` : ''}</td>
       <td class="mk">${qActs(c)}</td></tr>`;
@@ -264,7 +266,10 @@
   // a lead is "on sale" when its cost came from the item's sale price, a promo code or a store event discount
   const isSale = (c) => c.reason === 'sale' || !!c.on_sale || /\b(sale|code|event|% off)\b/i.test(String(c.price_basis || ''));
   const QF = { sale: '', sell: '', conf: '', sort: '' };
-  const QSORT = { roi: (c) => c.roi_now, score: (c) => c.lead_score_pred_roi, sold: (c) => c.monthly_sold, found: (c) => c.found_on };
+  const QSORT = { roi: (c) => c.roi_now, score: (c) => c.lead_score_pred_roi, sold: (c) => c.monthly_sold, found: (c) => c.found_on,
+    fba_avail: (c) => c.fba?.available, fba_inb: (c) => c.fba?.inbound };
+  // FBA stock from the daily read (Nick, Nov 29 2026): "—" when the ASIN has no FBA SKU in the read
+  const fbaNum = (c, k) => c.fba ? num(c.fba[k]) : '<span class="muted">—</span>';
   function renderQueue() {
     const q = $('#q').value.trim().toLowerCase();
     const src = S.view === 'decided' ? S.decided : S.cands;
@@ -284,7 +289,10 @@
       <th class="sortable" data-qf="conf">${lab('Confidence', QF.conf, { high: 'high', medium: 'medium', low: 'low' })}</th>
       <th class="num sortable" data-qs="roi" title="Click to sort: high first, low first, then newest first">ROI now${arrow('roi')}</th>
       <th class="num sortable" data-qs="score" title="Lead Score band and predicted ROI. Click to sort.">Lead Score${arrow('score')}</th>
-      <th class="num sortable" data-qs="sold">Sold/mo${arrow('sold')}</th><th class="num">FBA offers</th><th>Notes</th><th>${decided ? 'Decision' : ''}</th>
+      <th class="num sortable" data-qs="sold">Sold/mo${arrow('sold')}</th><th class="num">FBA offers</th>
+      <th class="num sortable" data-qs="fba_avail" title="Your FBA stock available to sell on Amazon, all SKUs of this ASIN (read daily)">FBA available${arrow('fba_avail')}</th>
+      <th class="num sortable" data-qs="fba_inb" title="Units inbound to Amazon (working, shipped, receiving), all SKUs of this ASIN (read daily)">Inbound${arrow('fba_inb')}</th>
+      <th>Notes</th><th>${decided ? 'Decision' : ''}</th>
       </tr></thead><tbody>${rows.map(qRow).join('')}</tbody></table></div>` : '';
     $('#queueEmpty').classList.toggle('hidden', rows.length > 0);
     $('#queueEmpty').textContent = decided ? 'No decisions in the last 30 days.' : 'Nothing to review right now.';
