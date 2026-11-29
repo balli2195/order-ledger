@@ -108,7 +108,19 @@ async def store_snapshot(body: dict) -> dict:
                     (day, r["sku"], r["asin"], r["fulfillable"], r["reserved"],
                      r["inbound_working"] + r["inbound_shipped"] + r["inbound_receiving"]),
                 )
-            # SKUs this complete read didn't list have no stock and no inbound now: zero them, keep the row.
+            # SKUs this complete read didn't list have no stock and no inbound now: record zeros for today, then zero
+            # them in fba_stock (the row is kept, so the daily history has no gap for them).
+            gone = await conn.execute(
+                "SELECT sku, asin FROM fba_stock WHERE read_at < %s AND NOT (sku = ANY(%s))",
+                (read_at, list(seen)),
+            )
+            for g in await gone.fetchall():
+                await conn.execute(
+                    """INSERT INTO fba_stock_daily (day, sku, asin, fulfillable, reserved, inbound)
+                       VALUES (%s, %s, %s, 0, 0, 0)
+                       ON CONFLICT (day, sku) DO UPDATE SET fulfillable = 0, reserved = 0, inbound = 0""",
+                    (day, g["sku"], g["asin"]),
+                )
             cur = await conn.execute(
                 """UPDATE fba_stock SET fulfillable = 0, reserved = 0, inbound_working = 0, inbound_shipped = 0,
                        inbound_receiving = 0, read_at = %s
