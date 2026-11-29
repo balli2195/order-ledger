@@ -1134,6 +1134,34 @@ MIGRATIONS: list[str] = [
       PRIMARY KEY (asin, product_id)
     );
     """,
+    # FBA stock and inbound per seller SKU (Nick, Nov 29, 2026). fba_stock = the latest read of every SKU, overwritten
+    # by the daily job; fba_stock_daily = one row per SKU per day, kept, for trends and what a suggestion saw.
+    """
+    CREATE TABLE IF NOT EXISTS fba_stock (
+      sku                text PRIMARY KEY,
+      asin               text NOT NULL,
+      fnsku              text,
+      fulfillable        integer NOT NULL DEFAULT 0,
+      reserved           integer NOT NULL DEFAULT 0,
+      inbound_working    integer NOT NULL DEFAULT 0,
+      inbound_shipped    integer NOT NULL DEFAULT 0,
+      inbound_receiving  integer NOT NULL DEFAULT 0,
+      read_at            timestamptz NOT NULL
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS fba_stock_asin ON fba_stock (asin)",
+    """
+    CREATE TABLE IF NOT EXISTS fba_stock_daily (
+      day          date NOT NULL,
+      sku          text NOT NULL,
+      asin         text NOT NULL,
+      fulfillable  integer NOT NULL,
+      reserved     integer NOT NULL,
+      inbound      integer NOT NULL,
+      PRIMARY KEY (day, sku)
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS fba_stock_daily_asin ON fba_stock_daily (asin, day)",
 ]
 
 

@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from . import db
+from . import fba_stock
 from . import leads as L
 from .orders import Actor, LedgerError, _audit, jsonable
 
@@ -540,10 +541,14 @@ async def list_candidates(status: str | None = None, since: str | None = None, l
         cur = await conn.execute(f"{CAND_SQL} {where} ORDER BY s.found_on DESC, s.roi_now DESC NULLS LAST, s.created_at DESC LIMIT %s",
                                  a + [limit])
         rows = [jsonable(dict(r)) for r in await cur.fetchall()]
+    # FBA stock and inbound for each suggestion's ASIN (daily read of the whole account; see app/fba_stock.py)
+    stock = await fba_stock.rollup([r.get("asin") for r in rows])
+    for r in rows:
+        r["fba"] = stock.get(r.get("asin"))
     return {"candidates": rows, "count": len(rows)}
 
 
-MISMATCH_KINDS = ("wrong", "held", "rejected")
+MISMATCH_KINDS =("wrong", "held", "rejected")
 
 
 async def mismatches(kind: str, f: dict, limit: int = 500, offset: int = 0) -> dict:
