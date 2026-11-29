@@ -290,8 +290,10 @@
     list.forEach((c) => {
       const s = c.split_set;
       if (s && s.key !== prev) {
-        const n = counts[s.key];
-        html += `<tr class="sl-setrow"><td colspan="18">Split set · ${esc(s.set_label || 'Sephora set')}${s.set_price != null ? ` · set ${money(s.set_price)}` : ''} · ${num(n)} piece${n === 1 ? '' : 's'} in this list</td></tr>`;
+        // every Amazon listing of the set, grouped under one header, even those not in this list (Nick, Nov 29 2026)
+        const sib = (s.siblings || []).map((x) => `<a href="${amzUrl(x.asin)}" target="_blank" rel="noopener" class="mono">${esc(x.asin)}</a> alone ${x.roi_alone == null ? '—' : pct(x.roi_alone)}`).join(' · ');
+        const total = s.set_roi != null ? ` · all ${num(s.pieces_total)} pieces: net ${money(s.set_net)}, ROI <b>${pct(s.set_roi)}</b>` : ` · ROI for the whole set needs a Buy Box on every piece (${num(s.listed)} of ${num(s.pieces_total)} listed)`;
+        html += `<tr class="sl-setrow"><td colspan="18">Split set · ${esc(s.set_label || 'Sephora set')}${s.set_price != null ? ` · set ${money(s.set_price)}` : ''}${total}<div style="font-weight:400;margin-top:3px">Amazon listings: ${sib}</div></td></tr>`;
       }
       html += qRow(c);
       prev = s ? s.key : null;

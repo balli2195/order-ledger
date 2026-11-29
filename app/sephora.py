@@ -545,7 +545,8 @@ async def list_candidates(status: str | None = None, since: str | None = None, l
     stock = await fba_stock.rollup([r.get("asin") for r in rows])
     purchases = await purchases_for([r.get("asin") for r in rows])
     in_leads = await leads_for([r.get("asin") for r in rows])
-    splits = await split_sets_for([(r.get("asin"), r.get("product_id")) for r in rows])
+    bb = {r["asin"]: r["buybox"] for r in rows if r.get("buybox") is not None}
+    splits = await split_sets_for([(r.get("asin"), r.get("product_id")) for r in rows], bb)
     for r in rows:
         r["fba"] = stock.get(r.get("asin"))
         r["purchases"] = purchases.get(r.get("asin"))
@@ -554,30 +555,71 @@ async def list_candidates(status: str | None = None, since: str | None = None, l
     return {"candidates": rows, "count": len(rows)}
 
 
-async def split_sets_for(pairs: list) -> dict:
+def _num(v) -> float | None:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _piece_net(buybox, referral, fee) -> float | None:
+    """What Amazon pays out per unit: Buy Box less referral fee and FBA fee (same basis as the ROI now figure)."""
+    if buybox is None or referral is None or fee is None:
+        return None
+    return round(float(buybox) * (1 - float(referral)) - float(fee), 2)
+
+
+async def split_sets_for(pairs: list, buybox: dict | None = None) -> dict:
     """Split-set info per (asin, product_id): a single Amazon listing that is one piece of a Sephora set (rules in
     MATCHING_PRINCIPLES.md, Nov 20 2026; the matcher stores it as sephora_catalog.extra.split_of). The key is the set's
-    piece products, so every suggestion from the same set gets the same key and the table can group them (Nick, Nov 29 2026)."""
-    asins = sorted({a for a, _ in pairs if a})
-    if not asins:
-        return {}
+    piece products, so every suggestion from the same set gets the same key and the table can group them (Nick, Nov 29 2026).
+
+    Set-level economics (Nick, Nov 29 2026, option 1): the set is bought whole, so its ROI counts every piece's
+    listing. `siblings` lists each Amazon listing of the set with its own net and ROI alone; `set_roi` is set only when
+    every piece has a Buy Box, from the set price against the sum of the nets. `buybox` overrides a listing's Buy Box
+    (the suggestion's own figure) over the catalog's."""
+    buybox = buybox or {}
     async with db.pool.connection() as conn:
-        cur = await conn.execute("SELECT asin, product_id, extra->'split_of' AS split FROM sephora_catalog "
-                                 "WHERE asin = ANY(%s) AND extra ? 'split_of'", (asins,))
+        cur = await conn.execute("SELECT asin, product_id, buybox, referral_pct, fba_fee, extra->'split_of' AS split "
+                                 "FROM sephora_catalog WHERE extra ? 'split_of' AND active")
         found = await cur.fetchall()
     want = set(pairs)
-    out = {}
+    groups: dict = {}     # key -> {asin: listing}
+    own: dict = {}        # (asin, product_id) -> key
     for r in found:
-        if (r["asin"], r["product_id"]) not in want:
-            continue
         sp = r["split"] or {}
         pieces = sp.get("pieces") or []
         pids = sorted(str(p.get("product_id")) for p in pieces if p.get("product_id"))
         if not pids:
             continue
-        out[(r["asin"], r["product_id"])] = {"key": "|".join(pids), "set_label": sp.get("set_label"),
-                                             "set_price": sp.get("set_price"), "piece_value": sp.get("piece_value"),
-                                             "total_value": sp.get("total_value"), "pieces": pieces}
+        key = "|".join(pids)
+        groups.setdefault(key, {})[r["asin"]] = {
+            "asin": r["asin"], "piece_value": _num(sp.get("piece_value")), "total_value": _num(sp.get("total_value")),
+            "set_price": _num(sp.get("set_price")), "set_label": sp.get("set_label"), "pieces": pieces,
+            "buybox": _num(r["buybox"]), "referral": _num(r["referral_pct"]), "fee": _num(r["fba_fee"]),
+        }
+        if (r["asin"], r["product_id"]) in want:
+            own[(r["asin"], r["product_id"])] = key
+    out = {}
+    for (asin, pid), key in own.items():
+        members = groups[key]
+        mine = members[asin]
+        set_price, total, pieces = mine["set_price"], mine["total_value"], mine["pieces"]
+        siblings = []
+        for a, m in sorted(members.items()):
+            bb = buybox.get(a) if buybox.get(a) is not None else m["buybox"]
+            net = _piece_net(bb, m["referral"], m["fee"])
+            share = (set_price * m["piece_value"] / total) if set_price and m["piece_value"] and total else None
+            roi = round((net - share) / share, 4) if net is not None and share else None
+            siblings.append({"asin": a, "piece_value": m["piece_value"], "buybox": bb, "net": net,
+                             "share_cost": round(share, 2) if share else None, "roi_alone": roi})
+        complete = len(siblings) >= len(pieces) and all(s["net"] is not None for s in siblings)
+        set_net = round(sum(s["net"] for s in siblings), 2) if complete else None
+        set_roi = round((set_net - set_price) / set_price, 4) if complete and set_price else None
+        out[(asin, pid)] = {"key": key, "set_label": mine["set_label"], "set_price": set_price,
+                            "piece_value": mine["piece_value"], "total_value": total, "pieces": pieces,
+                            "pieces_total": len(pieces), "listed": len(siblings), "siblings": siblings,
+                            "set_net": set_net, "set_roi": set_roi}
     return out
 
 
