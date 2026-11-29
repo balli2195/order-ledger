@@ -545,11 +545,40 @@ async def list_candidates(status: str | None = None, since: str | None = None, l
     stock = await fba_stock.rollup([r.get("asin") for r in rows])
     purchases = await purchases_for([r.get("asin") for r in rows])
     in_leads = await leads_for([r.get("asin") for r in rows])
+    splits = await split_sets_for([(r.get("asin"), r.get("product_id")) for r in rows])
     for r in rows:
         r["fba"] = stock.get(r.get("asin"))
         r["purchases"] = purchases.get(r.get("asin"))
         r["in_leads"] = in_leads.get(r.get("asin"))
+        r["split_set"] = splits.get((r.get("asin"), r.get("product_id")))
     return {"candidates": rows, "count": len(rows)}
+
+
+async def split_sets_for(pairs: list) -> dict:
+    """Split-set info per (asin, product_id): a single Amazon listing that is one piece of a Sephora set (rules in
+    MATCHING_PRINCIPLES.md, Nov 20 2026; the matcher stores it as sephora_catalog.extra.split_of). The key is the set's
+    piece products, so every suggestion from the same set gets the same key and the table can group them (Nick, Nov 29 2026)."""
+    asins = sorted({a for a, _ in pairs if a})
+    if not asins:
+        return {}
+    async with db.pool.connection() as conn:
+        cur = await conn.execute("SELECT asin, product_id, extra->'split_of' AS split FROM sephora_catalog "
+                                 "WHERE asin = ANY(%s) AND extra ? 'split_of'", (asins,))
+        found = await cur.fetchall()
+    want = set(pairs)
+    out = {}
+    for r in found:
+        if (r["asin"], r["product_id"]) not in want:
+            continue
+        sp = r["split"] or {}
+        pieces = sp.get("pieces") or []
+        pids = sorted(str(p.get("product_id")) for p in pieces if p.get("product_id"))
+        if not pids:
+            continue
+        out[(r["asin"], r["product_id"])] = {"key": "|".join(pids), "set_label": sp.get("set_label"),
+                                             "set_price": sp.get("set_price"), "piece_value": sp.get("piece_value"),
+                                             "total_value": sp.get("total_value"), "pieces": pieces}
+    return out
 
 
 PURCHASE_HISTORY_MAX = 50

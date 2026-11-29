@@ -72,6 +72,8 @@
   #qTable th, #qTable td { padding-left: 8px; padding-right: 8px; }
   #qTable th.fba-h { white-space: normal; line-height: 1.2; }
   #qTable.hide-notes .notes-col { display: none; }
+  #qTable tr.sl-setrow td { background: #f2f5fa; font-size: 12px; font-weight: 600; padding: 6px 8px; border-top: 2px solid #9fb3cf; }
+  #qTable tr.sl-set td.found-d { box-shadow: inset 3px 0 0 #9fb3cf; }
   #qTable td.found-d { white-space: normal; min-width: 72px; }
   #qTable .sl-acts { min-width: 0; }
   .sl-bought { font-size: 12px; margin-top: 4px; }
@@ -267,6 +269,35 @@
     return `<div class="sl-bought">Last bought <b>${esc(fmtDate(p.last))}</b> · ${parts.join(' · ')}</div>
       <details><summary class="muted">Purchase history</summary><div class="sl-hist">${hist}${p.count > (p.history || []).length ? `<div class="muted">Newest ${(p.history || []).length} of ${num(p.count)}</div>` : ''}</div></details>`;
   }
+  // Split sets (Nick, Nov 29 2026): the pieces of one Sephora set sit together, at the place of the first piece,
+  // the same way a lead set sorts as one unit in Leads. A header row names the set above its pieces.
+  function groupSets(rows) {
+    const byKey = {};
+    rows.forEach((c) => { if (c.split_set) (byKey[c.split_set.key] ||= []).push(c); });
+    const out = [], done = new Set();
+    rows.forEach((c) => {
+      const k = c.split_set?.key;
+      if (!k) return out.push(c);
+      if (done.has(k)) return;
+      done.add(k); out.push(...byKey[k]);
+    });
+    return out;
+  }
+  function setRowsHtml(list) {
+    const counts = {};
+    list.forEach((c) => { if (c.split_set) counts[c.split_set.key] = (counts[c.split_set.key] || 0) + 1; });
+    let html = '', prev = null;
+    list.forEach((c) => {
+      const s = c.split_set;
+      if (s && s.key !== prev) {
+        const n = counts[s.key];
+        html += `<tr class="sl-setrow"><td colspan="18">Split set · ${esc(s.set_label || 'Sephora set')}${s.set_price != null ? ` · set ${money(s.set_price)}` : ''} · ${num(n)} piece${n === 1 ? '' : 's'} in this list</td></tr>`;
+      }
+      html += qRow(c);
+      prev = s ? s.key : null;
+    });
+    return html;
+  }
   function qRow(c) {
     const list = listPrice(c);
     const sephora = c.on_sale && c.sale_price != null ? `<span class="sl-strike">${list}</span>${money(c.sale_price)}` : list;
@@ -275,7 +306,7 @@
     if (c.match_ok === true) notes.push('<span class="sl-tag good">Match OK</span>');
     if (c.rechecked_at && c.status === 'new') notes.push(`<span class="sl-tag">Re-priced ${esc(when(c.rechecked_at))}</span>`);
     const txt = [c.price_basis, c.note].filter(Boolean).join(' · ');
-    return `<tr data-card="${esc(c.id)}">
+    return `<tr data-card="${esc(c.id)}"${c.split_set ? ' class="sl-set"' : ''}>
       <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
       <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${leadsLine(c)}${purchaseLine(c)}</td>
@@ -319,6 +350,7 @@
     const arrow = (k) => sk === k && QF.sort ? (sd === 'asc' ? ' ▲' : ' ▼') : '';
     const lab = (base, v, names) => base + (v !== '' ? ': ' + names[v] : '') + ' ▾';
     const decided = S.view === 'decided';
+    const ordered = groupSets(rows);
     $('#queue').innerHTML = rows.length ? `<div class="table-wrap"><table id="qTable" class="${notesShown() ? '' : 'hide-notes'}"><thead><tr>
       <th class="sortable" data-qs="found">Found${arrow('found')}</th><th>Brand</th><th>Product</th><th>Amazon</th><th class="num">Cost</th><th class="num">Sephora</th>
       <th class="sortable" data-qf="sale">${lab('On sale', QF.sale, { 1: 'yes', 0: 'no' })}</th><th class="num">Buy Box</th>
@@ -330,7 +362,7 @@
       <th class="num sortable fba-h" data-qs="fba_avail" title="Your FBA stock available to sell on Amazon, all SKUs of this ASIN (read daily)">FBA available${arrow('fba_avail')}</th>
       <th class="num sortable fba-h" data-qs="fba_inb" title="Units inbound to Amazon (working, shipped, receiving), all SKUs of this ASIN (read daily)">Inbound${arrow('fba_inb')}</th>
       <th class="notes-col">Notes</th><th>${decided ? 'Decision' : ''}</th>
-      </tr></thead><tbody>${rows.map(qRow).join('')}</tbody></table></div>` : '';
+      </tr></thead><tbody>${setRowsHtml(ordered)}</tbody></table></div>` : '';
     $('#queueEmpty').classList.toggle('hidden', rows.length > 0);
     $('#queueEmpty').textContent = decided ? 'No decisions in the last 30 days.' : 'Nothing to review right now.';
     $('#count').textContent = `${rows.length} ${decided ? 'decided (last 30 days)' : 'to review'}`;
