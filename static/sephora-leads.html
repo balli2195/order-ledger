@@ -280,9 +280,9 @@
       <td class="num"><b class="${roiCls(c.roi_now)}">${pct(c.roi_now)}</b></td>
       <td class="num">${c.lead_score_band != null ? `<span class="band b${esc(c.lead_score_band)}">${esc(c.lead_score_band)}</span> ${pct(c.lead_score_pred_roi)}` : '<span class="muted">—</span>'}</td>
       <td class="num">${num(c.monthly_sold)}</td>
+      <td class="num">${num(c.offers_fba)}</td>
       <td class="num" title="${c.fba ? 'Read ' + esc(when(c.fba.read_at)) : 'No FBA read for this ASIN yet'}">${fbaNum(c, 'available')}</td>
       <td class="num">${fbaNum(c, 'inbound')}</td>
-      <td class="num">${num(c.offers_fba)}</td>
       <td style="min-width:100px;max-width:260px;white-space:normal;font-size:12px">${notes.join(' ')}${txt ? `<div class="muted">${esc(txt)}</div>` : ''}${c.lead_score_notes ? `<details><summary class="muted">Lead Score notes</summary><div style="white-space:pre-wrap">${esc(c.lead_score_notes)}</div></details>` : ''}</td>
       <td class="mk">${qActs(c)}</td></tr>`;
   }
