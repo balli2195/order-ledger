@@ -71,6 +71,7 @@
      product / date / action cells so Approve / Reject / Wrong match stay inside the box */
   #qTable th, #qTable td { padding-left: 8px; padding-right: 8px; }
   #qTable th.fba-h { white-space: normal; line-height: 1.2; }
+  #qTable.hide-notes .notes-col { display: none; }
   #qTable td.found-d { white-space: normal; min-width: 72px; }
   #qTable .sl-acts { min-width: 0; }
   .sl-bought { font-size: 12px; margin-top: 4px; }
@@ -118,6 +119,7 @@
     <div class="sl-seg" id="viewSeg"><button data-v="queue" class="on">To review</button><button data-v="decided">Decided</button><button data-v="catalog">Catalog</button></div>
     <a class="btn small" href="/lead-db/decisions" title="Pairs the match check couldn't settle: decide them with photos side by side">Match decisions</a>
     <a class="btn small ghost" href="/lead-db/guide" title="How the Lead DB tables, jobs and model training work">How it works</a>
+    <button class="btn small ghost" id="notesToggle" type="button" title="Show or hide the Notes column on To review (hidden by default to save height)"></button>
     <span class="muted" id="count" style="font-size:13px"></span>
     <select id="fStore" hidden><option value="">All stores</option></select>
     <span id="sSlot" style="margin-left:auto;display:flex;flex:0 1 380px;min-width:240px"></span>
@@ -283,7 +285,7 @@
       <td class="num">${num(c.offers_fba)}</td>
       <td class="num" title="${c.fba ? 'Read ' + esc(when(c.fba.read_at)) : 'No FBA read for this ASIN yet'}">${fbaNum(c, 'available')}</td>
       <td class="num">${fbaNum(c, 'inbound')}</td>
-      <td style="min-width:100px;max-width:260px;white-space:normal;font-size:12px">${notes.join(' ')}${txt ? `<div class="muted">${esc(txt)}</div>` : ''}${c.lead_score_notes ? `<details><summary class="muted">Lead Score notes</summary><div style="white-space:pre-wrap">${esc(c.lead_score_notes)}</div></details>` : ''}</td>
+      <td class="notes-col" style="min-width:100px;max-width:260px;white-space:normal;font-size:12px">${notes.join(' ')}${txt ? `<div class="muted">${esc(txt)}</div>` : ''}${c.lead_score_notes ? `<details><summary class="muted">Lead Score notes</summary><div style="white-space:pre-wrap">${esc(c.lead_score_notes)}</div></details>` : ''}</td>
       <td class="mk">${qActs(c)}</td></tr>`;
   }
   // a lead is "on sale" when its cost came from the item's sale price, a promo code or a store event discount
@@ -293,7 +295,12 @@
     fba_avail: (c) => c.fba?.available, fba_inb: (c) => c.fba?.inbound };
   // FBA stock from the daily read (Nick, Nov 29 2026): "—" when the ASIN has no FBA SKU in the read
   const fbaNum = (c, k) => c.fba ? num(c.fba[k]) : '<span class="muted">—</span>';
+  // Notes column: hidden by default to save height (Nick, Nov 29 2026); the choice is remembered in this browser
+  const notesShown = () => localStorage.getItem('sl.notes') === '1';
+  function paintNotesToggle() { const b = $('#notesToggle'); if (b) b.textContent = notesShown() ? 'Hide notes' : 'Show notes'; }
+  $('#notesToggle')?.addEventListener('click', () => { localStorage.setItem('sl.notes', notesShown() ? '0' : '1'); paintNotesToggle(); renderQueue(); });
   function renderQueue() {
+    paintNotesToggle();
     const q = $('#q').value.trim().toLowerCase();
     const src = S.view === 'decided' ? S.decided : S.cands;
     const rows = src.filter((c) => matches(c, q)
@@ -305,7 +312,7 @@
     const arrow = (k) => sk === k && QF.sort ? (sd === 'asc' ? ' ▲' : ' ▼') : '';
     const lab = (base, v, names) => base + (v !== '' ? ': ' + names[v] : '') + ' ▾';
     const decided = S.view === 'decided';
-    $('#queue').innerHTML = rows.length ? `<div class="table-wrap"><table id="qTable"><thead><tr>
+    $('#queue').innerHTML = rows.length ? `<div class="table-wrap"><table id="qTable" class="${notesShown() ? '' : 'hide-notes'}"><thead><tr>
       <th class="sortable" data-qs="found">Found${arrow('found')}</th><th>Brand</th><th>Product</th><th>Amazon</th><th class="num">Cost</th><th class="num">Sephora</th>
       <th class="sortable" data-qf="sale">${lab('On sale', QF.sale, { 1: 'yes', 0: 'no' })}</th><th class="num">Buy Box</th>
       <th class="sortable" data-qf="sell">${lab('Sellable', QF.sell, { open: 'open', other: 'not open' })}</th>
@@ -315,7 +322,7 @@
       <th class="num sortable" data-qs="sold">Sold/mo${arrow('sold')}</th><th class="num">FBA offers</th>
       <th class="num sortable fba-h" data-qs="fba_avail" title="Your FBA stock available to sell on Amazon, all SKUs of this ASIN (read daily)">FBA available${arrow('fba_avail')}</th>
       <th class="num sortable fba-h" data-qs="fba_inb" title="Units inbound to Amazon (working, shipped, receiving), all SKUs of this ASIN (read daily)">Inbound${arrow('fba_inb')}</th>
-      <th>Notes</th><th>${decided ? 'Decision' : ''}</th>
+      <th class="notes-col">Notes</th><th>${decided ? 'Decision' : ''}</th>
       </tr></thead><tbody>${rows.map(qRow).join('')}</tbody></table></div>` : '';
     $('#queueEmpty').classList.toggle('hidden', rows.length > 0);
     $('#queueEmpty').textContent = decided ? 'No decisions in the last 30 days.' : 'Nothing to review right now.';
