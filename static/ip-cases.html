@@ -29,6 +29,7 @@
   .case h4 { margin: 0; font-size: 15px; } .case .sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
   .case .lbl { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 10px 0 3px; }
   .case .next { font-size: 13px; }
+  .stake { font-size: 13px; } .stake b { color: var(--bad); }
   .notes { background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
   .notes div + div { margin-top: 5px; }
   .hist { font-size: 12.5px; margin: 0; padding-left: 16px; } .hist li { margin: 2px 0; }
@@ -60,7 +61,6 @@
   <nav class="tabs"><a href="/tasks" data-tab="tasks">Inbox</a><a href="/ip-cases" data-tab="ip_cases" class="on">IP cases</a><a href="/leads" data-tab="leads">Leads</a><a href="/" data-tab="orders">Orders</a><a href="/lead-db" data-tab="sephora_leads">Lead DB</a><a href="/repricer" data-tab="repricer">Repricer</a><a href="/inventory-health" data-tab="inventory_health">Inventory health</a><a href="/timeclock" data-tab="timeclock">Time clock</a><a href="/reimbursements" data-tab="reimbursements">Reimbursements</a><a href="/profit" data-tab="profit">Profit</a><a href="/commissions" data-tab="commissions">Commissions</a></nav>
 
   <div class="ip-head"><h2>IP complaints &amp; account health</h2><span style="flex:1"></span><span class="muted" id="fresh" style="font-size:12.5px"></span></div>
-  <p class="ip-sub">Written every morning by the <b>Daily IP &amp; account health</b> task (6:57 AM). Each case keeps its whole history and everything you've said about it, so a new day's chat picks up where the last one left off. To approve something, reply in that morning's chat (any later day's chat works too: items stay waiting until you decide).</p>
 
   <div class="tiles" id="tiles"></div>
 
@@ -88,6 +88,14 @@
   const day = (s) => s ? new Date(String(s).length === 10 ? s + 'T12:00:00' : s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const dueSoon = (s) => { if (!s || !/^\d{4}-\d\d-\d\d/.test(s)) return false; return (new Date(s) - Date.now()) < 36e5 * 36; };
 
+  const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const blocked = (c) => c.stake && c.stake.blocked;
+  function stakeHtml(c) {
+    const k = c.stake; if (!k || !k.blocked) return '';
+    const b = k.breakdown || {}; const parts = [['available', b.fulfillable], ['reserved', b.reserved], ['under review', b.researching], ['unfulfillable', b.unfulfillable], ['inbound', b.inbound]].filter(([, n]) => n).map(([l, n]) => `${n} ${l}`).join(' · ');
+    return `<div class="lbl">Inventory at stake</div><div class="stake"><b>${k.units || 0} units · ${money(k.value)}</b> at cost${k.unit_cost != null ? ` <span class="d">(${money(k.unit_cost)}/unit, ${esc(k.cost_source || '')})</span>` : ''}${parts ? `<div class="d">${parts}</div>` : ''}${k.as_of ? `<div class="d">as of ${esc(day(k.as_of))}</div>` : ''}</div>`;
+  }
+
   function caseCard(c) {
     const notes = (c.nick_notes || []).map((n) => `<div><span class="d">${esc(day(n.date))}</span>${esc(n.text)}</div>`).join('');
     const hist = (c.history || []).slice().reverse().map((h) => `<li><span class="d">${esc(day(h.date))}</span>${esc(h.what)}</li>`).join('');
@@ -96,6 +104,7 @@
       <h4>${esc(c.title || '')}</h4>
       <div class="sub">${link(c.asin)} · ${esc(c.type || '')}${c.complaint_id ? ' · complaint ' + esc(c.complaint_id) : ''}${c.opened ? ' · opened ' + esc(day(c.opened)) : ''}</div>
       <div class="m" style="display:flex;gap:6px;flex-wrap:wrap">${dl}<span class="tag ${c.closed ? 'won' : ''}">${esc(c.amazon_status || '')}</span></div>
+      ${stakeHtml(c)}
       ${c.next_step && !c.closed ? `<div class="lbl">Next step</div><div class="next">${esc(c.next_step)}</div>` : ''}
       ${c.packet ? `<div class="lbl">Packet</div><div class="next">${esc(c.packet)}</div>` : ''}
       ${notes ? `<div class="lbl">What you said</div><div class="notes">${notes}</div>` : ''}
@@ -111,10 +120,13 @@
     const closed = cases.filter((c) => c.closed);
     $('#fresh').textContent = D.updated ? 'Updated ' + when(D.updated) : 'No run yet';
     const bad = Number(acct.ahr) < 100;
+    const stC = cases.filter(blocked); const stU = stC.reduce((a, c) => a + (c.stake.units || 0), 0); const stV = stC.reduce((a, c) => a + (c.stake.value || 0), 0);
+    const money0 = (n) => '$' + Math.round(n || 0).toLocaleString('en-US');
     $('#tiles').innerHTML = `
       <div class="tile ${bad ? 'bad' : 'ok'}"><div class="k">Account Health Rating</div><div class="v">${esc(acct.ahr ?? '–')}</div><div class="s">${esc(acct.status || '')}</div></div>
       <div class="tile"><div class="k">Waiting for you</div><div class="v">${pend.length}</div><div class="s">approve in a run's chat</div></div>
       <div class="tile"><div class="k">Open cases</div><div class="v">${open.length}</div><div class="s">${open.filter((c) => dueSoon(c.deadline)).length} due within 36 h</div></div>
+      <div class="tile ${stU ? 'bad' : ''}"><div class="k">Inventory at stake</div><div class="v">${money0(stV)}</div><div class="s">${stU} units in removed or blocked listings</div></div>
       <div class="tile"><div class="k">Closed / won</div><div class="v">${closed.length}</div><div class="s">${esc(acct.aha ? 'Account Health Assurance: ' + acct.aha : '')}</div></div>`;
     $('#pending').innerHTML = pend.length ? pend.map((p) => `<div class="row"><div class="t">${p.id ? esc(p.id) + '. ' : ''}${esc(p.what || '')}</div>
       <div class="m">${link(p.asin)}${p.where ? '<span>→ ' + esc(p.where) + '</span>' : ''}${p.file ? '<span>📎 ' + esc(p.file) + '</span>' : ''}
