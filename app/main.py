@@ -212,6 +212,14 @@ async def timeclock_page(request: Request):
     return await _page(request, "timeclock", "timeclock.html")
 
 
+@app.get("/ip-cases", include_in_schema=False)
+async def ip_cases_page(request: Request):
+    """IP complaints and Account Health cases (Nick, Nov 30 2026): one place for the daily run's reports, every open case,
+    its history and what Nick said about it. Data: hub docs ip_cases/open and ip_cases/report-YYYY-MM-DD, written by the
+    "Daily IP & account health" scheduled task."""
+    return await _page(request, "ip_cases", "ip-cases.html")
+
+
 @app.get("/relist", include_in_schema=False)
 async def relist_page(request: Request):
     """Archived lists were removed (Nick, Nov 19, 2026): every ASIN on them is in the Lead DB, which re-prices daily.

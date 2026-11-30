@@ -15,6 +15,7 @@ PREFIX_TAB = {
     "health_trend": "inventory_health", "doi": "inventory_health",
     "relist": "sephora_leads",   # Lead DB -> Archived lists
     "system_map": "system_map",
+    "ip_cases": "ip_cases",   # IP cases page: ip_cases/open (case list + notes), ip_cases/report-YYYY-MM-DD (daily run reports)
 }
 PATH_RE = re.compile(r"^[A-Za-z0-9_\-.]{1,100}(/[A-Za-z0-9_\-.]{1,100}){1,4}$")
 

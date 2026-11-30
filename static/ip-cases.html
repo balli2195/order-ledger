@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IP cases · Myrddin Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b4441c'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff8f2' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .ip-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 26px 0 2px; }
+  .ip-head h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 0; }
+  .ip-sub { color: var(--muted); font-size: 13px; max-width: 900px; margin: 4px 0 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0 4px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .tile .k { font-size: 12px; color: var(--muted); } .tile .v { font-family: var(--serif); font-size: 30px; line-height: 1.15; }
+  .tile .s { font-size: 12px; color: var(--muted); }
+  .tile.bad .v { color: var(--bad); } .tile.ok .v { color: var(--ok); }
+  .sec { margin-top: 26px; } .sec > h3 { font-family: var(--serif); font-weight: 400; font-size: 23px; margin: 0 0 2px; }
+  .sec > .lead { color: var(--muted); font-size: 13px; margin: 0 0 10px; max-width: 900px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .row { padding: 12px 16px; border-bottom: 1px solid var(--line-2); } .row:last-child { border-bottom: 0; }
+  .row .t { font-weight: 600; } .row .m { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; border-radius: 99px; padding: 1px 8px; background: var(--line-2); color: var(--muted); white-space: nowrap; }
+  .tag.due { background: var(--warn-soft); color: var(--bad); font-weight: 600; }
+  .tag.won { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); font-weight: 600; }
+  .tag.pend { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .case { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .case h4 { margin: 0; font-size: 15px; } .case .sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
+  .case .lbl { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 10px 0 3px; }
+  .case .next { font-size: 13px; }
+  .notes { background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .notes div + div { margin-top: 5px; }
+  .hist { font-size: 12.5px; margin: 0; padding-left: 16px; } .hist li { margin: 2px 0; }
+  .d { color: var(--muted); font-size: 12px; margin-right: 4px; }
+  details.rep { border-bottom: 1px solid var(--line-2); } details.rep:last-child { border-bottom: 0; }
+  details.rep summary { padding: 11px 16px; cursor: pointer; font-weight: 600; }
+  details.rep summary .muted { font-weight: 400; font-size: 12.5px; margin-left: 6px; }
+  details.rep .body { padding: 0 16px 14px; white-space: pre-wrap; font-size: 13px; }
+  .empty { padding: 26px; text-align: center; color: var(--muted); }
+  a.asin { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1 class="brand">Myrddin Hub</h1></div>
+    <div class="who">
+      <span id="whoami" class="muted"></span>
+      <button id="menuBtn" class="btn ghost">Menu ▾</button>
+      <div id="menu" class="menu hidden">
+        <button data-go="/#activity">Activity log</button>
+        <button data-go="/#connect">Connect Claude</button>
+        <button data-go="/#users" class="owner-only hidden">Users &amp; logins</button>
+        <hr>
+        <button data-act="logout">Sign out</button>
+      </div>
+    </div>
+  </header>
+  <nav class="tabs"><a href="/tasks" data-tab="tasks">Inbox</a><a href="/ip-cases" data-tab="ip_cases" class="on">IP cases</a><a href="/leads" data-tab="leads">Leads</a><a href="/" data-tab="orders">Orders</a><a href="/lead-db" data-tab="sephora_leads">Lead DB</a><a href="/repricer" data-tab="repricer">Repricer</a><a href="/inventory-health" data-tab="inventory_health">Inventory health</a><a href="/timeclock" data-tab="timeclock">Time clock</a><a href="/reimbursements" data-tab="reimbursements">Reimbursements</a><a href="/profit" data-tab="profit">Profit</a><a href="/commissions" data-tab="commissions">Commissions</a></nav>
+
+  <div class="ip-head"><h2>IP complaints &amp; account health</h2><span style="flex:1"></span><span class="muted" id="fresh" style="font-size:12.5px"></span></div>
+  <p class="ip-sub">Written every morning by the <b>Daily IP &amp; account health</b> task (6:57 AM). Each case keeps its whole history and everything you've said about it, so a new day's chat picks up where the last one left off. To approve something, reply in that morning's chat (any later day's chat works too: items stay waiting until you decide).</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="sec"><h3>Waiting for your approval</h3><p class="lead">Prepared and ready. Nothing here is submitted until you approve it in a run's chat.</p>
+    <div class="panel" id="pending"></div></div>
+
+  <div class="sec"><h3>Open cases</h3><p class="lead">Deadline first. "What you said" is carried into every later run.</p>
+    <div class="cases" id="open"></div></div>
+
+  <div class="sec"><h3>Daily reports</h3><p class="lead">Newest first. A missed day just means the next run covers everything since the last one.</p>
+    <div class="panel" id="reports"></div></div>
+
+  <div class="sec"><h3>Closed</h3><div class="cases" id="closed"></div></div>
+</div>
+<div id="toasts" class="toasts"></div>
+<script src="/static/viewas.js"></script>
+<script src="/static/clock.js"></script>
+<script src="/static/bonus.js"></script>
+<script src="/static/common.js"></script>
+<script>
+(() => {
+  const { $, esc, api, fail } = LG;
+  const link = (a) => a ? `<a class="asin" href="https://www.amazon.com/dp/${esc(a)}" target="_blank" rel="noopener">${esc(a)}</a>` : '';
+  const when = (iso) => iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const day = (s) => s ? new Date(String(s).length === 10 ? s + 'T12:00:00' : s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const dueSoon = (s) => { if (!s || !/^\d{4}-\d\d-\d\d/.test(s)) return false; return (new Date(s) - Date.now()) < 36e5 * 36; };
+
+  function caseCard(c) {
+    const notes = (c.nick_notes || []).map((n) => `<div><span class="d">${esc(day(n.date))}</span>${esc(n.text)}</div>`).join('');
+    const hist = (c.history || []).slice().reverse().map((h) => `<li><span class="d">${esc(day(h.date))}</span>${esc(h.what)}</li>`).join('');
+    const dl = c.deadline ? `<span class="tag ${dueSoon(c.deadline) ? 'due' : ''}">Due ${esc(/^\d{4}/.test(c.deadline) ? day(c.deadline) : c.deadline)}</span>` : '';
+    return `<div class="case">
+      <h4>${esc(c.title || '')}</h4>
+      <div class="sub">${link(c.asin)} · ${esc(c.type || '')}${c.complaint_id ? ' · complaint ' + esc(c.complaint_id) : ''}${c.opened ? ' · opened ' + esc(day(c.opened)) : ''}</div>
+      <div class="m" style="display:flex;gap:6px;flex-wrap:wrap">${dl}<span class="tag ${c.closed ? 'won' : ''}">${esc(c.amazon_status || '')}</span></div>
+      ${c.next_step && !c.closed ? `<div class="lbl">Next step</div><div class="next">${esc(c.next_step)}</div>` : ''}
+      ${c.packet ? `<div class="lbl">Packet</div><div class="next">${esc(c.packet)}</div>` : ''}
+      ${notes ? `<div class="lbl">What you said</div><div class="notes">${notes}</div>` : ''}
+      ${hist ? `<div class="lbl">History</div><ul class="hist">${hist}</ul>` : ''}
+    </div>`;
+  }
+
+  async function load() {
+    const [d, reps] = await Promise.all([api('GET', '/api/docs/ip_cases/open'), api('GET', '/api/docs?collection=ip_cases')]);
+    const D = d.data || {}; const cases = D.cases || []; const acct = D.account || {};
+    const pend = (D.pending || []).filter((p) => (p.status || 'pending') === 'pending');
+    const open = cases.filter((c) => !c.closed).sort((a, b) => String(a.deadline || 'z').localeCompare(String(b.deadline || 'z')));
+    const closed = cases.filter((c) => c.closed);
+    $('#fresh').textContent = D.updated ? 'Updated ' + when(D.updated) : 'No run yet';
+    const bad = Number(acct.ahr) < 100;
+    $('#tiles').innerHTML = `
+      <div class="tile ${bad ? 'bad' : 'ok'}"><div class="k">Account Health Rating</div><div class="v">${esc(acct.ahr ?? '–')}</div><div class="s">${esc(acct.status || '')}</div></div>
+      <div class="tile"><div class="k">Waiting for you</div><div class="v">${pend.length}</div><div class="s">approve in a run's chat</div></div>
+      <div class="tile"><div class="k">Open cases</div><div class="v">${open.length}</div><div class="s">${open.filter((c) => dueSoon(c.deadline)).length} due within 36 h</div></div>
+      <div class="tile"><div class="k">Closed / won</div><div class="v">${closed.length}</div><div class="s">${esc(acct.aha ? 'Account Health Assurance: ' + acct.aha : '')}</div></div>`;
+    $('#pending').innerHTML = pend.length ? pend.map((p) => `<div class="row"><div class="t">${p.id ? esc(p.id) + '. ' : ''}${esc(p.what || '')}</div>
+      <div class="m">${link(p.asin)}${p.where ? '<span>→ ' + esc(p.where) + '</span>' : ''}${p.file ? '<span>📎 ' + esc(p.file) + '</span>' : ''}
+      ${p.deadline ? `<span class="tag ${dueSoon(p.deadline) ? 'due' : ''}">Due ${esc(p.deadline)}</span>` : ''}<span class="tag pend">waiting since ${esc(day(p.created))}</span></div></div>`).join('')
+      : '<div class="empty">Nothing waiting for you.</div>';
+    $('#open').innerHTML = open.length ? open.map(caseCard).join('') : '<div class="panel empty">No open cases.</div>';
+    $('#closed').innerHTML = closed.length ? closed.map(caseCard).join('') : '<div class="panel empty">None yet.</div>';
+    const rs = (reps.docs || []).filter((r) => /\/report-\d{4}-\d\d-\d\d$/.test(r.path)).sort((a, b) => b.path.localeCompare(a.path));
+    $('#reports').innerHTML = rs.length ? rs.map((r, i) => { const x = r.data || {};
+      return `<details class="rep" ${i === 0 ? 'open' : ''}><summary>${esc(day(x.day || r.path.slice(-10)))}<span class="muted">${esc(x.headline || '')}</span></summary><div class="body">${esc(x.text || '')}</div></details>`; }).join('')
+      : '<div class="empty">No reports yet. The first run is tomorrow at 6:57 AM.</div>';
+  }
+
+  (async () => {
+    try { await LG.header(); await load(); } catch (e) { fail(e); }
+    let t; LG.live((m) => { if (m.t === 'doc' && String(m.path || '').startsWith('ip_cases/')) { clearTimeout(t); t = setTimeout(() => load().catch(() => {}), 300); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load().catch(() => {}); });
+  })();
+})();
+</script>
+</body>
+</html>
