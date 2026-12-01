@@ -918,6 +918,24 @@ def main():
         if r and pid_ not in seen_p and url.startswith("https://www.sephora.com/product/"):
             seen_p.add(pid_)
             oos_todo.append(pid_ + "|" + url.replace("https://www.sephora.com", ""))
+    # Suggestions on To review whose item list is more than 2 days old (Nick, Dec 1, 2026: B0D2DJSBJM's Gworly Pop sold
+    # out after its Nov 28 read and stayed on To review; only items already seen out of stock were being re-read).
+    # Best predicted ROI first, after the out-of-stock and sale re-reads, inside the stock check's 60-page day.
+    expired_ids = {x["id"] for x in recheck if x.get("expire")}
+    live = [c_ for c_ in cands] + [o for o in open_cands if o["id"] not in expired_ids and o["asin"] not in posted_today]
+    stale_cut = (day - dt.timedelta(days=2)).isoformat()
+    n_stale = 0
+    for c_ in sorted(live, key=lambda x: -(C.fnum(x.get("lead_score_pred_roi")) if C.fnum(x.get("lead_score_pred_roi")) is not None
+                                          else (C.fnum(x.get("roi_now")) or -9))):
+        r = by_key.get((c_["asin"], c_["product_id"]))
+        rd = (stock.get(c_["product_id"]) or ("", {}))[0]
+        url = str((r or {}).get("sephora_url") or "").split("?")[0]
+        if not r or c_["product_id"] in seen_p or (rd and rd >= stale_cut) or not url.startswith("https://www.sephora.com/product/"):
+            continue
+        seen_p.add(c_["product_id"])
+        oos_todo.append(c_["product_id"] + "|" + url.replace("https://www.sephora.com", ""))
+        n_stale += 1
+    counts["stock_reread_to_review"] = n_stale
     counts["shade_sale_unconfirmed"] = len(shade_unconfirmed)
     C.log(f"priced at list, the sale shows another shade / item (re-read queued): {len(shade_unconfirmed)} pairs, "
           f"{len({k[1] for k in shade_unconfirmed})} products")
@@ -925,7 +943,7 @@ def main():
     C.save_json(f"out/{day.isoformat()}/oos_recheck_todo.json", oos_todo)
     if not a.dry_run:
         try:
-            C.hub("PUT", "/api/engine/docs/reader/sephora_todo", {"items": oos_todo, "why": "held out of stock; shade sales to confirm",
+            C.hub("PUT", "/api/engine/docs/reader/sephora_todo", {"items": oos_todo, "why": "held out of stock; sales to confirm; To review stock older than 2 days",
                                                                   "at": day.isoformat()})
         except Exception as e:  # noqa: BLE001
             problems.append(f"out-of-stock recheck list not saved: {e!r}")
