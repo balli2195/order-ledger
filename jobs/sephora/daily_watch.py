@@ -830,7 +830,11 @@ def main():
             held_oos.append((C.fnum(oc.get("roi_now")) or 0, r, od))
             continue
         e, d, thin = evaluate(r)
-        if not e or e["roi_now"] is None:
+        # ROI the same way posting judges it: today's offer, else the 90-day average Buy Box when the listing has no offer
+        # at all (Dec 1, 2026: 18 such "No competition / restock" leads kept their ended Cyber Week sale cost because the
+        # re-price skipped any lead with no Buy Box and no FBA offer today)
+        q = qual_roi(e)
+        if q is None:
             continue
         bb = amz[r["asin"]]["buybox"] or amz[r["asin"]]["fba_low"]
         cs, v_ = check_state(r)
@@ -847,21 +851,22 @@ def main():
             recheck.append({"id": oc["id"], "expire": True, "why": why})
             rechecked_expired.append((r, why))
             continue
-        rf = rank_fails(e["roi_now"], r["asin"])
-        if rf and e["roi_now"] >= PREFILTER:
-            why = f"Rank rule on {day:%b %-d}: ROI {e['roi_now'] * 100:.0f}% with {rf}"
+        rf = rank_fails(q, r["asin"])
+        if rf and q >= PREFILTER:
+            why = f"Rank rule on {day:%b %-d}: ROI {q * 100:.0f}% with {rf}"
             recheck.append({"id": oc["id"], "expire": True, "why": why})
             rechecked_expired.append((r, why))
             continue
-        if e["roi_now"] < PREFILTER:
-            why = (f"No longer profitable on {day:%b %-d}: cost ${e['entered']:.2f} ({e['label']}), Buy Box ${bb or 0:.2f}, "
-                   f"ROI {e['roi_now'] * 100:.0f}% (was {C.fnum(oc.get('roi_now')) * 100 if C.fnum(oc.get('roi_now')) is not None else 0:.0f}% "
+        if q < PREFILTER:
+            basis_ = f"Buy Box ${bb:.2f}" if bb else f"no offer today, 90-day avg Buy Box ${(amz[r['asin']].get('bb_avg90') or 0):.2f}"
+            why = (f"No longer profitable on {day:%b %-d}: cost ${e['entered']:.2f} ({e['label']}), {basis_}, "
+                   f"ROI {q * 100:.0f}% (was {C.fnum(oc.get('roi_now')) * 100 if C.fnum(oc.get('roi_now')) is not None else 0:.0f}% "
                    f"at ${C.fnum(oc.get('cost')) or 0:.2f})")
             recheck.append({"id": oc["id"], "expire": True, "why": why})
             rechecked_expired.append((r, why))
         else:
             recheck.append({"id": oc["id"], "cost": round(e["entered"], 2), "price_basis": e["label"][:200], "buybox": bb,
-                            "roi_now": e["roi_now"]})
+                            "roi_now": q})
     counts["open_rechecked"], counts["open_expired"] = len(recheck), len(rechecked_expired)
     C.save_json(f"out/{day.isoformat()}/recheck.json", recheck)
 
