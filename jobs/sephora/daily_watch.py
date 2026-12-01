@@ -252,27 +252,29 @@ def main():
     shade_unconfirmed = {}   # (asin, product_id) -> the shade the Sale page showed on sale instead
 
     def own_item_sale(r, t, sp):
-        """Markdown for the pair's own Sephora item (its store size / shade). The Sale page shows ONE item per product, so
-        a price match can't tell shades apart: every MatteTrance shade is $39, and one shade's $19.50 was applied to all
-        of them (Nick, Dec 1, 2026, B0798YBF87 Full Blooded). The markdown counts when the Sale page's item is this one,
-        when this item is the only one at its price, or when an item list read in the last 2 days shows this item's own
-        sale price (the Chrome reader keeps each item's sale price). Otherwise the item is priced at list and the product
-        goes on the reader's re-read list so the next stock check settles it."""
+        """Markdown for the pair's own Sephora item (its store size or shade). The Sale page shows ONE item per product
+        (with its skuId), so it can't say which other shades or sizes are on sale: every MatteTrance shade is $39 and one
+        shade's $19.50 was applied to all of them (Nick, Dec 1, 2026, B0798YBF87 Full Blooded); and a product whose mini
+        and full size are both marked down only shows one of them. The markdown counts when the Sale page's item is this
+        one; else an item list read in the last 2 days decides (the Chrome reader keeps each item's sale price); else a
+        price match counts only when no other item has this item's price. Anything left unsettled is priced at list and
+        its product goes on the reader's re-read list, so the next stock check settles it either way."""
         sale = sale_for(t, sp)
         own = str(r.get("store_sku_id") or "")
-        if not sale or not own or not t or t.get("sku") == own:
+        if not own or not t or not t.get("slo") or t.get("sku") == own:
             return sale
         items = item_sizes.get(r["product_id"]) or {}
-        same_price = [k for k, x in items.items() if C.fnum(x.get("price")) is not None
-                      and abs(C.fnum(x.get("price")) - sp) < 0.015 or k == own]
-        if len(items) <= 1 or len(set(same_price) | {own}) <= 1:
+        if len(items) <= 1:
             return sale
         rd = (stock.get(r["product_id"]) or ("", {}))[0]
         mine = C.fnum((items.get(own) or {}).get("price"))
         if rd and rd >= (day - dt.timedelta(days=2)).isoformat() and mine is not None:
             return mine if mine < sp - 0.009 else None   # a fresh read settles it either way
-        shown = (items.get(t.get("sku")) or {}).get("value") or "another item"
-        shade_unconfirmed[(r["asin"], r["product_id"])] = shown
+        if sale and not [k for k, x in items.items() if k != own and C.fnum(x.get("price")) is not None
+                         and abs(C.fnum(x.get("price")) - sp) < 0.015]:
+            return sale   # the only item at this price: the Sale page's price is this item's
+        x_ = items.get(t.get("sku")) or {}
+        shade_unconfirmed[(r["asin"], r["product_id"])] = x_.get("value") or x_.get("size") or "another item"
         return None
 
     def seph(r):
@@ -778,7 +780,7 @@ def main():
                 bits.insert(0, f"Match check: same product ({v_.get('confidence') or '?'} confidence)")
         if (r["asin"], r["product_id"]) in shade_unconfirmed:   # sale seen on another shade only (Dec 1, 2026)
             bits.insert(0, f"Priced at list: Sephora's sale shows {shade_unconfirmed[(r['asin'], r['product_id'])]} on sale, "
-                           "this item isn't confirmed on sale (re-read tomorrow)")
+                           "this shade / size isn't confirmed on sale (re-read tomorrow)")
         if e["promo_applied"]:   # cost from a site-wide / brand event code, not the item's own sale price
             bits.insert(0, "Promo price — confirm it applies at checkout")
         row = {"asin": r["asin"], "product_id": r["product_id"], "found_on": day.isoformat(),
@@ -909,7 +911,8 @@ def main():
             continue
         seen_p.add(r["product_id"])
         oos_todo.append(r["product_id"] + "|" + url.replace("https://www.sephora.com", ""))
-    for (as_, pid_), _ in shade_unconfirmed.items():   # products whose sale may cover this shade: the reader settles it
+    for (as_, pid_), _ in sorted(shade_unconfirmed.items(),   # products whose sale may cover this item: the reader settles it
+                                 key=lambda kv: -(C.fnum((by_key.get(kv[0]) or {}).get("roi_avg90")) or -9)):
         r = by_key.get((as_, pid_))
         url = str((r or {}).get("sephora_url") or "").split("?")[0]
         if r and pid_ not in seen_p and url.startswith("https://www.sephora.com/product/"):
