@@ -65,7 +65,7 @@ What a run does:
    - a pair with an unknown size is priced at the full size, and the markdown is used only if the item on sale is the full size.
    Before this, the Ultra Violette 50 mL and Kosas 100 mL listings were queued at the 20 mL and 30 mL prices.
    - Shades (Nick, Dec 1, 2026): every shade of a lipstick has the same list price, so a price match can't tell which shade is on sale (one MatteTrance shade's $19.50 was applied to all of them, e.g. B0798YBF87 Full Blooded). A pair with a known store item gets the markdown only when the Sale page's item (its skuId) is that item, when that item is the only one at its price, or when an item list read in the last 2 days shows that item's own sale price (the Chrome reader stores each item's sale price). Otherwise it is priced at list with the note "Priced at list: Sephora's sale shows <shade> on sale…" and the product goes on `reader/sephora_todo`, so the 4:17 stock check re-reads it and the next run posts the shades that really are on sale. First run: 59 pairs of 9 products, 14 suggestions expired. Sizes the same way: when the Sale page shows another size of the product (a mini) and no item list from the last 2 days says whether this size is marked down too, the pair is priced at list and its product is re-read, so a sale on both sizes isn't missed and a mini's sale isn't given to the full size (170 pairs of 21 products on Dec 1). Pairs with no known store size are still priced at the full size with only the full size's own markdown.
-4a. Out of stock at Sephora (Nick, Nov 23, 2026): a pair whose own item (its store size, else the product's only item) is out of stock on its Sephora item list read in the last 10 days isn't posted, and an open suggestion in that state expires ("Out of stock at Sephora …"). Those products go in Hub doc `reader/sephora_todo` for the daily stock check (section 4c step 6) to re-read. The same list also takes, after the out-of-stock and sale re-reads, every product with a suggestion on To review whose item list is more than 2 days old, best predicted ROI first (Nick, Dec 1, 2026: B0D2DJSBJM's Gworly Pop sold out after its Nov 28 read and stayed posted). The list is capped at 60 pages a day, so with ~200 suggestions each gets re-read every few days.
+4a. Out of stock at Sephora (Nick, Nov 23, 2026): a pair whose own item (its store size, else the product's only item) is out of stock on its Sephora item list read in the last 10 days isn't posted, and an open suggestion in that state expires ("Out of stock at Sephora …"). Those products go in Hub doc `reader/sephora_todo` for the daily stock check (section 4c step 6) to re-read. The same list also takes, after the out-of-stock and sale re-reads, every product with a suggestion on To review whose item list is more than 2 days old, best predicted ROI first (Nick, Dec 1, 2026: B0D2DJSBJM's Gworly Pop sold out after its Nov 28 read and stayed posted). No page cap (Nick, Dec 1, 2026: "raise it to no limit"; it was 60 a day), so every suggestion's item list is at most 2 days old. At one page every 7 s, ~200 pages take about 25 minutes, which is why the stock check runs at 3:43 am.
 4b. Multi-size rows without a known size are no longer held (Nick, Nov 19, 2026): they're priced at the size guess, or the full size when unknown, and posted with "Size not checked" at the front of the note.
 5. Posts as candidates the rows with predicted ROI ≥ 10% (Nick, Nov 19, 2026; was 21%). Every pair not marked wrong is watched: learned match rules, confidence and the Sephora-listing check no longer hold a pair back (Nick judges the match on To review).
    - A cost that comes from an event code rather than the item's own sale price gets the note prefix "Event code — confirm brand qualifies at checkout".
@@ -149,8 +149,7 @@ then the next daily run may propose it again with fresh prices.
 1. `GET /api/engine/sephora/stock-watch` (X-Engine-Key). Also `GET /api/engine/docs/reader/sephora_todo`. If both are empty (no watch rows, no items), stop: nothing to check, no message. If only the watch is empty, skip steps 3–4.
 2. Load the Chrome tools in one ToolSearch, call tabs_context_mcp, open a new tab at https://www.sephora.com/ and wait for it to load.
    Read `jobs/sephora/stock_check.js` (project doc `claude/sephora-catalog/stock_check.js`) and run it with javascript_tool.
-3. For the watched rows, 3 at a time: `await sephStock([{id, url: sephora_url}, ...])`. Keep the 8-second gap; never more than
-   60 pages a day. If a result says blocked / no product data twice in a row, stop and report it.
+3. For the watched rows, 3 at a time: `await sephStock([{id, url: sephora_url}, ...])`. Keep the 8-second gap; no daily page cap (Nick, Dec 1, 2026). If a result says blocked / no product data twice in a row, stop and report it.
 4. POST all results (from the session, not the page) to `/api/engine/sephora/stock-watch/results` as `{results: [...]}`. The Hub picks
    the watched SKU (the pair's store size, else the only SKU, else the shade that matches the Amazon title) and marks the watch
    restocked when that SKU is in stock. Close your tab.
@@ -160,9 +159,9 @@ then the next daily run may propose it again with fresh prices.
    item list (read in the last 10 days) and puts those products in Hub doc `reader/sephora_todo` (`GET /api/engine/docs/reader/sephora_todo`).
    If it has items: `POST /api/engine/upload-token {"purpose":"store_skus","hours":3}` (engine key, in the session), then in the same
    Sephora tab run `check_pairs/sephora_reader.js` (project doc `claude/sephora-catalog/sephora_reader.js`) with `__TOKEN__` = that
-   token, `__SOURCE__` = `recheck` and `__LIMIT__` = 60 minus the pages read in step 3. It reads one page every 7 s, uploads the fresh
+   token, `__SOURCE__` = `recheck` and `__LIMIT__` = 5000 (no cap). It reads one page every 7 s, uploads the fresh
    item lists itself and sets `window.sk.finished`; poll `window.sk` every couple of minutes. A restocked item is posted again by
-   the 4:47 run. The 60-page daily cap covers steps 3 and 6 together.
+   the 4:47 run.
 
 ## 5. Other scripts
 

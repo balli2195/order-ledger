@@ -903,7 +903,7 @@ def main():
 
     # Products held back as out of stock go on the Sephora reader's to-do list (Hub doc reader/sephora_todo, served by
     # /api/reader/todo?list=sephora): the daily Chrome stock check re-reads their item lists, most profitable first,
-    # <= 60 pages, so a restocked item is posted again by the next run (Nick, Nov 23, 2026).
+    # no page cap (Nick, Dec 1, 2026: "raise it to no limit"; was 60), so a restocked item is posted again by the next run (Nick, Nov 23, 2026).
     oos_todo, seen_p = [], set()
     for _, r, _ in sorted(held_oos, key=lambda x: -(x[0] or 0)):
         url = str(r.get("sephora_url") or "").split("?")[0]
@@ -920,7 +920,7 @@ def main():
             oos_todo.append(pid_ + "|" + url.replace("https://www.sephora.com", ""))
     # Suggestions on To review whose item list is more than 2 days old (Nick, Dec 1, 2026: B0D2DJSBJM's Gworly Pop sold
     # out after its Nov 28 read and stayed on To review; only items already seen out of stock were being re-read).
-    # Best predicted ROI first, after the out-of-stock and sale re-reads, inside the stock check's 60-page day.
+    # Best predicted ROI first, after the out-of-stock and sale re-reads.
     expired_ids = {x["id"] for x in recheck if x.get("expire")}
     live = [c_ for c_ in cands] + [o for o in open_cands if o["id"] not in expired_ids and o["asin"] not in posted_today]
     stale_cut = (day - dt.timedelta(days=2)).isoformat()
@@ -939,7 +939,6 @@ def main():
     counts["shade_sale_unconfirmed"] = len(shade_unconfirmed)
     C.log(f"priced at list, the sale shows another shade / item (re-read queued): {len(shade_unconfirmed)} pairs, "
           f"{len({k[1] for k in shade_unconfirmed})} products")
-    oos_todo = oos_todo[:60]
     C.save_json(f"out/{day.isoformat()}/oos_recheck_todo.json", oos_todo)
     if not a.dry_run:
         try:
