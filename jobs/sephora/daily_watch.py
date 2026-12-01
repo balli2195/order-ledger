@@ -201,7 +201,7 @@ def main():
                                # the Sale page's own list and sale prices: one price, or a range across the product's
                                # sizes ("$33.00 - $96.00" on sale "$24.75 - $72.00")
                                "plo": p.get("price_lo"), "phi": p.get("price_hi"), "slo": sale_p,
-                               "shi": p.get("sale_hi") or sale_p}
+                               "shi": p.get("sale_hi") or sale_p, "sku": str(p.get("skuId") or "")}
             sz = sizes.get(pid)
             if sz and len(sz) > 1:
                 # The Sale page shows ONE item per product (the one on sale, with its skuId). For a product sold in several
@@ -249,11 +249,37 @@ def main():
             return None
         return sale if sale and sale < price - 0.009 else None
 
+    shade_unconfirmed = {}   # (asin, product_id) -> the shade the Sale page showed on sale instead
+
+    def own_item_sale(r, t, sp):
+        """Markdown for the pair's own Sephora item (its store size / shade). The Sale page shows ONE item per product, so
+        a price match can't tell shades apart: every MatteTrance shade is $39, and one shade's $19.50 was applied to all
+        of them (Nick, Dec 1, 2026, B0798YBF87 Full Blooded). The markdown counts when the Sale page's item is this one,
+        when this item is the only one at its price, or when an item list read in the last 2 days shows this item's own
+        sale price (the Chrome reader keeps each item's sale price). Otherwise the item is priced at list and the product
+        goes on the reader's re-read list so the next stock check settles it."""
+        sale = sale_for(t, sp)
+        own = str(r.get("store_sku_id") or "")
+        if not sale or not own or not t or t.get("sku") == own:
+            return sale
+        items = item_sizes.get(r["product_id"]) or {}
+        same_price = [k for k, x in items.items() if C.fnum(x.get("price")) is not None
+                      and abs(C.fnum(x.get("price")) - sp) < 0.015 or k == own]
+        if len(items) <= 1 or len(set(same_price) | {own}) <= 1:
+            return sale
+        rd = (stock.get(r["product_id"]) or ("", {}))[0]
+        mine = C.fnum((items.get(own) or {}).get("price"))
+        if rd and rd >= (day - dt.timedelta(days=2)).isoformat() and mine is not None:
+            return mine if mine < sp - 0.009 else None   # a fresh read settles it either way
+        shown = (items.get(t.get("sku")) or {}).get("value") or "another item"
+        shade_unconfirmed[(r["asin"], r["product_id"])] = shown
+        return None
+
     def seph(r):
         t = seph_today.get(r["product_id"])
         sp = C.fnum(r.get("store_size_price"))
         if sp:   # the store size this ASIN matches was read from the product page (Nick, Nov 17, 2026): price that size only
-            return sp, sp, sale_for(t, sp)
+            return sp, sp, own_item_sale(r, t, sp)
         if t:
             sz = sizes.get(r["product_id"])
             if t.get("sale") and sz and len(sz) > 1:
@@ -750,6 +776,9 @@ def main():
                 bits.insert(0, "Match check couldn't tell: " + str(v_.get("lesson") or v_.get("evidence") or "")[:140])
             elif v_.get("confidence") != "high":
                 bits.insert(0, f"Match check: same product ({v_.get('confidence') or '?'} confidence)")
+        if (r["asin"], r["product_id"]) in shade_unconfirmed:   # sale seen on another shade only (Dec 1, 2026)
+            bits.insert(0, f"Priced at list: Sephora's sale shows {shade_unconfirmed[(r['asin'], r['product_id'])]} on sale, "
+                           "this item isn't confirmed on sale (re-read tomorrow)")
         if e["promo_applied"]:   # cost from a site-wide / brand event code, not the item's own sale price
             bits.insert(0, "Promo price — confirm it applies at checkout")
         row = {"asin": r["asin"], "product_id": r["product_id"], "found_on": day.isoformat(),
@@ -880,11 +909,21 @@ def main():
             continue
         seen_p.add(r["product_id"])
         oos_todo.append(r["product_id"] + "|" + url.replace("https://www.sephora.com", ""))
+    for (as_, pid_), _ in shade_unconfirmed.items():   # products whose sale may cover this shade: the reader settles it
+        r = by_key.get((as_, pid_))
+        url = str((r or {}).get("sephora_url") or "").split("?")[0]
+        if r and pid_ not in seen_p and url.startswith("https://www.sephora.com/product/"):
+            seen_p.add(pid_)
+            oos_todo.append(pid_ + "|" + url.replace("https://www.sephora.com", ""))
+    counts["shade_sale_unconfirmed"] = len(shade_unconfirmed)
+    C.log(f"priced at list, the sale shows another shade / item (re-read queued): {len(shade_unconfirmed)} pairs, "
+          f"{len({k[1] for k in shade_unconfirmed})} products")
     oos_todo = oos_todo[:60]
     C.save_json(f"out/{day.isoformat()}/oos_recheck_todo.json", oos_todo)
     if not a.dry_run:
         try:
-            C.hub("PUT", "/api/engine/docs/reader/sephora_todo", {"items": oos_todo, "why": "held out of stock", "at": day.isoformat()})
+            C.hub("PUT", "/api/engine/docs/reader/sephora_todo", {"items": oos_todo, "why": "held out of stock; shade sales to confirm",
+                                                                  "at": day.isoformat()})
         except Exception as e:  # noqa: BLE001
             problems.append(f"out-of-stock recheck list not saved: {e!r}")
 
@@ -987,6 +1026,7 @@ def main():
              f"match check not done yet {len(held_check)} (queued); match check says another product {len(held_wrong)} (for Nick)",
              f"- Live Amazon restriction check: {len(gated)} gated today ({', '.join(f'{v_} {k_}' for k_, v_ in counts.get('gated_today', {}).items()) or 'none'}); "
              f"{len(held_gated)} not posted, restricted ones held" + (": " + "; ".join(f"{r['brand']} {r['asin']} ({g})" for _, r, g in held_gated[:8]) if held_gated else ""),
+             f"- Priced at list because Sephora's sale shows another shade or item: {len(shade_unconfirmed)} pairs (their products are re-read tomorrow)",
              f"- Pairs updated: {len(cat_rows)}; runtime {counts['minutes']} min",
              f"- Posted with a match warning from the learned rules (Nick's wrong-match marks): {len(rule_skipped)}",
              f"- Suggestions on To review re-priced: {len(recheck)}; expired as no longer profitable (< 15% ROI): {len(rechecked_expired)}"]
