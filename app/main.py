@@ -212,7 +212,8 @@ async def timeclock_page(request: Request):
     return await _page(request, "timeclock", "timeclock.html")
 
 
-@app.get("/ip-cases", include_in_schema=False)
+@app.get("/account-health", include_in_schema=False)
+@app.get("/ip-cases", include_in_schema=False)   # old address, kept for links in the daily run's messages
 async def ip_cases_page(request: Request):
     """IP complaints and Account Health cases (Nick, Nov 30 2026): one place for the daily run's reports, every open case,
     its history and what Nick said about it. Data: hub docs ip_cases/open and ip_cases/report-YYYY-MM-DD, written by the

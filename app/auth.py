@@ -44,7 +44,7 @@ TABS = {
     "gift_cards": ("Gift cards", "/gift-cards"),
     "repricer": ("Repricer", "/repricer"),
     "system_map": ("System map", "/system"),
-    "ip_cases": ("IP cases", "/ip-cases"),   # daily IP & account health run (Nick, Nov 30 2026)
+    "ip_cases": ("Account Health", "/account-health"),   # daily IP & account health run (Nick, Nov 30 2026)
 }
 PAGE_TABS = ("leads", "orders", "stores", "inventory_health", "sephora_leads", "tasks", "timeclock", "commissions", "reimbursements", "profit", "gift_cards", "repricer", "ip_cases")   # tabs that are their own page, in menu order
 
