@@ -168,6 +168,8 @@ def main():
         if not unsaved(r) and a.recheck:
             if res["sku_id"] and res["sku_id"] != r["store_sku_id"] and label(by[res["sku_id"]]) != (r.get("store_size") or ""):
                 recheck.append((r["asin"], r["product_id"], r.get("store_size"), label(by[res["sku_id"]]), res["how"][:100]))
+            elif not res["sku_id"] and "ize" in (s.get("variation_type") or ""):   # saved size the text can't support
+                recheck.append((r["asin"], r["product_id"], r.get("store_size"), None, "no size in the title or variation"))
             continue
         if res.get("bundle") and res["sku_id"] and int(C.fnum((r.get("extra") or {}).get("pack_qty")) or 1) < 2:
             # the listing is a set of two Sephora singles ('The Lip Drip Set ... Watermelon Rind ... Mango Pulp'): one

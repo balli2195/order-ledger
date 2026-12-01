@@ -285,8 +285,10 @@ def same_label(a: dict, b: dict) -> bool:
 
 
 def _size_pick(k: dict, F: dict, skus: list) -> dict | None:
-    # the title first: Keepa's size field is often another variation's (3.4 oz on a 10 ml travel spray)
-    amz = oz_amounts(k.get("title") or "") or oz_amounts(F["_own_raw"]) or oz_amounts(k.get("size") or "")
+    # the title, then the listing's own variation value. Never Keepa's size field alone: it is often another
+    # variation's (3.4 oz on a 10 ml travel spray; Dec 1, 2026: B0HKTJSVVR's "0.34 fl oz" put the 50 mL Peach Aura
+    # bottle on Sephora's 10 mL item). Nick: go by the title, image, bullets, variation selector or description.
+    amz = oz_amounts(k.get("title") or "") or oz_amounts(F["_own_raw"])
     if not amz:
         return None
     a = amz[0]
