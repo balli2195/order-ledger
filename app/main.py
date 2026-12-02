@@ -1802,6 +1802,22 @@ async def engine_sephora_park(request: Request, body: dict = Body(...)):
     return await sephora.park_pairs(body.get("keys"), body.get("reason"))
 
 
+@app.post("/api/engine/sephora/brands-leaving")
+async def engine_sephora_brands_leaving(request: Request, body: dict = Body(...)):
+    """Brands Amazon is closing to third-party sellers (from Amazon's "additional approval requirements" emails, Nick
+    Dec 2, 2026): {items: [{amazon_brand, lead_db_brands, category, effective_date, email_date, email_subject}]}.
+    Saves them (Hub doc sephora_jobs/brands_leaving), holds their pairs and keeps new ones out of the Lead DB."""
+    auth.require_engine_key(request)
+    return await sephora.add_leaving_brands(body.get("items"))
+
+
+@app.get("/api/engine/sephora/brands-leaving")
+async def engine_sephora_brands_leaving_get(request: Request):
+    auth.require_engine_key(request)
+    from . import docs as hubdocs
+    return ((await hubdocs.get(sephora.LEAVING_DOC)) or {}).get("data") or {"brands": []}
+
+
 @app.get("/api/engine/sephora/parked")
 async def engine_sephora_parked(request: Request, offset: int = 0, limit: int = 2000):
     """Held pairs (sephora_parked_pairs), with the reason each was held."""

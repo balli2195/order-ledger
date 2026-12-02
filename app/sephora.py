@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -213,8 +213,10 @@ async def upsert_catalog(rows: list) -> dict:
             "SELECT c.asin, c.product_id FROM sephora_catalog c JOIN unnest(%s::text[], %s::text[]) k(asin, pid) "
             "ON c.asin = k.asin AND c.product_id = k.pid", ([c["asin"] for c in clean], [c["product_id"] for c in clean]))
         have = {(r["asin"], r["product_id"]) for r in await cur.fetchall()}
+    leaving = await leaving_brand_names()   # brands Amazon is taking off third-party sellers (Nick, Dec 2, 2026)
     skipped_restricted = [c for c in clean if (c["asin"], c["product_id"]) in parked
-                          or (c.get("sellable") == "restricted" and (c["asin"], c["product_id"]) not in have)]
+                          or (c.get("sellable") == "restricted" and (c["asin"], c["product_id"]) not in have)
+                          or ((c["asin"], c["product_id"]) not in have and str(c.get("brand") or "").strip().lower() in leaving)]
     to_park = [{"asin": c["asin"], "product_id": c["product_id"]} for c in clean
                if c.get("sellable") == "restricted" and (c["asin"], c["product_id"]) in have]
     if skipped_restricted:
@@ -251,6 +253,60 @@ async def upsert_catalog(rows: list) -> dict:
     if to_park:
         out["held"] = out["parked"] = (await park_pairs(to_park, "Amazon listing restricted for Nick"))["parked"]
     return out
+
+
+LEAVING_DOC = "sephora_jobs/brands_leaving"
+
+
+async def leaving_brand_names() -> set:
+    """Lead DB brand names (lower case) whose Amazon listings are closing to third-party sellers."""
+    from . import docs as hubdocs
+    d = ((await hubdocs.get(LEAVING_DOC)) or {}).get("data") or {}
+    return {str(n).strip().lower() for b in d.get("brands") or [] for n in (b.get("lead_db_brands") or []) if str(n).strip()}
+
+
+async def add_leaving_brands(items: list, by: str = "engine") -> dict:
+    """Brands Amazon says third-party sellers can no longer list (Nick, Dec 2, 2026, Fenty Beauty email: "you will no
+    longer be able to list FENTY BEAUTY products in the Beauty category ... by 2027-01-06"). Each item:
+    {amazon_brand, lead_db_brands: [Lead DB brand names], category, effective_date, email_date, email_subject, note}.
+    Saved in Hub doc sephora_jobs/brands_leaving (merged by amazon_brand); every pair of those Lead DB brands is held
+    (reason "Brand leaving: ..."; the monthly restriction check never puts these back), and the catalog upsert refuses
+    new pairs of them. Returns {brands, held}."""
+    from . import docs as hubdocs
+    if not isinstance(items, list) or not items:
+        raise LedgerError("items must be a non-empty list")
+    cur_doc = await hubdocs.get(LEAVING_DOC)
+    data = (cur_doc or {}).get("data") or {"brands": []}
+    by_key = {str(b.get("amazon_brand") or "").strip().upper(): b for b in data.get("brands") or []}
+    for it in items:
+        ab = str(it.get("amazon_brand") or "").strip()
+        names = [str(n).strip() for n in (it.get("lead_db_brands") or []) if str(n).strip()]
+        if not ab or not names:
+            raise LedgerError("each item needs amazon_brand and lead_db_brands")
+        old = by_key.get(ab.upper()) or {}
+        by_key[ab.upper()] = {**old, **{k: v for k, v in it.items() if v not in (None, "", [])},
+                              "amazon_brand": ab, "lead_db_brands": sorted(set(old.get("lead_db_brands") or []) | set(names)),
+                              "added_at": old.get("added_at") or datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    data["brands"] = sorted(by_key.values(), key=lambda b: b["amazon_brand"].upper())
+    await hubdocs.put(LEAVING_DOC, data)
+    held = 0
+    for b in data["brands"]:
+        names = [n.lower() for n in b["lead_db_brands"]]
+        async with db.pool.connection() as conn:
+            cur = await conn.execute("SELECT asin, product_id FROM sephora_catalog WHERE lower(btrim(brand)) = ANY(%s)", (names,))
+            keys = [dict(r) for r in await cur.fetchall()]
+        why = (f"Brand leaving: Amazon stops third-party {b['amazon_brand']} listings"
+               + (f" on {b['effective_date']}" if b.get("effective_date") else "")
+               + (f" (email {b['email_date']})" if b.get("email_date") else ""))
+        async with db.pool.connection() as conn:   # already held as restricted: never put back by the monthly check
+            await conn.execute("UPDATE sephora_parked_pairs SET reason = %s WHERE lower(btrim(pair->>'brand')) = ANY(%s) "
+                               "AND reason NOT LIKE 'Nick:%%'", (why, names))
+        if keys:
+            why = (f"Brand leaving: Amazon stops third-party {b['amazon_brand']} listings"
+                   + (f" on {b['effective_date']}" if b.get("effective_date") else "")
+                   + (f" (email {b['email_date']})" if b.get("email_date") else ""))
+            held += (await park_pairs(keys, why, by))["parked"]
+    return {"brands": data["brands"], "held": held}
 
 
 async def park_pairs(keys: list | None, reason: str, by: str = "engine") -> dict:
