@@ -40,7 +40,7 @@ def main():
                           "notes_reviewed_through": st.get("notes_reviewed_through")}, indent=1))
         thru = st.get("notes_reviewed_through") or ""
         for w in wrong:
-            if C.after_ts(w.get("created_at") or "", thru):
+            if "nolearn" not in (w.get("tags") or []) and C.after_ts(w.get("created_at") or "", thru):
                 print(f"NEW  {w.get('created_at', '')[:16]} {w.get('brand') or ''} | {w.get('asin')} <-> {w.get('sephora_name') or w.get('sephora_url')} "
                       f"| amazon: {(w.get('amazon_title') or '')[:90]} | tags {w.get('tags')} | note: {w.get('note') or '-'} | correct {w.get('correct_asin') or '-'}")
         return

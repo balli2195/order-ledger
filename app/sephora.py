@@ -41,10 +41,12 @@ NICK_FIELDS = {"match_ok", "size_confirmed", "marked_by", "marked_at", "wrong_ta
 
 # What can be wrong with a match (the Wrong match dialog's quick picks; static/wrongmatch.js has the labels).
 # The jobs turn repeated tags into match rules (jobs/sephora/match_rules.py).
-WRONG_TAGS = ("size", "shade", "concentration", "set", "bonus", "multipack", "version", "product", "other")
+WRONG_TAGS = ("size", "shade", "concentration", "set", "bonus", "multipack", "version", "product", "other", "nolearn")
+# "nolearn" (Nick, Dec 2, 2026): never pair these two again, but the matcher learns nothing from it ("it was close
+# enough ... i want my wrong match to be at my discretion"). No automatic check, no weekly note for Claude.
 WRONG_LABELS = {"size": "wrong size", "shade": "wrong shade", "concentration": "wrong scent/type", "set": "set vs single",
                 "bonus": "bundle/bonus item", "multipack": "pack count differs", "version": "old version", "product": "different product",
-                "other": "other"}
+                "other": "other", "nolearn": "removed by Nick"}
 
 CAND_FIELDS = {"asin", "product_id", "found_on", "reason", "cost", "price_basis", "buybox", "roi_now", "lead_score_band",
                "lead_score_pred_roi", "lead_score_notes", "note"}

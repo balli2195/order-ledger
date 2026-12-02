@@ -40,6 +40,8 @@ def derive(wrong_matches, manual=None):
     """Rules from the Hub's wrong_matches rows (+ manual rules from the Hub doc)."""
     by_tag = defaultdict(lambda: defaultdict(list))   # tag -> brand -> [example]
     for w in wrong_matches or []:
+        if "nolearn" in (w.get("tags") or []):   # Nick: remove the pair only, learn nothing (Dec 2, 2026)
+            continue
         for t in w.get("tags") or []:
             if t in AUTO_TAGS:
                 by_tag[t][_b(w.get("brand"))].append({"asin": w.get("asin"), "sephora": w.get("sephora_name"), "note": w.get("note")})

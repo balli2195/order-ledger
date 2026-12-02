@@ -575,7 +575,7 @@ def main():
     L += notes + [""]
     rstate = C.state_get("match_rules", {}) or {}
     seen_thru = rstate.get("notes_reviewed_through") or ""
-    new_notes = [w for w in wrong if C.after_ts(w.get("created_at") or "", seen_thru) and (w.get("note") or set(w.get("tags") or []) & {"version", "product", "other"})]
+    new_notes = [w for w in wrong if "nolearn" not in (w.get("tags") or []) and C.after_ts(w.get("created_at") or "", seen_thru) and (w.get("note") or set(w.get("tags") or []) & {"version", "product", "other"})]
     L += ["## Match rules learned from Nick's wrong-match marks", ""]
     if rules:
         L += [f"- {len(wrong)} wrong-match marks; automatic checks: " +

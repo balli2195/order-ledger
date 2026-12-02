@@ -13,6 +13,7 @@
     ['product', 'Different product', 'different line or product altogether'],
     ['other', 'Other', 'say what in the note'],
   ];
+  const ONLY = ['nolearn', 'Removed by you (not learned)', ''];
   const css = `
   .wm-back { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .wm-box { background: var(--panel, #fff); color: var(--ink, #111); border: 1px solid var(--line, #ddd); border-radius: 12px; width: 100%; max-width: 480px;
@@ -27,6 +28,10 @@
   .wm-box textarea, .wm-box input { width: 100%; box-sizing: border-box; font: inherit; font-size: 13.5px; padding: 7px 9px; }
   .wm-box textarea { min-height: 64px; resize: vertical; }
   .wm-hint { font-size: 12px; color: var(--muted, #666); margin-top: 3px; min-height: 15px; }
+  .wm-only { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; padding: 9px 11px; border: 1px solid var(--line, #ddd); border-radius: 10px; font-size: 13.5px; cursor: pointer; }
+  .wm-only input { margin-top: 3px; width: auto; flex: none; padding: 0; border: 0; box-shadow: none; }
+  .wm-teach { font-size: 12.5px; color: var(--muted, #777); margin: 8px 0 2px; }
+  .wm-tags button:disabled { opacity: .45; cursor: default; }
   .wm-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .wm-err { color: var(--bad, #c0392b); font-size: 12.5px; margin-top: 6px; min-height: 16px; }`;
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -39,7 +44,9 @@
       back.className = 'wm-back';
       back.innerHTML = `<div class="wm-box" role="dialog" aria-modal="true" aria-label="Wrong match">
         <h3>${esc(opt.title || 'What\'s wrong with this match?')}</h3>
-        <p class="wm-sub">${opt.sephora ? esc(opt.sephora) + ' ↔ ' : ''}${esc(opt.asin || '')}. It won't be suggested again, and the matcher learns from the reason.</p>
+        <p class="wm-sub">${opt.sephora ? esc(opt.sephora) + ' ↔ ' : ''}${esc(opt.asin || '')}. This pair won't be suggested again either way.</p>
+        <label class="wm-only"><input type="checkbox" id="wmOnly"> <span><b>Just remove this pair.</b> Don't learn from it: no rule for other products, no reason needed.</span></label>
+        <div class="wm-teach" id="wmTeach">Or pick why, and the matcher learns from it (a size, shade, scent, set, bonus or pack reason turns on a check for this brand):</div>
         <div class="wm-tags">${TAGS.map(([k, l, h]) => `<button type="button" data-k="${k}" title="${esc(h)}">${esc(l)}</button>`).join('')}</div>
         <div class="wm-hint" id="wmHint">Pick one or more.</div>
         <label for="wmNote">What should it have looked for? (optional)</label>
@@ -57,11 +64,20 @@
       const save = () => {
         const note = back.querySelector('#wmNote').value.trim();
         const ca = back.querySelector('#wmAsin').value.trim().toUpperCase();
-        if (!sel.size && !note) { back.querySelector('#wmErr').textContent = 'Pick a reason or write a note.'; return; }
+        if (back.querySelector('#wmOnly').checked) { close({ tags: ['nolearn'], note, correct_asin: ca && /^[A-Z0-9]{10}$/.test(ca) ? ca : null }); return; }
+        if (!sel.size && !note) { back.querySelector('#wmErr').textContent = 'Pick a reason, write a note, or tick "Just remove this pair".'; return; }
         if (sel.has('other') && !note) { back.querySelector('#wmErr').textContent = 'Say what was wrong in the note.'; return; }
         if (ca && !/^[A-Z0-9]{10}$/.test(ca)) { back.querySelector('#wmErr').textContent = 'An ASIN is 10 letters/digits.'; return; }
         close({ tags: [...sel], note, correct_asin: ca || null });
       };
+      back.querySelector('#wmOnly').addEventListener('change', (e) => {   // Nick, Dec 2, 2026: remove without teaching
+        const on = e.target.checked;
+        back.querySelectorAll('.wm-tags button').forEach((b) => { b.disabled = on; if (on) { b.classList.remove('on'); } });
+        if (on) sel.clear();
+        back.querySelector('#wmTeach').style.opacity = on ? '.45' : '';
+        hint.textContent = on ? '' : 'Pick one or more.';
+        back.querySelector('#wmErr').textContent = '';
+      });
       const onKey = (e) => { if (e.key === 'Escape') close(null); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save(); };
       document.addEventListener('keydown', onKey);
       back.addEventListener('click', (e) => {
@@ -82,6 +98,6 @@
       box.querySelector('.wm-tags button').focus();
     });
   }
-  const label = (k) => (TAGS.find((x) => x[0] === k) || [k, k])[1];
+  const label = (k) => ([...TAGS, ONLY].find((x) => x[0] === k) || [k, k])[1];
   window.WrongMatch = { ask, TAGS, label, text: (tags, note) => [(tags || []).map(label).join(', '), note].filter(Boolean).join(' — ') };
 })();

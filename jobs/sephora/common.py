@@ -170,6 +170,7 @@ def learned_rules(wrong: list | None = None) -> dict:
     if wrong is None:
         wrong = hub("GET", "/api/engine/sephora/feedback").get("wrong_matches") or []
     manual = (state_get("match_rules", {}) or {}).get("manual") or []
+    wrong = [w for w in wrong if "nolearn" not in (w.get("tags") or [])]   # Nick's "just remove it" marks teach nothing
     rules = MR.derive(wrong, manual)
     MR.save(rules)
     return rules
