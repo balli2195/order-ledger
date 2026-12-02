@@ -98,6 +98,81 @@
       box.querySelector('.wm-tags button').focus();
     });
   }
+  // One Reject dialog for To review (Nick, Dec 2, 2026: "combine the reject and wrong match into one button called
+  // reject ... open up a modal like when i click wrong match"). Resolves {reason} for a plain reject, or
+  // {wrong: {tags, note, correct_asin}} when "Wrong match" is picked; null when cancelled.
+  function reject(opt = {}) {
+    if (!document.getElementById('wm-style')) {
+      const st = document.createElement('style'); st.id = 'wm-style'; st.textContent = css; document.head.appendChild(st);
+    }
+    const QUICK = opt.reasons || ['ROI too low', 'Historical price too low', 'Too many sellers', "Can't sell / gated", 'Not in stock at Sephora'];
+    return new Promise((resolve) => {
+      const back = document.createElement('div');
+      back.className = 'wm-back';
+      back.innerHTML = `<div class="wm-box" role="dialog" aria-modal="true" aria-label="Reject">
+        <h3>Reject this suggestion</h3>
+        <p class="wm-sub">${opt.sephora ? esc(opt.sephora) + ' ↔ ' : ''}${esc(opt.asin || '')}</p>
+        <div class="wm-tags wm-rq">${QUICK.map((q) => `<button type="button" data-r="${esc(q)}">${esc(q)}</button>`).join('')}<button type="button" data-r="__wrong">Wrong match</button></div>
+        <div id="wmPlain"><label for="wmWhy">Why? (optional, or your own words)</label>
+          <input id="wmWhy" maxlength="300" placeholder="e.g. too many FBA sellers at the Buy Box" autocomplete="off"></div>
+        <div id="wmWrong" hidden>
+          <label class="wm-only"><input type="checkbox" id="wmOnly"> <span><b>Just remove this pair.</b> Don't learn from it: no rule for other products, no reason needed.</span></label>
+          <div class="wm-teach" id="wmTeach">Or pick why, and the matcher learns from it (a size, shade, scent, set, bonus or pack reason turns on a check for this brand):</div>
+          <div class="wm-tags wm-wt">${TAGS.map(([k, l, h]) => `<button type="button" data-k="${k}" title="${esc(h)}">${esc(l)}</button>`).join('')}</div>
+          <label for="wmNote">What should it have looked for? (optional)</label>
+          <textarea id="wmNote" maxlength="1000" placeholder="e.g. Amazon listing is the 1.7 oz, Sephora item is the 3.4 oz"></textarea>
+          <label for="wmAsin">Correct ASIN, if you know it (optional)</label>
+          <input id="wmAsin" maxlength="10" placeholder="B0…" autocomplete="off"></div>
+        <div class="wm-err" id="wmErr"></div>
+        <div class="wm-acts"><button type="button" class="btn" data-x="cancel">Cancel</button>
+          <button type="button" class="btn danger" data-x="save">Reject</button></div></div>`;
+      document.body.appendChild(back);
+      let reason = '';
+      const tags = new Set();
+      const err = (t) => { back.querySelector('#wmErr').textContent = t; };
+      const close = (v) => { back.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+      const save = () => {
+        if (reason === '__wrong') {
+          const only = back.querySelector('#wmOnly').checked;
+          const note = back.querySelector('#wmNote').value.trim();
+          const ca = back.querySelector('#wmAsin').value.trim().toUpperCase();
+          if (ca && !/^[A-Z0-9]{10}$/.test(ca)) return err('An ASIN is 10 letters/digits.');
+          if (!only && !tags.size && !note) return err('Pick why it\'s wrong, write a note, or tick "Just remove this pair".');
+          if (!only && tags.has('other') && !note) return err('Say what was wrong in the note.');
+          return close({ wrong: { tags: only ? ['nolearn'] : [...tags], note, correct_asin: ca || null } });
+        }
+        const why = back.querySelector('#wmWhy').value.trim();
+        const r = [reason, why].filter(Boolean).join(': ');
+        close({ reason: r });
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(null); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || e.target.id === 'wmWhy')) { e.preventDefault(); save(); } };
+      document.addEventListener('keydown', onKey);
+      back.querySelector('#wmOnly').addEventListener('change', (e) => {
+        const on = e.target.checked;
+        back.querySelectorAll('.wm-wt button').forEach((b) => { b.disabled = on; if (on) b.classList.remove('on'); });
+        if (on) tags.clear();
+        back.querySelector('#wmTeach').style.opacity = on ? '.45' : '';
+        err('');
+      });
+      back.addEventListener('click', (e) => {
+        if (e.target === back) return close(null);
+        const r = e.target.closest('.wm-rq button');
+        if (r) {   // one reason at a time; click again to clear
+          reason = reason === r.dataset.r ? '' : r.dataset.r;
+          back.querySelectorAll('.wm-rq button').forEach((b) => b.classList.toggle('on', b.dataset.r === reason));
+          back.querySelector('#wmWrong').hidden = reason !== '__wrong';
+          back.querySelector('#wmPlain').hidden = reason === '__wrong';
+          err('');
+          return;
+        }
+        const t = e.target.closest('.wm-wt button');
+        if (t && !t.disabled) { const k = t.dataset.k; if (tags.has(k)) tags.delete(k); else tags.add(k); t.classList.toggle('on', tags.has(k)); err(''); return; }
+        const x = e.target.closest('[data-x]');
+        if (x) return x.dataset.x === 'save' ? save() : close(null);
+      });
+      back.querySelector('.wm-rq button').focus();
+    });
+  }
   const label = (k) => ([...TAGS, ONLY].find((x) => x[0] === k) || [k, k])[1];
-  window.WrongMatch = { ask, TAGS, label, text: (tags, note) => [(tags || []).map(label).join(', '), note].filter(Boolean).join(' — ') };
+  window.WrongMatch = { ask, reject, TAGS, label, text: (tags, note) => [(tags || []).map(label).join(', '), note].filter(Boolean).join(' — ') };
 })();

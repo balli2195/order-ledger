@@ -242,15 +242,10 @@
     const size = c.needs_size && !c.store_size ? `<div class="sl-size" title="Optional. Sephora sells more than one size and the Amazon size isn't confirmed; it's priced at the full size. Pick Mini if the listing is the smaller size.">
         <button class="btn small ${sz === 'lo' ? 'on' : ''}" data-size="lo" data-id="${esc(c.id)}">Mini</button>
         <button class="btn small ${sz === 'hi' ? 'on' : ''}" data-size="hi" data-id="${esc(c.id)}">Full</button></div>` : '';
-    const rej = S.rejecting === c.id
-      ? `<div class="sl-rejbox"><div class="sl-rejq">${REJ_QUICK.map((q) => `<button type="button" class="btn small" data-rq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-          <div class="sl-rej"><input id="rejReason" placeholder="Why? (optional)" maxlength="300"><button class="btn small danger" data-act="reject-go" data-id="${esc(c.id)}">Reject</button></div>
-          <button type="button" class="btn small ghost" data-act="reject-cancel">Cancel</button></div>`
-      : `<button class="btn small" data-act="reject" data-id="${esc(c.id)}">Reject</button>`;
     return `<div class="sl-acts">${size}
       <button class="btn primary small" data-act="approve" data-id="${esc(c.id)}">Approve → lead</button>
-      ${rej}
-      <button class="btn small ghost danger" data-act="wrong" data-id="${esc(c.id)}" title="This Sephora product isn't the Amazon listing; it won't be suggested again">Wrong match</button></div>`;
+      <button class="btn small" data-act="reject" data-id="${esc(c.id)}" title="Reject it: ROI, sellers, can't sell, out of stock, or a wrong match">Reject</button>
+      ${safeUrl(storeUrl(c)) ? `<button type="button" class="btn small" data-both="${esc(c.id)}" data-u1="${esc(storeUrl(c))}" data-u2="${esc(amzUrl(c.asin))}" title="Open the ${esc(c.store || 'Sephora')} page and the Amazon listing in two new tabs">Open both</button>` : ''}</div>`;
   }
   // Whether this ASIN is already a row in the Leads table, and when (Nick, Nov 29 2026). Matched by ASIN.
   function leadsLine(c) {
@@ -316,7 +311,7 @@
       <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
       <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${leadsLine(c)}${purchaseLine(c)}</td>
-      <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a>${safeUrl(storeUrl(c)) ? `<br><button type="button" class="btn small sl-both" data-both="${esc(c.id)}" data-u1="${esc(storeUrl(c))}" data-u2="${esc(amzUrl(c.asin))}" title="Open the ${esc(c.store || 'Sephora')} page and the Amazon listing in two new tabs">Open both</button>` : ''}</td>
+      <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
       <td class="num"><b>${money(c.cost)}</b></td>
       <td class="num">${sephora}</td>
       <td>${isSale(c) ? '<span class="sl-tag reason">On sale</span>' : '<span class="muted">—</span>'}</td>
@@ -535,14 +530,12 @@
       return act(id, () => api('POST', `/api/sephora/candidates/${encodeURIComponent(id)}/approve`, size ? { size } : {}),
         (r) => `Lead added for ${r.asin} at ${money(r.cost)}${r.promo_code ? ` (code ${r.promo_code})` : ''}${r.cost_note ? ' — ' + r.cost_note : ''}`);
     }
-    if (a === 'reject') { S.rejecting = id; renderQueue(); return; }
-    if (a === 'reject-cancel') { S.rejecting = null; renderQueue(); return; }
-    if (a === 'reject-go') return act(id, () => api('POST', `/api/sephora/candidates/${encodeURIComponent(id)}/reject`, { reason: $('#rejReason')?.value || '' }), (r) => (r && r.held ? `Rejected; listing held (${r.held} pair${r.held === 1 ? '' : 's'} out of the Lead DB)` : 'Rejected'));
-    if (a === 'wrong') {
+    if (a === 'reject') {   // one Reject dialog: a reason, or a wrong match (Nick, Dec 2, 2026)
       const c = S.cands.find((x) => x.id === id);
-      const w = await WrongMatch.ask({ asin: c && c.asin, sephora: c && [c.sephora_name, c.shade].filter(Boolean).join(' · ') });
-      if (!w) return;
-      return act(id, () => api('POST', `/api/sephora/candidates/${encodeURIComponent(id)}/reject`, { wrong_match: true, ...w }), 'Marked wrong match and rejected');
+      const r = await WrongMatch.reject({ reasons: REJ_QUICK, asin: c && c.asin, sephora: c && [c.sephora_name, c.shade].filter(Boolean).join(' · ') });
+      if (!r) return;
+      if (r.wrong) return act(id, () => api('POST', `/api/sephora/candidates/${encodeURIComponent(id)}/reject`, { wrong_match: true, ...r.wrong }), 'Marked wrong match and rejected');
+      return act(id, () => api('POST', `/api/sephora/candidates/${encodeURIComponent(id)}/reject`, { reason: r.reason || '' }), (x) => (x && x.held ? `Rejected; listing held (${x.held} pair${x.held === 1 ? '' : 's'} out of the Lead DB)` : 'Rejected'));
     }
   });
   $('#queue').addEventListener('keydown', (e) => {
