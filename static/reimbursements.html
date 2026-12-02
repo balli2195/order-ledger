@@ -18,6 +18,9 @@
   table.rb tr.pl-detail > td { background: var(--panel-2); padding: 4px 14px 18px; cursor: default; }
   table.rb tr.pl-detail:hover { background: none; }
   table.rb .sub { font-size: 12px; color: var(--muted); }
+  table.rb .fc.hit { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  table.ins tr.sh-hit td { background: var(--accent-soft); }
+  .rb-head #q { padding: 6px 10px; font-size: 13px; }
   table.rb .fc { display: inline-block; font-size: 11px; background: var(--line-2); border-radius: 99px; padding: 0 7px; margin: 2px 3px 0 0; color: var(--ink); }
   .st { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
   .st.eligible { background: var(--warn-soft); color: #9a5b00; }
@@ -75,6 +78,7 @@
   <nav class="tabs"><a href="/tasks" data-tab="tasks">Inbox</a><a href="/account-health" data-tab="ip_cases">Account Health</a><a href="/leads" data-tab="leads">Leads</a><a href="/" data-tab="orders">Orders</a><a href="/lead-db" data-tab="sephora_leads">Lead DB</a><a href="/repricer" data-tab="repricer">Repricer</a><a href="/inventory-health" data-tab="inventory_health">Inventory health</a><a href="/timeclock" data-tab="timeclock">Time clock</a><a href="/reimbursements" data-tab="reimbursements" class="on">Reimbursements</a><a href="/profit" data-tab="profit">Profit</a><a href="/commissions" data-tab="commissions">Commissions</a></nav>
 
   <div class="rb-head"><h2>Reimbursements</h2><span class="muted" id="meta" style="font-size:13px"></span><span class="sp"></span>
+    <input id="q" type="search" placeholder="Search shipment ID (FBA…), plan or case" autocomplete="off" spellcheck="false" style="width:270px;max-width:100%">
     <div class="chips" role="tablist"><button class="chip on" data-f="act">Needs action</button><button class="chip" data-f="all">All recent</button></div>
     <a class="btn small chat" id="chatBtn" target="_blank" rel="noopener" hidden>Open reimbursements chat ↗</a>
   </div>
@@ -103,19 +107,28 @@
 <script>
 (() => {
   const { $, $$, esc, money, api, fail, fmtDate } = LG;
-  const S = { d: null, f: 'act', open: new Set() };
+  const S = { d: null, f: 'act', open: new Set(), q: '', all: null };
+  // shipment search (Nick, Dec 2 2026): matches shipment ID, plan ID or case ID across every shipment in "All recent"
+  const norm = (v) => String(v || '').toUpperCase().replace(/\s+/g, '');
+  const hit = (v) => S.q && norm(v).includes(S.q);
+  const shipHit = (s) => hit(s.id) || (s.case && hit(s.case.id));
+  const planHit = (p) => hit(p.plan) || p.shipments.some(shipHit);
   const LABEL = { eligible: 'Ready to file', case_open: 'Case open', receiving: 'Still receiving', decided: 'Decided', expired: 'Window passed', none: '—' };
   const sd = (d) => d ? fmtDate(d).replace(/, \d{4}$/, '') : '—';
   const sc = (sid) => `https://sellercentral.amazon.com/fba/wmsr/${encodeURIComponent(sid)}`;
 
   async function load() {
     S.d = await api('GET', '/api/reimbursements' + (S.f === 'all' ? '?all=1' : ''));
+    if (S.f === 'all') S.all = S.d;
+    if (S.q && !S.all) S.all = await api('GET', '/api/reimbursements?all=1');
     const b = $('#chatBtn'); if (S.d.chat) { b.href = S.d.chat; b.hidden = false; }
     render();
   }
 
   function render() {
+    if (!S.d) return;
     const D = S.d, P = D.plans;
+    const V = S.q ? (S.all || D).plans.filter(planHit) : P;   // plans shown in the table
     const synced = D.synced_at ? new Date(D.synced_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not yet';
     $('#meta').textContent = `Amazon data ${synced} · lost inbound claimable up to ${D.window_months} months after delivery`;
     const el = P.filter((p) => p.state === 'eligible'), co = P.filter((p) => p.state === 'case_open');
@@ -127,10 +140,11 @@
       stat('Paid on these', money(P.reduce((a, p) => a + p.paid, 0), 0), `Amazon paid · ${P.reduce((a, p) => a + p.paid_units, 0)} units<br>${money(P.reduce((a, p) => a + (p.paid_cost || 0), 0), 0)} at your cost`) +
       stat('Declined', money(P.reduce((a, p) => a + (p.denied_value || 0), 0), 0), `${P.reduce((a, p) => a + (p.denied_units || 0), 0)} units · at your cost`);
     const head = `<thead><tr><th>Plan</th><th>Status</th><th class="num">Shipped</th><th class="num">Received</th><th class="num">Missing</th><th class="num">Paid</th><th class="num">Denied</th><th>File by</th><th></th></tr></thead>`;
-    if (!P.length) { $('#tbl').innerHTML = head + `<tbody><tr><td colspan="9" class="empty">${D.synced_at ? 'Nothing needs action. 🎉' : 'Loading shipments from Amazon for the first time; this takes a few minutes.'}</td></tr></tbody>`; return; }
-    $('#tbl').innerHTML = head + '<tbody>' + P.map((p) => {
-      const open = S.open.has(p.plan);
-      const fcs = p.shipments.map((s) => `<span class="fc" title="${esc(s.id)} · ${esc(s.status)}">${esc(s.fc || '?')}</span>`).join('');
+    if (S.q && !V.length) { $('#tbl').innerHTML = head + `<tbody><tr><td colspan="9" class="empty">No shipment, plan or case matches “${esc($('#q').value.trim())}”. The search covers shipments from the last ${D.window_months + 2} months.</td></tr></tbody>`; return; }
+    if (!V.length) { $('#tbl').innerHTML = head + `<tbody><tr><td colspan="9" class="empty">${D.synced_at ? 'Nothing needs action. 🎉' : 'Loading shipments from Amazon for the first time; this takes a few minutes.'}</td></tr></tbody>`; return; }
+    $('#tbl').innerHTML = head + '<tbody>' + V.map((p) => {
+      const open = S.open.has(p.plan) || (S.q && V.length <= 5);
+      const fcs = p.shipments.map((s) => `<span class="fc${shipHit(s) ? ' hit' : ''}" title="${esc(s.id)} · ${esc(s.status)}">${esc(s.fc || '?')}</span>`).join('');
       const cases = p.shipments.filter((s) => s.case);
       const stx = p.state === 'case_open' ? `${cases.filter((s) => s.case.status !== 'decided').length} of ${p.shipments.length} open` : p.state === 'eligible' ? `${p.to_file} shipment${p.to_file === 1 ? '' : 's'} to file` : p.state === 'receiving' ? `${p.not_closed} of ${p.shipments.length} not closed yet` : '';
       const row = `<tr class="pl-row ${open ? 'open' : ''}" data-p="${esc(p.plan)}">
@@ -151,7 +165,7 @@
       const c = s.case;
       const cs = c ? `<b>${esc(c.id || '?')}</b> · ${c.status === 'decided' ? 'decided ' + sd(c.decided) : c.from_sc ? 'filed (per Seller Central)' : 'open since ' + sd(c.opened)}${c.rereview ? ` · re-review ${esc(c.rereview)}` : ''}` : (s.short ? (s.status !== 'CLOSED' ? 'still receiving' : !p.all_closed ? '<span class="sub">waiting for the rest of the plan to close</span>' : s.deadline && s.days_left >= 0 ? '<span class="st eligible">Not filed</span>' : '<span class="st expired">Window passed</span>') : '—');
       const src = s.source === 'seller_central' ? `<div class="sub" title="${esc(s.sc_msg || '')}">per Seller Central${s.sc_at ? ', read ' + sd(String(s.sc_at).slice(0, 10)) : ''}</div>` : (s.status === 'CLOSED' ? '<div class="sub" title="Seller Central\'s discrepancy table hasn\'t been read for this shipment yet; numbers are from the API">per API</div>' : '');
-      return `<tr><td><a class="mono" href="${sc(s.id)}" target="_blank" rel="noopener">${esc(s.id)}</a>${src}</td><td>${esc(s.fc || '')}</td><td>${esc(s.status)}</td>
+      return `<tr class="${shipHit(s) ? 'sh-hit' : ''}"><td><a class="mono" href="${sc(s.id)}" target="_blank" rel="noopener">${esc(s.id)}</a>${src}</td><td>${esc(s.fc || '')}</td><td>${esc(s.status)}</td>
         <td class="num">${s.shipped}</td><td class="num">${s.received}</td><td class="num">${s.short || '·'}</td>
         <td>${sd(s.delivered)}${s.delivered_est ? ' <span class="sub" title="Nothing was checked in, so there is no check-in date; estimated as a month after the plan">(est.)</span>' : ''}</td><td>${s.deadline ? `<span class="dl ${s.days_left <= 14 ? 'soon' : ''}">${sd(s.deadline)}</span>${s.days_left >= 0 ? ` <span class="sub">(${s.days_left}d)</span>` : ''}` : '·'}</td>
         <td>${cs}</td><td class="num">${c && c.paid ? money(c.paid) : '·'}</td><td class="num">${c && c.denied_units ? c.denied_units : '·'}</td></tr>
@@ -169,6 +183,18 @@
     const r = e.target.closest('tr.pl-row'); if (!r) return;
     const k = r.dataset.p; S.open.has(k) ? S.open.delete(k) : S.open.add(k); render();
   });
+  let qt;
+  $('#q').addEventListener('input', () => {
+    clearTimeout(qt);
+    qt = setTimeout(async () => {
+      S.q = norm($('#q').value); S.open.clear();
+      try { const u = new URL(location.href); $('#q').value.trim() ? u.searchParams.set('q', $('#q').value.trim()) : u.searchParams.delete('q'); history.replaceState(null, '', u); } catch {}
+      if (S.q && !S.all) { try { S.all = await api('GET', '/api/reimbursements?all=1'); } catch (e) { fail(e); } }
+      render();
+    }, 200);
+  });
+  $('#q').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#q').value = ''; $('#q').dispatchEvent(new Event('input')); } });
+  try { const q0 = new URLSearchParams(location.search).get('q'); if (q0) { $('#q').value = q0; S.q = norm(q0); } } catch {}
   $$('.chip[data-f]').forEach((c) => c.addEventListener('click', () => { S.f = c.dataset.f; $$('.chip[data-f]').forEach((x) => x.classList.toggle('on', x === c)); load().catch(fail); }));
   // ---- Recovery section (Nick, Nov 18 2026) ----
   const R = { y: new Date().getFullYear(), d: null, by: 'paid' };
