@@ -13,12 +13,16 @@
     return `<span class="band roi ${cls}">${Math.round(x * 100)}%</span>`;
   };
   const safeUrl = (u) => { if (!u) return null; let x = String(u).trim(); if (!/^https?:\/\//i.test(x)) x = 'https://' + x; try { const v = new URL(x); return /^https?:$/.test(v.protocol) ? v.href : null; } catch { return null; } };
+  // store colors (Nick, Dec 2 2026): the 10 most-used stores; others keep the neutral pill (classes in style.css)
+  const STORE_CLS = { sephora: 'sephora', kohls: 'kohls', "kohl's": 'kohls', gma: 'gma', marshalls: 'marshalls', nordstrom: 'nordstrom', zara: 'zara',
+    'view your deal': 'viewyourdeal', "macy's": 'macys', macys: 'macys', 'mac cosmetics': 'mac', moidaus: 'moidaus', moida: 'moidaus' };
+  const stCls = (n) => { const k = STORE_CLS[String(n || '').trim().toLowerCase()]; return k ? ` st st-${k}` : ''; };
   const storeCell = (r) => {
     const names = r.stores || []; const url = safeUrl(r.store_link);
     if (!names.length) return url ? `<a class="store-link" href="${esc(url)}" target="_blank" rel="noopener" data-stop>store ↗</a>` : '<span class="muted">—</span>';
     return `<span class="pill-list">${names.map((n) => url
-      ? `<a class="pill-link" href="${esc(url)}" target="_blank" rel="noopener" data-stop title="Open the store page">${esc(n)} ↗</a>`
-      : `<span>${esc(n)}</span>`).join('')}</span>`;
+      ? `<a class="pill-link${stCls(n)}" href="${esc(url)}" target="_blank" rel="noopener" data-stop title="Open the store page">${esc(n)} ↗</a>`
+      : `<span class="${stCls(n).trim()}">${esc(n)}</span>`).join('')}</span>`;
   };
   const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const COLS = {

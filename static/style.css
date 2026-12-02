@@ -592,3 +592,29 @@ table.lead-table td.prod, table.lead-table td.note-cell, table.lead-table td.tag
 table.lead-table td .pill-list { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 table.lead-table td input, table.lead-table td select { max-width: 100%; box-sizing: border-box; }
 table.lead-table tr.day-row td { overflow: visible; white-space: normal; }
+
+/* Store colors on the Leads page (Nick, Dec 2 2026): the 10 most-used stores get their own color, the rest stay neutral */
+.pill-list .st, .pill-list a.pill-link.st { background: var(--st-bg); color: var(--st-fg); font-weight: 500; }
+.pill-list a.pill-link.st:hover { background: var(--st-bg); color: var(--st-fg); text-decoration: underline; }
+.pill-list .st-sephora { --st-bg: #23201b; --st-fg: #fffdf9; }
+.pill-list .st-kohls { --st-bg: #dbe8fb; --st-fg: #1d4f91; }
+.pill-list .st-gma { --st-bg: #ece1f7; --st-fg: #5b2a86; }
+.pill-list .st-marshalls { --st-bg: #d9f0e3; --st-fg: #17613f; }
+.pill-list .st-nordstrom { --st-bg: #fbeccb; --st-fg: #7a4a00; }
+.pill-list .st-zara { --st-bg: #fbe0ea; --st-fg: #8f1f4d; }
+.pill-list .st-viewyourdeal { --st-bg: #d5f0ef; --st-fg: #0f5e5b; }
+.pill-list .st-macys { --st-bg: #fbdedb; --st-fg: #a3241a; }
+.pill-list .st-mac { --st-bg: #e2e5ea; --st-fg: #2f3a48; }
+.pill-list .st-moidaus { --st-bg: #fde3cf; --st-fg: #8a3d06; }
+@media (prefers-color-scheme: dark) {
+  .pill-list .st-sephora { --st-bg: #ede7dc; --st-fg: #171512; }
+  .pill-list .st-kohls { --st-bg: #1c2d47; --st-fg: #a9c8f5; }
+  .pill-list .st-gma { --st-bg: #30223f; --st-fg: #d3b5f0; }
+  .pill-list .st-marshalls { --st-bg: #183528; --st-fg: #9fdcbb; }
+  .pill-list .st-nordstrom { --st-bg: #3d2e12; --st-fg: #f1cc84; }
+  .pill-list .st-zara { --st-bg: #40202d; --st-fg: #f3a9c6; }
+  .pill-list .st-viewyourdeal { --st-bg: #163634; --st-fg: #93d9d5; }
+  .pill-list .st-macys { --st-bg: #432120; --st-fg: #f4a39b; }
+  .pill-list .st-mac { --st-bg: #2b3038; --st-fg: #c3cad5; }
+  .pill-list .st-moidaus { --st-bg: #422817; --st-fg: #f6b98b; }
+}
