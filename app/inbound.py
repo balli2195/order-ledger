@@ -13,6 +13,10 @@ POST /api/engine/inbound/cases in the same shape as claude/inbound-nightly/decis
 
 Claim window (Nick, Nov 4 2026): lost inbound is claimable up to 9 months after the shipment was delivered (first check-in;
 setting reimb_window_months). Zero-received shipments have no check-in, so delivery is estimated as plan date + 30 days.
+
+Unit cost (Nick, Dec 2 2026: "InventoryLab first"): the latest InventoryLab cost for the SKU (sku_costs, the daily
+InventoryLab upload); else the average order-ledger cost for the ASIN (last 400 days); else the newest lead cost.
+InventoryLab's $0.01 placeholder counts as no cost. Each SKU row says which one it used (cost_src: il / ledger / lead).
 """
 from __future__ import annotations
 
@@ -487,11 +491,27 @@ async def page(include_all: bool = False) -> dict:
             """SELECT upper(btrim(i.asin)) asin, avg(i.cost_per_unit) c FROM order_items i JOIN orders o ON o.id=i.order_id
                 WHERE upper(btrim(i.asin)) = ANY(%s) AND i.cost_per_unit > 0 AND o.order_date > current_date - 400 GROUP BY 1""", (asins,))
         cost = {r["asin"]: float(r["c"]) for r in await cur.fetchall()}
+        ledger_set = set(cost)
         cur = await conn.execute(
             """SELECT DISTINCT ON (upper(btrim(asin))) upper(btrim(asin)) asin, cost FROM leads
                 WHERE upper(btrim(asin)) = ANY(%s) AND cost > 0 ORDER BY upper(btrim(asin)), lead_date DESC""", (asins,))
-        for r in await cur.fetchall():
-            cost.setdefault(r["asin"], float(r["cost"]))
+        lead_c = {r["asin"]: float(r["cost"]) for r in await cur.fetchall()}
+        cur = await conn.execute(   # InventoryLab first (Nick, Dec 2 2026); $0.01 is InventoryLab's placeholder
+            """SELECT DISTINCT ON (sku) sku, cost FROM sku_costs WHERE sku = ANY(%s) AND cost > 0.01
+                ORDER BY sku, as_of DESC""", (list(set(skus) | {r["sku"] for r in reimb if r["sku"]}),))
+        il_c = {r["sku"]: float(r["cost"]) for r in await cur.fetchall()}
+    for a, c in lead_c.items():
+        cost.setdefault(a, c)
+
+    def unit_cost(sku, asin=None):
+        """(cost, source) for one unit: InventoryLab by SKU, else ledger average, else lead cost, by ASIN."""
+        if sku and sku in il_c:
+            return il_c[sku], "il"
+        a = (asin or sku_asin.get(sku or "") or "").strip().upper()
+        if a in cost:
+            return cost[a], ("ledger" if a in ledger_set else "lead")
+        return None, None
+    fn_sku = {i["fnsku"]: i["sku"] for i in items if i.get("fnsku")}
     fn_asin = {i["fnsku"]: sku_asin[i["sku"]] for i in items if i.get("fnsku") and i["sku"] in sku_asin}
     by_ship: dict = {}
     for i in items:
@@ -539,14 +559,14 @@ async def page(include_all: bool = False) -> dict:
                         paid_rows.append(r)
             dn = [(k, int(v[0])) for k, v in (cdata.get("deny") or {}).items() if isinstance(v, list) and v]
             denied = sum(u for _, u in dn)
-            denied_v = sum(u * (cost.get(fn_asin.get(k)) or 0) for k, u in dn)   # at your average cost per unit
+            denied_v = sum(u * (unit_cost(fn_sku.get(k), fn_asin.get(k))[0] or 0) for k, u in dn)   # at your unit cost
             case = None
             if cs:
                 case = {"id": cs["case_id"], "status": cs["status"], "opened": cs["opened"], "decided": cs["decided"],
                         "paid": round(sum(float(r["amount"] or 0) for r in paid_rows), 2),
                         "paid_units": sum((r["qty_cash"] or 0) + (r["qty_inv"] or 0) for r in paid_rows),
-                        "paid_cost": round(sum(((r["qty_cash"] or 0) + (r["qty_inv"] or 0)) * (cost.get((r["asin"] or "").strip().upper() or sku_asin.get(r["sku"])) or 0)
-                                               for r in paid_rows), 2),   # the same units at your average cost
+                        "paid_cost": round(sum(((r["qty_cash"] or 0) + (r["qty_inv"] or 0)) * (unit_cost(r["sku"], r["asin"])[0] or 0)
+                                               for r in paid_rows), 2),   # the same units at your unit cost
                         "denied_units": denied, "denied_value": round(denied_v, 2), "rereview": (cdata.get("rereview") or {}).get("case"),
                         "deny": [{"fnsku": k, "units": v[0], "note": v[1] if len(v) > 1 else ""} for k, v in (cdata.get("deny") or {}).items()]}
             sc_msg = (sc or {}).get("msg") or ""
@@ -585,13 +605,13 @@ async def page(include_all: bool = False) -> dict:
             miss = max(0, g["shipped"] - g["received"])
             ex = max(0, g["received"] - g["shipped"])
             asin = sku_asin.get(g["sku"])
-            c = cost.get(asin) if asin else None
+            c, c_src = unit_cost(g["sku"], asin)
             missing += miss
             extra += ex
             missing_v += miss * (c or 0)
             if miss or ex:
                 sku_rows.append({"sku": g["sku"], "fnsku": g["fnsku"], "asin": asin, "title": titles.get(g["sku"]),
-                                 "shipped": g["shipped"], "received": g["received"], "missing": miss, "extra": ex, "cost": c,
+                                 "shipped": g["shipped"], "received": g["received"], "missing": miss, "extra": ex, "cost": c, "cost_src": c_src,
                                  "paid_units": paid_units_sku.get(g["sku"], 0), "by": g["by"]})
         sku_rows.sort(key=lambda r: (-(r["missing"] * (r["cost"] or 0)), -r["missing"]))
         all_closed = all(s["status"] == "CLOSED" for s in shp)
