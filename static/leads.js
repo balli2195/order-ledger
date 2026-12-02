@@ -13,10 +13,18 @@
     return `<span class="band roi ${cls}">${Math.round(x * 100)}%</span>`;
   };
   const safeUrl = (u) => { if (!u) return null; let x = String(u).trim(); if (!/^https?:\/\//i.test(x)) x = 'https://' + x; try { const v = new URL(x); return /^https?:$/.test(v.protocol) ? v.href : null; } catch { return null; } };
-  // store colors (Nick, Dec 2 2026): the 10 most-used stores; others keep the neutral pill (classes in style.css)
-  const STORE_CLS = { sephora: 'sephora', kohls: 'kohls', "kohl's": 'kohls', gma: 'gma', marshalls: 'marshalls', nordstrom: 'nordstrom', zara: 'zara',
-    'view your deal': 'viewyourdeal', "macy's": 'macys', macys: 'macys', 'mac cosmetics': 'mac', moidaus: 'moidaus', moida: 'moidaus' };
-  const stCls = (n) => { const k = STORE_CLS[String(n || '').trim().toLowerCase()]; return k ? ` st st-${k}` : ''; };
+  // store colors (Nick, Dec 2 2026): the 31 most-used stores each get their own look (12 hues x pale / solid / outlined, Sephora ink);
+  // any other store gets an outlined color picked from its name. Names are matched without case, spaces or punctuation. Classes in style.css.
+  const STORE_CLS = { sephora: 'ink', kohls: 'blue-t', gma: 'purple-t', marshalls: 'green-t', nordstrom: 'gold-t', zara: 'pink-t', viewyourdeal: 'teal-t', macys: 'red-t', maccosmetics: 'slate-t', moidaus: 'orange-t', sandandfog: 'indigo-t', qvc: 'olive-t', jomashop: 'brown-t', belk: 'blue-s', nars: 'purple-s', ernolaszlo: 'green-s', patrickta: 'gold-s', fresh: 'pink-s', rhodeskin: 'teal-s', hsn: 'red-s', nordstromrack: 'slate-s', kellymark: 'orange-s', sierra: 'indigo-s', abcsecretsales: 'olive-s', innbeautyproject: 'brown-s', makeupbymario: 'blue-o', walgreens: 'red-o', furtunaskin: 'green-o', nulastin: 'purple-o', jensonusa: 'orange-o', steepandcheap: 'teal-o' };
+  const STORE_ALIAS = { kohl: 'kohls', macy: 'macys', mac: 'maccosmetics', moida: 'moidaus', siera: 'sierra', innbeauty: 'innbeautyproject', rhode: 'rhodeskin' };
+  const HUES = ['blue', 'purple', 'green', 'gold', 'pink', 'teal', 'red', 'slate', 'orange', 'indigo', 'olive', 'brown'];
+  const stCls = (n) => {
+    let k = String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!k) return '';
+    k = STORE_ALIAS[k] || k;
+    if (STORE_CLS[k]) return ` st st-${STORE_CLS[k]}`;
+    let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return ` st st-${HUES[h % HUES.length]}-o`;
+  };
   const storeCell = (r) => {
     const names = r.stores || []; const url = safeUrl(r.store_link);
     if (!names.length) return url ? `<a class="store-link" href="${esc(url)}" target="_blank" rel="noopener" data-stop>store ↗</a>` : '<span class="muted">—</span>';

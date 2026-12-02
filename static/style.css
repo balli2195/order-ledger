@@ -592,29 +592,82 @@ table.lead-table td.prod, table.lead-table td.note-cell, table.lead-table td.tag
 table.lead-table td .pill-list { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 table.lead-table td input, table.lead-table td select { max-width: 100%; box-sizing: border-box; }
 table.lead-table tr.day-row td { overflow: visible; white-space: normal; }
-
-/* Store colors on the Leads page (Nick, Dec 2 2026): the 10 most-used stores get their own color, the rest stay neutral */
-.pill-list .st, .pill-list a.pill-link.st { background: var(--st-bg); color: var(--st-fg); font-weight: 500; }
+/* Store colors on the Leads page (Nick, Dec 2 2026): 12 hues x 3 looks (-t pale, -s solid, -o outlined) + Sephora ink; mapping in leads.js */
+.pill-list .st, .pill-list a.pill-link.st { background: var(--st-bg); color: var(--st-fg); font-weight: 500; box-shadow: inset 0 0 0 1px var(--st-bd, transparent); }
 .pill-list a.pill-link.st:hover { background: var(--st-bg); color: var(--st-fg); text-decoration: underline; }
-.pill-list .st-sephora { --st-bg: #23201b; --st-fg: #fffdf9; }
-.pill-list .st-kohls { --st-bg: #dbe8fb; --st-fg: #1d4f91; }
-.pill-list .st-gma { --st-bg: #ece1f7; --st-fg: #5b2a86; }
-.pill-list .st-marshalls { --st-bg: #d9f0e3; --st-fg: #17613f; }
-.pill-list .st-nordstrom { --st-bg: #fbeccb; --st-fg: #7a4a00; }
-.pill-list .st-zara { --st-bg: #fbe0ea; --st-fg: #8f1f4d; }
-.pill-list .st-viewyourdeal { --st-bg: #d5f0ef; --st-fg: #0f5e5b; }
-.pill-list .st-macys { --st-bg: #fbdedb; --st-fg: #a3241a; }
-.pill-list .st-mac { --st-bg: #e2e5ea; --st-fg: #2f3a48; }
-.pill-list .st-moidaus { --st-bg: #fde3cf; --st-fg: #8a3d06; }
+.pill-list .st-ink { --st-bg: #23201b; --st-fg: #fffdf9; --st-bd: transparent; }
+.pill-list .st-blue-t { --st-bg: #dbe8fb; --st-fg: #1d4f91; }
+.pill-list .st-blue-s { --st-bg: #2563c9; --st-fg: #ffffff; }
+.pill-list .st-blue-o { --st-bg: var(--panel); --st-fg: #2563c9; --st-bd: #2563c9; }
+.pill-list .st-purple-t { --st-bg: #ece1f7; --st-fg: #5b2a86; }
+.pill-list .st-purple-s { --st-bg: #7438b0; --st-fg: #ffffff; }
+.pill-list .st-purple-o { --st-bg: var(--panel); --st-fg: #7438b0; --st-bd: #7438b0; }
+.pill-list .st-green-t { --st-bg: #d9f0e3; --st-fg: #17613f; }
+.pill-list .st-green-s { --st-bg: #18794e; --st-fg: #ffffff; }
+.pill-list .st-green-o { --st-bg: var(--panel); --st-fg: #18794e; --st-bd: #18794e; }
+.pill-list .st-gold-t { --st-bg: #fbeccb; --st-fg: #7a4a00; }
+.pill-list .st-gold-s { --st-bg: #8f5c00; --st-fg: #ffffff; }
+.pill-list .st-gold-o { --st-bg: var(--panel); --st-fg: #8f5c00; --st-bd: #8f5c00; }
+.pill-list .st-pink-t { --st-bg: #fbe0ea; --st-fg: #8f1f4d; }
+.pill-list .st-pink-s { --st-bg: #b02a66; --st-fg: #ffffff; }
+.pill-list .st-pink-o { --st-bg: var(--panel); --st-fg: #b02a66; --st-bd: #b02a66; }
+.pill-list .st-teal-t { --st-bg: #d5f0ef; --st-fg: #0f5e5b; }
+.pill-list .st-teal-s { --st-bg: #0f7471; --st-fg: #ffffff; }
+.pill-list .st-teal-o { --st-bg: var(--panel); --st-fg: #0f7471; --st-bd: #0f7471; }
+.pill-list .st-red-t { --st-bg: #fbdedb; --st-fg: #a3241a; }
+.pill-list .st-red-s { --st-bg: #b8322a; --st-fg: #ffffff; }
+.pill-list .st-red-o { --st-bg: var(--panel); --st-fg: #b8322a; --st-bd: #b8322a; }
+.pill-list .st-slate-t { --st-bg: #e2e5ea; --st-fg: #2f3a48; }
+.pill-list .st-slate-s { --st-bg: #475366; --st-fg: #ffffff; }
+.pill-list .st-slate-o { --st-bg: var(--panel); --st-fg: #475366; --st-bd: #475366; }
+.pill-list .st-orange-t { --st-bg: #fde3cf; --st-fg: #8a3d06; }
+.pill-list .st-orange-s { --st-bg: #a84c0c; --st-fg: #ffffff; }
+.pill-list .st-orange-o { --st-bg: var(--panel); --st-fg: #a84c0c; --st-bd: #a84c0c; }
+.pill-list .st-indigo-t { --st-bg: #e0e2fa; --st-fg: #2f3591; }
+.pill-list .st-indigo-s { --st-bg: #3f48b8; --st-fg: #ffffff; }
+.pill-list .st-indigo-o { --st-bg: var(--panel); --st-fg: #3f48b8; --st-bd: #3f48b8; }
+.pill-list .st-olive-t { --st-bg: #e9efd2; --st-fg: #4a5a0f; }
+.pill-list .st-olive-s { --st-bg: #566812; --st-fg: #ffffff; }
+.pill-list .st-olive-o { --st-bg: var(--panel); --st-fg: #566812; --st-bd: #566812; }
+.pill-list .st-brown-t { --st-bg: #efe2d6; --st-fg: #5e3a1c; }
+.pill-list .st-brown-s { --st-bg: #7a4f2c; --st-fg: #ffffff; }
+.pill-list .st-brown-o { --st-bg: var(--panel); --st-fg: #7a4f2c; --st-bd: #7a4f2c; }
 @media (prefers-color-scheme: dark) {
-  .pill-list .st-sephora { --st-bg: #ede7dc; --st-fg: #171512; }
-  .pill-list .st-kohls { --st-bg: #1c2d47; --st-fg: #a9c8f5; }
-  .pill-list .st-gma { --st-bg: #30223f; --st-fg: #d3b5f0; }
-  .pill-list .st-marshalls { --st-bg: #183528; --st-fg: #9fdcbb; }
-  .pill-list .st-nordstrom { --st-bg: #3d2e12; --st-fg: #f1cc84; }
-  .pill-list .st-zara { --st-bg: #40202d; --st-fg: #f3a9c6; }
-  .pill-list .st-viewyourdeal { --st-bg: #163634; --st-fg: #93d9d5; }
-  .pill-list .st-macys { --st-bg: #432120; --st-fg: #f4a39b; }
-  .pill-list .st-mac { --st-bg: #2b3038; --st-fg: #c3cad5; }
-  .pill-list .st-moidaus { --st-bg: #422817; --st-fg: #f6b98b; }
+  .pill-list .st-ink { --st-bg: #ede7dc; --st-fg: #171512; }
+  .pill-list .st-blue-t { --st-bg: #1c2d47; --st-fg: #a9c8f5; }
+  .pill-list .st-blue-s { --st-bg: #7fb0f5; --st-fg: #171512; }
+  .pill-list .st-blue-o { --st-fg: #8dbaf6; --st-bd: #8dbaf6; }
+  .pill-list .st-purple-t { --st-bg: #30223f; --st-fg: #d3b5f0; }
+  .pill-list .st-purple-s { --st-bg: #c59ef0; --st-fg: #171512; }
+  .pill-list .st-purple-o { --st-fg: #c9a6f1; --st-bd: #c9a6f1; }
+  .pill-list .st-green-t { --st-bg: #183528; --st-fg: #9fdcbb; }
+  .pill-list .st-green-s { --st-bg: #7fd3a8; --st-fg: #171512; }
+  .pill-list .st-green-o { --st-fg: #86d6ad; --st-bd: #86d6ad; }
+  .pill-list .st-gold-t { --st-bg: #3d2e12; --st-fg: #f1cc84; }
+  .pill-list .st-gold-s { --st-bg: #f0c46b; --st-fg: #171512; }
+  .pill-list .st-gold-o { --st-fg: #f0c46b; --st-bd: #f0c46b; }
+  .pill-list .st-pink-t { --st-bg: #40202d; --st-fg: #f3a9c6; }
+  .pill-list .st-pink-s { --st-bg: #f39dc2; --st-fg: #171512; }
+  .pill-list .st-pink-o { --st-fg: #f4a5c7; --st-bd: #f4a5c7; }
+  .pill-list .st-teal-t { --st-bg: #163634; --st-fg: #93d9d5; }
+  .pill-list .st-teal-s { --st-bg: #7fd6d1; --st-fg: #171512; }
+  .pill-list .st-teal-o { --st-fg: #86d8d3; --st-bd: #86d8d3; }
+  .pill-list .st-red-t { --st-bg: #432120; --st-fg: #f4a39b; }
+  .pill-list .st-red-s { --st-bg: #f59a91; --st-fg: #171512; }
+  .pill-list .st-red-o { --st-fg: #f6a29a; --st-bd: #f6a29a; }
+  .pill-list .st-slate-t { --st-bg: #2b3038; --st-fg: #c3cad5; }
+  .pill-list .st-slate-s { --st-bg: #b8c1ce; --st-fg: #171512; }
+  .pill-list .st-slate-o { --st-fg: #bcc4d1; --st-bd: #bcc4d1; }
+  .pill-list .st-orange-t { --st-bg: #422817; --st-fg: #f6b98b; }
+  .pill-list .st-orange-s { --st-bg: #f5ad79; --st-fg: #171512; }
+  .pill-list .st-orange-o { --st-fg: #f6b383; --st-bd: #f6b383; }
+  .pill-list .st-indigo-t { --st-bg: #22264a; --st-fg: #b3b8f6; }
+  .pill-list .st-indigo-s { --st-bg: #a7aef5; --st-fg: #171512; }
+  .pill-list .st-indigo-o { --st-fg: #adb3f5; --st-bd: #adb3f5; }
+  .pill-list .st-olive-t { --st-bg: #2c3216; --st-fg: #cddc8a; }
+  .pill-list .st-olive-s { --st-bg: #c4d67a; --st-fg: #171512; }
+  .pill-list .st-olive-o { --st-fg: #c8d980; --st-bd: #c8d980; }
+  .pill-list .st-brown-t { --st-bg: #3a2a1e; --st-fg: #e0bc9c; }
+  .pill-list .st-brown-s { --st-bg: #d9b08c; --st-fg: #171512; }
+  .pill-list .st-brown-o { --st-fg: #dcb592; --st-bd: #dcb592; }
 }
