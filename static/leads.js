@@ -244,12 +244,12 @@
   // ------------------------------------------------------------ hazmat warning (flags from Keepa, cached per ASIN)
   function hazBadge(r) {
     const sd = (r.sale_dup_n || 0) > 1;   // Nick, Nov 5 2026: same ASIN in more than one Sephora lead this sale
-    const dup = (r.same_day_n || 0) > 1 || sd, nolist = r.list_ok === false, bad = r.fba_eligible === false || nolist || r.cat_bad === true || r.generic === true, tp = !!r.transparency, tb = (r.tp_brand_asins || []).length;
-    if (bad || dup || tp || tb) {
-      const tip = [tp ? 'Enrolled in Transparency: units need Transparency codes' : '', tb && !tp ? `Same brand as ${tb} Transparency ASIN${tb === 1 ? '' : 's'}` : '',
+    const dup = (r.same_day_n || 0) > 1 || sd, nolist = r.list_ok === false, bad = r.fba_eligible === false || nolist || r.cat_bad === true || r.generic === true, tp = !!r.transparency, tb = (r.tp_brand_asins || []).length, lv = r.leaving;   // lv: Amazon closing the brand to third-party sellers (Dec 2, 2026)
+    if (bad || dup || tp || tb || lv) {
+      const tip = [lv ? `Restricted soon: Amazon stops third-party ${lv.amazon_brand} listings${lv.effective_date ? ' on ' + new Date(lv.effective_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}` : '', tp ? 'Enrolled in Transparency: units need Transparency codes' : '', tb && !tp ? `Same brand as ${tb} Transparency ASIN${tb === 1 ? '' : 's'}` : '',
         r.generic ? "GENERIC brand on Amazon: you can't send generic ASINs in" : '', nolist ? "Amazon won't let your account list this" : '', r.cat_bad ? 'Amazon flagged your listing of this ASIN' : '', r.fba_eligible === false ? "Amazon says you can't send this to FBA right now" : '', (r.same_day_n || 0) > 1 ? `Entered ${r.same_day_n} times on this day` : '', sd ? `In ${r.sale_dup_n} Sephora leads this sale` : ''].filter(Boolean).join(' · ');
-      const label = tp && !bad ? 'T' : bad ? '!' : dup ? Math.max(r.same_day_n || 0, r.sale_dup_n || 0) + '×' : 'B';
-      return `<button class="hz-badge ${bad || tp ? '' : 'warn'}" data-hz="${esc(r.asin)}" data-hz-day="${esc(r.lead_date || '')}" data-stop title="${esc(tip)}. Click for details." aria-label="Warnings">${label}</button>`;
+      const label = bad ? '!' : lv ? 'R' : tp ? 'T' : dup ? Math.max(r.same_day_n || 0, r.sale_dup_n || 0) + '×' : 'B';
+      return `<button class="hz-badge ${bad || tp || lv ? '' : 'warn'}" data-hz="${esc(r.asin)}" data-hz-day="${esc(r.lead_date || '')}" data-stop title="${esc(tip)}. Click for details." aria-label="Warnings">${label}</button>`;
     }
     if (r.fba_eligible === true) {
       const when = r.fba_checked_at ? ' (checked ' + new Date(r.fba_checked_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ')' : '';
@@ -272,7 +272,7 @@
       day ? api('GET', '/api/leads?' + new URLSearchParams({ asin, date_from: day, date_to: day, sort: 'date', desc: 'false', limit: 50 })).catch(() => null) : null,
     ]);
     if (!wrap.isConnected) return;   // closed while loading
-    const f = h?.flag || null, tp = h?.transparency || null, tbm = h?.tp_brand || [];
+    const f = h?.flag || null, tp = h?.transparency || null, tbm = h?.tp_brand || [], lv = h?.leaving || null;
     const nolist = f?.list_ok === false, lreasons = f?.list_reasons || [];
     const same = sameRes?.leads || [];
     const bad = f?.fba_eligible === false, dup = new Set(same.map((x) => x.set_id || x.id)).size > 1;   // leads in one set count once   // bad = FBA can't receive it
@@ -281,7 +281,7 @@
     const GEN = /^(generic|unbranded|nobrand|genericbrand|genericunbranded|brandgeneric)$/;
     const isGen = (b) => GEN.test(String(b || '').toLowerCase().replace(/[^a-z0-9]/g, ''));
     const generic = isGen(f?.amz_brand) || isGen(f?.brand);
-    const nWarn = [bad, dup, !!tp, tb, nolist, catErr.length > 0, generic].filter(Boolean).length;
+    const nWarn = [bad, dup, !!tp, tb, nolist, catErr.length > 0, generic, !!lv].filter(Boolean).length;
     if (!nWarn && !intro) {   // e.g. the other lead of the day was deleted: nothing to warn about any more
       close(); toast('No warnings for ' + asin + ' any more'); load().catch(() => {}); return;
     }
@@ -290,12 +290,13 @@
     const KEEP = ['transportation_regulatory_class', 'united_nations_regulatory_id', 'proper_shipping_name'];
     const kinfo = (f?.hazmat_info || []).filter((x) => KEEP.includes(x.aspect)).map((x) => `${esc(String(x.aspect).replace(/_/g, ' '))}: ${esc(x.value)}`).join(' · ');
     wrap.innerHTML = `<div class="confirm-box hz-box" role="alertdialog" aria-modal="true" aria-labelledby="hzT">
-      <h3 id="hzT"><span class="hz-icon ${bad || tp || nolist || generic ? '' : 'warn'}">!</span> ${nWarn > 1 ? nWarn + ' warnings' : generic ? 'Generic brand: never send in' : nolist ? "You can't list this" : tp ? 'Enrolled in Transparency' : tb ? 'Brand uses Transparency' : bad ? (f?.hazmat_reason ? "Hazmat: can't go to FBA yet" : "You can't send this to FBA right now") : dup ? 'Entered more than once today' : 'No warnings'}</h3>
+      <h3 id="hzT"><span class="hz-icon ${bad || tp || nolist || generic || lv ? '' : 'warn'}">!</span> ${nWarn > 1 ? nWarn + ' warnings' : lv ? 'Restricted soon: brand leaving third-party sellers' : generic ? 'Generic brand: never send in' : nolist ? "You can't list this" : tp ? 'Enrolled in Transparency' : tb ? 'Brand uses Transparency' : bad ? (f?.hazmat_reason ? "Hazmat: can't go to FBA yet" : "You can't send this to FBA right now") : dup ? 'Entered more than once today' : 'No warnings'}</h3>
       ${intro ? `<p>${intro}</p>` : ''}
       <p><a class="mono" href="https://www.amazon.com/dp/${esc(asin)}" target="_blank" rel="noopener">${esc(asin)}</a>${f?.title ? ` · ${esc(f.title)}` : ''}</p>
       ${nolist ? `<div class="hz-sec"><p><b>Amazon won't let your account list this ASIN</b> (new condition). Amazon's reason${lreasons.length === 1 ? '' : 's'}:</p>
         <ul class="hz-reasons">${lreasons.map((x) => `<li>${esc(x.message || 'No details given.')} <span class="muted mono">${esc(x.code || '')}</span>${x.link ? ` · <a href="${esc(x.link)}" target="_blank" rel="noopener">Request approval</a>` : ''}</li>`).join('') || '<li>No reason given.</li>'}</ul>
         <p class="muted" style="font-size:13px">${lreasons.some((x) => x.code === 'APPROVAL_REQUIRED') ? "Approval required: you can apply to sell it in Seller Central, but don't buy until you're approved." : "Not eligible: there's no way to apply. Don't buy it to sell on Amazon."}</p></div>` : ''}
+      ${lv ? `<div class="hz-sec"><p><b>Amazon is closing ${esc(lv.amazon_brand)} to third-party sellers${lv.category ? ' in ' + esc(lv.category) : ''}${lv.effective_date ? ` on ${esc(shortD(lv.effective_date))}` : ''}.</b> After that date you can't list it, and FBA inventory must be sold through or removed by then${lv.email_date ? ` (Amazon email of ${esc(shortD(lv.email_date))})` : ''}. <b>Don't buy more</b>, and don't send units in that won't sell before the date.</p></div>` : ''}
       ${generic ? `<div class="hz-sec"><p><b>GENERIC: Amazon lists this ASIN's brand as "${esc(isGen(f?.amz_brand) ? f.amz_brand : f.brand)}".</b> You can never send generic ASINs in. Don't buy it for this listing.</p></div>` : ''}
       ${catErr.length ? `<div class="hz-sec"><p><b>Amazon flagged ${cat.added_by_hub ? 'the listing the Hub added to your catalog' : 'your listing'}</b> (SKU <span class="mono">${esc(cat.sku || '')}</span>):</p>
         <ul class="hz-reasons">${catErr.map((x) => `<li>${esc(x.message || '')} <span class="muted mono">${esc(x.code || '')}</span></li>`).join('')}</ul></div>` : ''}
@@ -307,7 +308,7 @@
         <table class="hz-dups"><thead><tr><th>Added</th><th>Store</th><th class="num">Cost</th><th class="num">Buy qty</th><th class="num">Ordered</th><th>By</th></tr></thead><tbody>
         ${same.map((x) => `<tr><td>${esc(new Date(x.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}</td><td>${esc((x.stores || []).join(', ') || '—')}</td><td class="num">${x.cost == null ? '—' : money(x.cost)}</td><td class="num">${num(x.buy_qty)}</td><td class="num">${num(x.qty_ordered)}</td><td>${esc(x.sourced_by || '')}</td></tr>`).join('')}
         </tbody></table></div>` : ''}
-      ${!bad ? (f?.fba_eligible === true && !tp && !nolist && !generic ? `<p class="hz-ok">✓ ${f?.list_ok === true ? 'You can list this, and' : ''} Amazon says ${f?.list_ok === true ? 'it can go' : 'you can send this'} to FBA.${f?.list_ok === true ? '' : " (Whether your account can list it isn't checked yet.)"}</p>` : '') : `<div class="hz-sec">
+      ${!bad ? (f?.fba_eligible === true && !tp && !nolist && !generic && !lv ? `<p class="hz-ok">✓ ${f?.list_ok === true ? 'You can list this, and' : ''} Amazon says ${f?.list_ok === true ? 'it can go' : 'you can send this'} to FBA.${f?.list_ok === true ? '' : " (Whether your account can list it isn't checked yet.)"}</p>` : '') : `<div class="hz-sec">
       <p>Amazon's eligibility check for your seller account says this ASIN <b>isn't eligible for FBA</b>. Amazon's reason${reasons.length === 1 ? '' : 's'}:</p>
       <ul class="hz-reasons">${reasons.length ? reasons.map((x) => `<li>${x.text ? esc(x.text) : 'Amazon gave a code without details.'} <span class="muted mono">${esc(x.code)}</span></li>`).join('') : '<li>No reason given.</li>'}</ul>
       ${f?.hazmat_reason ? `<p>To fix it, upload a <b>safety data sheet (SDS) or exemption sheet</b> in Seller Central (Dangerous Goods document upload). Reviews take days to weeks and can be refused, and the stock can't be sent in until it's cleared.</p>` : ''}
@@ -320,7 +321,7 @@
   function hazAfterAdd(lead) {
     if (!lead || !lead.asin) return;
     const bad = lead.fba_eligible === false, dup = (lead.same_day_n || 0) > 1 || (lead.sale_dups || []).length > 1;
-    if (bad || dup || lead.generic || lead.transparency || lead.list_ok === false || (lead.tp_brand || []).length) hazPopup(lead.asin, `Check the lead you just added (<b>${esc(lead.asin)}</b>) before buying.`, lead.lead_date);
+    if (bad || dup || lead.generic || lead.transparency || lead.leaving || lead.list_ok === false || (lead.tp_brand || []).length) hazPopup(lead.asin, `Check the lead you just added (<b>${esc(lead.asin)}</b>) before buying.`, lead.lead_date);
   }
 
   // ------------------------------------------------------------ select rows -> create an order
@@ -866,6 +867,7 @@
         ${catalogBanner(l)}
         ${(l.cancellations || []).length ? `<div class="hz-banner warn"><b>Canceled order${l.cancellations.length === 1 ? '' : 's'}.</b> ${l.cancellations.map((c) => `${esc(c.store || 'Order')} #${esc(c.order_ref || '?')} (${esc(LG.fmtDate(c.order_date))}) was canceled${c.qty ? `: ${num(c.qty)} unit${c.qty === 1 ? '' : 's'} taken off Ordered and added back to Left to buy` : ''}.`).join(' ')} <span class="muted">${esc(l.cancellations[0].reason || '')}</span></div>` : ''}
         ${l.transparency ? `<div class="hz-banner"><b>! Enrolled in Transparency.</b> Units need Transparency codes from the manufacturer; without them Amazon marks them unfulfillable${l.transparency.units_rejected ? ` (${num(l.transparency.units_rejected)} of your units already rejected)` : ''}. <button class="btn small" data-hz="${esc(l.asin)}" data-hz-day="${esc(l.lead_date || '')}">Details</button></div>` : ''}
+        ${l.leaving ? `<div class="hz-banner"><b>Restricted soon:</b> Amazon stops third-party ${esc(l.leaving.amazon_brand)} listings${l.leaving.effective_date ? ' on ' + esc(new Date(l.leaving.effective_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : ''}. Don't buy more; FBA units must sell or be removed by then. <button class="btn small" data-hz="${esc(l.asin)}" data-hz-day="${esc(l.lead_date || '')}">Details</button></div>` : ''}
         ${!l.transparency && (l.tp_brand || []).length ? `<div class="hz-banner warn"><b>This brand uses Transparency.</b> Amazon told you ${l.tp_brand.length} other ASIN${l.tp_brand.length === 1 ? ' of this brand is' : 's of this brand are'} enrolled (${esc([...new Set(l.tp_brand.map((m) => m.brand))].join(', '))}). Check this one has Transparency codes before buying. <button class="btn small" data-hz="${esc(l.asin)}" data-hz-day="${esc(l.lead_date || '')}">Which ones</button></div>` : ''}
         ${l.list_ok === false ? `<div class="hz-banner"><b>! Amazon won't let your account list this.</b> ${esc((l.list_reasons || []).map((x) => x.message).filter(Boolean).join(' ') || '')} <button class="btn small" data-hz="${esc(l.asin)}" data-hz-day="${esc(l.lead_date || '')}">Why?</button></div>` : ''}
         ${l.fba_eligible === false ? `<div class="hz-banner"><b>! You can't send this to FBA right now.</b> Amazon's eligibility check says it isn't eligible${(l.fba_reasons || []).length ? ` (${(l.fba_reasons || []).map(esc).join(', ')})` : ''}. <button class="btn small" data-hz="${esc(l.asin)}" data-hz-day="${esc(l.lead_date || '')}">Why?</button></div>`

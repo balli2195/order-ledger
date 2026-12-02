@@ -949,7 +949,8 @@ async def api_hazmat(asin: str, request: Request):
         cur = await conn.execute("SELECT status, sku, added_by_hub, issues, error, created_at, checked_at FROM catalog_adds WHERE asin=upper(btrim(%s))", (asin,))
         cat = await cur.fetchone()
     return {"flag": f, "status": sellable.status, "listing_access": sellable.listing_access.get("ok"), "transparency": await transparency.get(asin),
-            "tp_brand": await transparency.brand_matches(asin), "catalog": o.jsonable(dict(cat)) if cat else None}
+            "tp_brand": await transparency.brand_matches(asin), "leaving": await transparency.leaving_for_asin(asin),
+            "catalog": o.jsonable(dict(cat)) if cat else None}
 
 
 @app.get("/api/transparency")

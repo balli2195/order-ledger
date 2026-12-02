@@ -249,12 +249,20 @@ async def list_leads(filters: dict, sort: str = "date", desc: bool = True, limit
             f"(SELECT min(t.email_date) FROM transparency_notices t WHERE t.asin = upper(btrim(l.asin))) AS transparency_since, "
             f"EXISTS (SELECT 1 FROM transparency_notices t WHERE t.asin = upper(btrim(l.asin))) AS transparency, "
             f"(SELECT array_agg(DISTINCT tb.asin) FROM tb WHERE tb.asin <> upper(btrim(l.asin)) AND tb.key IN "
-            f"(SELECT brand_key(b) FROM unnest(l.brands) b UNION SELECT brand_key(hf.brand))) AS tp_brand_asins FROM leads l "
+            f"(SELECT brand_key(b) FROM unnest(l.brands) b UNION SELECT brand_key(hf.brand))) AS tp_brand_asins, "
+            f"ARRAY(SELECT brand_key(b) FROM unnest(l.brands) b UNION SELECT brand_key(hf.brand) UNION SELECT brand_key(hf.amz_brand)) AS bkeys "
+            f"FROM leads l "
             f"LEFT JOIN asin_flags hf ON hf.asin = upper(btrim(l.asin)) LEFT JOIN lead_sets ls ON ls.id = l.set_id "
             f"{where} ORDER BY {order} LIMIT %s OFFSET %s",
             bargs + a + [limit, int(offset)],
         )
         rows = [jsonable(dict(r)) for r in await cur.fetchall()]
+        lv = await transparency.leaving_keys(conn)   # brands Amazon is closing to third-party sellers (Dec 2, 2026)
+        for r in rows:
+            ks = r.pop("bkeys", None) or []
+            hit = next((lv[k] for k in ks if k in lv), None)
+            if hit:
+                r["leaving"] = hit
         cur = await conn.execute(
             f"SELECT count(*) n, COALESCE(sum(l.expected_spend),0) expected, COALESCE(sum(l.actual_spend),0) actual, "
             f"COALESCE(sum(l.qty_ordered),0) units, "
@@ -347,6 +355,7 @@ async def get_lead(lead_id: str | None = None, airtable_id: str | None = None) -
     if lead.get("asin"):
         lead["transparency"] = await transparency.get(lead["asin"])
         lead["tp_brand"] = await transparency.brand_matches(lead["asin"])
+        lead["leaving"] = await transparency.leaving_for_asin(lead["asin"])
     if lead.get("set_id"):
         async with db.pool.connection() as conn:
             cur = await conn.execute("SELECT name FROM lead_sets WHERE id=%s", (lead["set_id"],))

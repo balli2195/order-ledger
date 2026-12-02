@@ -127,3 +127,38 @@ async def brand_matches(asin: str) -> list[dict]:
             "ORDER BY s.last_email DESC NULLS LAST, h.asin LIMIT 50",
             (a, a, a))
         return [_j(r) for r in await cur.fetchall()]
+
+
+# Brands Amazon is closing to third-party sellers (Nick, Dec 2, 2026: "i also want the checker on my leads page to flag
+# asins that are set to be restricted", e.g. the Fenty Beauty email: no third-party FENTY BEAUTY listings after
+# 2027-01-06). The list is Hub doc sephora_jobs/brands_leaving, filled by the Transparency email check. Brands are
+# compared on brand_key() (lead brands, Keepa brand, Amazon brand), like the Transparency same-brand warning.
+async def leaving_keys(conn) -> dict:
+    """brand_key -> {amazon_brand, effective_date, category, email_date, note} for every leaving brand."""
+    from . import docs as hubdocs
+    d = ((await hubdocs.get("sephora_jobs/brands_leaving")) or {}).get("data") or {}
+    out = {}
+    for b in d.get("brands") or []:
+        names = [b.get("amazon_brand")] + list(b.get("lead_db_brands") or [])
+        cur = await conn.execute("SELECT DISTINCT brand_key(x) k FROM unnest(%s::text[]) x", ([n for n in names if n],))
+        info = {k: b.get(k) for k in ("amazon_brand", "effective_date", "category", "email_date", "note")}
+        for r in await cur.fetchall():
+            if r["k"]:
+                out[r["k"]] = info
+    return out
+
+
+async def leaving_for_asin(asin: str) -> dict | None:
+    """The leaving-brand entry that matches this ASIN's brands (its leads' brands, Keepa / Amazon brand), or None."""
+    async with db.pool.connection() as conn:
+        keys = await leaving_keys(conn)
+        if not keys:
+            return None
+        cur = await conn.execute(
+            "SELECT brand_key(b) k FROM leads l, unnest(l.brands) b WHERE upper(btrim(l.asin)) = upper(btrim(%s)) "
+            "UNION SELECT brand_key(brand) FROM asin_flags WHERE asin = upper(btrim(%s)) "
+            "UNION SELECT brand_key(amz_brand) FROM asin_flags WHERE asin = upper(btrim(%s))", (asin, asin, asin))
+        for r in await cur.fetchall():
+            if r["k"] in keys:
+                return keys[r["k"]]
+    return None
