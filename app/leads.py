@@ -433,7 +433,7 @@ async def _ensure_names(conn, kind: str, names: list[str]) -> list[str]:
     return out
 
 
-async def create_lead(actor: Actor, data: dict) -> dict:
+async def create_lead(actor: Actor, data: dict, audit_extra: dict | None = None) -> dict:
     f = clean_lead(data)
     if not f.get("asin") and not f.get("store_link"):
         raise LedgerError("A lead needs at least an ASIN or a store link")
@@ -465,10 +465,34 @@ async def create_lead(actor: Actor, data: dict) -> dict:
                 list(f.values()) + [actor.user_id, actor.user_id],
             )
             row = await cur.fetchone()
-            await _audit(conn, actor, "create", "lead", row["id"], None, None, {k: row[k] for k in f})
+            await _audit(conn, actor, "create", "lead", row["id"], None, None, {**{k: row[k] for k in f}, **(audit_extra or {})})
             await _notify(conn, "upsert", [row["id"]], actor.label, actor.source)
     maybe_score(row["id"], row)
     return await get_lead(str(row["id"]))
+
+
+# What a duplicated lead keeps. Everything else starts blank: feedback, buy qty, ordered, buyer notes ("sold out", "Canceling"),
+# the Lead Score and Claude qty (both worked out again for today), the set and the Airtable id.
+DUP_FIELDS = ("asin", "product_name", "stores", "brands", "store_link", "cost", "promo_code", "va_notes", "replen")
+
+
+async def duplicate_lead(actor: Actor, lead_id: str, confirm: bool = False) -> dict:
+    """Copy a lead to today (Central), sourced by whoever copied it (Nick, Dec 7 2026). The original isn't touched.
+    If the ASIN already has a lead today, nothing is made unless confirm is set: {"needs_confirm": True, "asin", "existing"}."""
+    src = await get_lead(lead_id)
+    if not src:
+        raise LedgerError("Lead not found")
+    today = datetime.now(ZoneInfo("America/Chicago")).date()
+    asin = (src.get("asin") or "").strip()
+    if asin and not confirm:
+        async with db.pool.connection() as conn:
+            cur = await conn.execute("SELECT count(*) n FROM leads WHERE upper(btrim(asin))=upper(%s) AND lead_date=%s", (asin, today))
+            n = (await cur.fetchone())["n"]
+        if n:
+            return {"needs_confirm": True, "asin": asin, "existing": n}
+    data = {k: src.get(k) for k in DUP_FIELDS}
+    data.update(lead_date=today.isoformat(), sourced_by=actor.label)
+    return await create_lead(actor, data, {"duplicated_from": str(src["id"])})
 
 
 async def update_leads(actor: Actor, changes: list[dict]) -> list[str]:

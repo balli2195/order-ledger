@@ -1060,6 +1060,13 @@ async def api_delete_lead(lead_id: str, request: Request):
     return {"deleted": await L.delete_leads(web_actor(user), [lead_id])}
 
 
+@app.post("/api/leads/{lead_id}/duplicate")
+async def api_duplicate_lead(lead_id: str, request: Request, confirm: bool = False):
+    """Copy a lead to today, with the signed-in person in its By column."""
+    user = await auth.require(request, "editor", tab="leads")
+    return await L.duplicate_lead(web_actor(user), lead_id, confirm)
+
+
 @app.post("/api/leads/{lead_id}/score")
 async def api_score_lead(lead_id: str, request: Request):
     await auth.require(request, "editor", tab="leads")

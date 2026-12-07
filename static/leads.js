@@ -32,6 +32,8 @@
       ? `<a class="pill-link${stCls(n)}" href="${esc(url)}" target="_blank" rel="noopener" data-stop title="Open the store page">${esc(n)} ↗</a>`
       : `<span class="${stCls(n).trim()}">${esc(n)}</span>`).join('')}</span>`;
   };
+  const dupBusy = new Set();   // leads being duplicated right now
+  const DUP_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/><path d="M14.5 11.5v6"/><path d="M11.5 14.5h6"/></svg>';
   const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const COLS = {
     // Title on top; ASIN (with its warning badge) and store link underneath (Nick, Oct 30 2026)
@@ -165,7 +167,7 @@
       const attrs = fk ? `data-hfilter="${k}"` : (sk ? `data-sort="${sk}"` : '');
       const tip = fk ? (fval ? `Filtered: ${fk.show(fval)} (click to change)` : (fk.as ? `Click to filter or sort by ${fk.as}` : 'Click to filter' + (sk ? ' or sort' : ''))) : (sk ? 'Click to sort' : '');
       return `<th draggable="true" data-col="${k}" class="${cls} ${fk || sk ? 'sortable' : ''} ${fval ? 'hf-on' : ''}" ${attrs} style="width:${COL_W[k] || 'auto'}" title="${tip}; drag to move">${label}${arrow}${ftag}</th>`;
-    }).join('') + '<th class="row-act" style="width:34px" aria-label="Delete"></th>';
+    }).join('') + '<th class="row-act" style="width:60px" aria-label="Duplicate or delete"></th>';
     let html = '', lastDay = null;
     let prevSet = null;
     for (const r of S.rows) {
@@ -235,7 +237,7 @@
     return `<tr data-id="${esc(r.id)}" class="${S.openId === r.id ? 'sel' : ''} ${S.sel.has(r.id) ? 'picked' : ''} ${S.hl === r.id ? 'hl' : ''} ${r.set_id ? 'in-set ' + setEdge(r) : ''}" ${r.set_id ? `data-set="${esc(r.set_id)}"` : ''}>` +
       (canPick() ? `<td class="sel-col" data-stop><input type="checkbox" data-pick="${esc(r.id)}" ${S.sel.has(r.id) ? 'checked' : ''} aria-label="Select lead"></td>` : '') +
       S.order.map((k) => `<td class="${COLS[k][2]}" data-k="${k}">${COLS[k][3](r)}</td>`).join('') +
-      `<td class="row-act">${can('editor') ? `<button class="icon-act danger" data-del="${esc(r.id)}" data-stop title="Delete lead" aria-label="Delete lead">${TRASH}</button>` : ''}</td></tr>`;
+      `<td class="row-act">${can('editor') ? `<button class="icon-act" data-dup="${esc(r.id)}" data-stop title="Duplicate to today" aria-label="Duplicate to today" ${dupBusy.has(r.id) ? 'disabled' : ''}>${DUP_ICON}</button><button class="icon-act danger" data-del="${esc(r.id)}" data-stop title="Delete lead" aria-label="Delete lead">${TRASH}</button>` : ''}</td></tr>`;
   }
 
   // ------------------------------------------------------------ row delete with confirmation
@@ -505,6 +507,48 @@
     });
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { e.preventDefault(); e.stopPropagation(); confirmDelete(b.dataset.del); } }, true);
+
+  // ------------------------------------------------------------ duplicate a lead to today (Nick, Dec 7 2026)
+  function confirmDup(r, res) {
+    return new Promise((done) => {
+      const wrap = document.createElement('div'); wrap.className = 'confirm-back';
+      wrap.innerHTML = `<div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
+        <h3 id="cfT">Already a lead today</h3>
+        <p><b class="mono">${esc(res.asin)}</b> already has ${res.existing === 1 ? 'a lead' : res.existing + ' leads'} dated today. Duplicate it anyway?<br><span class="muted">${esc((r?.product_name || '').slice(0, 120))}</span></p>
+        <div class="confirm-actions"><button class="btn" data-cf="no">Cancel</button><button class="btn primary" data-cf="yes">Duplicate anyway</button></div></div>`;
+      document.body.appendChild(wrap);
+      const close = (v) => { wrap.remove(); document.removeEventListener('keydown', onKey, true); done(v); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } };
+      document.addEventListener('keydown', onKey, true);
+      wrap.querySelector('[data-cf="no"]').focus();
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap || e.target.closest('[data-cf="no"]')) close(false);
+        else if (e.target.closest('[data-cf="yes"]')) close(true);
+      });
+    });
+  }
+  async function duplicateLead(id) {
+    if (dupBusy.has(id)) return;   // a double click makes one copy
+    const paint = () => { const b = $(`[data-dup="${CSS.escape(id)}"]`); if (b) b.disabled = dupBusy.has(id); };
+    dupBusy.add(id); paint();
+    try {
+      const r = S.byId.get(id), url = `/api/leads/${encodeURIComponent(id)}/duplicate`;
+      let lead = await api('POST', url);
+      if (lead.needs_confirm) {
+        if (!await confirmDup(r, lead)) return;
+        lead = await api('POST', url + '?confirm=true');
+      }
+      dupBusy.delete(id);
+      await load();
+      const tr = $(`#rows tr[data-id="${CSS.escape(lead.id)}"]`);
+      if (tr) { tr.scrollIntoView({ block: 'center' }); flashLead(lead.id); toast(`Duplicated ${lead.asin || 'lead'} to today`); }
+      else toast(`Duplicated ${lead.asin || 'lead'} to today. Your filters or sort are hiding it.`);
+      // Same-day and repeated-in-sale warnings are left out: duplicating is on purpose. Restrictions still pop up.
+      hazAfterAdd({ ...lead, same_day_n: 0, sale_dups: [] });
+    } catch (e) { fail(e); }
+    finally { dupBusy.delete(id); paint(); }
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dup]'); if (b) { e.preventDefault(); e.stopPropagation(); duplicateLead(b.dataset.dup); } }, true);
 
   // ------------------------------------------------------------ header filters
   const FUNNEL = (filled) => `<svg width="15" height="15" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h18l-7 8.6V19l-4 2v-7.9z"/></svg>`;

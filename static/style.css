@@ -671,3 +671,7 @@ table.lead-table tr.day-row td { overflow: visible; white-space: normal; }
   .pill-list .st-brown-s { --st-bg: #d9b08c; --st-fg: #171512; }
   .pill-list .st-brown-o { --st-fg: #dcb592; --st-bd: #dcb592; }
 }
+/* Leads: duplicate + delete side by side */
+.table-wrap td.row-act:has([data-dup]) { width: 60px; white-space: nowrap; }
+td.row-act [data-dup] + .icon-act { margin-left: 0; }
+td.row-act .icon-act:disabled { opacity: .35; cursor: default; }
