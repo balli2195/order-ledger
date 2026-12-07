@@ -29,6 +29,7 @@ import logging
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -38,6 +39,7 @@ from .orders import jsonable
 
 log = logging.getLogger("ledger.inbound")
 status: dict = {"last_run": None, "last_error": None, "shipments": 0}
+_CT = ZoneInfo("America/Chicago")
 LOOKBACK_DAYS = 330   # 9-month window + time to deliver
 ACTIVE = ("SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CLOSED")
 
@@ -142,7 +144,7 @@ async def _report(c, rtype: str, start: datetime, end: datetime | None = None, k
     raise RuntimeError(f"report {rtype} timed out")
 
 
-_LEDGER_COLS = ("Event Type", "Reference ID", "Date", "Date and Time", "MSKU", "ASIN", "FNSKU", "Title")
+_LEDGER_COLS = ("Event Type", "Reference ID", "Date", "Date and Time", "MSKU", "ASIN", "FNSKU", "Title", "Quantity")
 
 
 def _receipt_row(row: dict) -> dict | None:
@@ -259,7 +261,7 @@ async def sync() -> dict:
             p = {"MarketplaceId": sellable.MP, "QueryType": "NEXT_TOKEN", "NextToken": nt}
             await asyncio.sleep(0.6)
         async with db.pool.connection() as conn:
-            cur = await conn.execute("SELECT shipment_id, status, items_at, closed_seen_at FROM inbound_shipments")
+            cur = await conn.execute("SELECT shipment_id, status, items_at, closed_seen_at, last_receipt FROM inbound_shipments")
             have = {r["shipment_id"]: r for r in await cur.fetchall()}
             for sid, s in ships.items():
                 pk, pd = plan_of(s.get("ShipmentName"))
@@ -274,14 +276,16 @@ async def sync() -> dict:
                     (sid, s.get("ShipmentName"), pk, pd, s.get("DestinationFulfillmentCenterId"), st))
             await conn.commit()
         out["shipments"] = len(ships)
-        # 2. items: shipments still moving every day; closed ones once more after they close
+        # 2. items: shipments still moving every day; closed ones once more after they close,
+        #    and again whenever the ledger shows a receipt dated on or after the last read (Amazon finds units late)
         todo = []
         for sid, s in ships.items():
             st = s.get("ShipmentStatus")
             if st not in ACTIVE:
                 continue
             h = have.get(sid)
-            if not h or not h["items_at"] or st != "CLOSED" or h["status"] != "CLOSED":
+            if not h or not h["items_at"] or st != "CLOSED" or h["status"] != "CLOSED" \
+                    or (h["last_receipt"] and h["last_receipt"] >= h["items_at"].date()):
                 todo.append(sid)
         for sid in todo:
             items = {}
@@ -309,6 +313,7 @@ async def sync() -> dict:
         # 3. receipts from the inventory ledger (90-day windows)
         rec: dict = {}
         titles: dict = {}
+        by_doc: dict = {}   # (shipment, sku, day) -> {report: units}; reports overlap, so units are summed per report
         for row in await _ledger(c, now - timedelta(days=LOOKBACK_DAYS), now):
             if (row.get("Event Type") or "").strip() != "Receipts":
                 continue
@@ -318,6 +323,13 @@ async def sync() -> dict:
                 continue
             a, b = rec.get(sid, (d, d))
             rec[sid] = (min(a, d), max(b, d))
+            try:
+                q = int(row.get("Quantity") or 0)
+            except ValueError:
+                q = 0
+            if sid and row.get("MSKU"):
+                g = by_doc.setdefault((sid, row["MSKU"].strip(), d), {})
+                g[row.get("_doc")] = g.get(row.get("_doc"), 0) + q
             if row.get("MSKU") and row.get("ASIN"):
                 titles[row["MSKU"].strip()] = (row["ASIN"].strip(), (row.get("FNSKU") or "").strip(), (row.get("Title") or "").strip()[:300])
         # 4. reimbursements
@@ -326,6 +338,10 @@ async def sync() -> dict:
         async with conn.transaction():
             for sid, (a, b) in rec.items():
                 await conn.execute("UPDATE inbound_shipments SET first_receipt=%s, last_receipt=%s WHERE shipment_id=%s", (a, b, sid))
+            for (sid, sku, d), g in by_doc.items():
+                await conn.execute("INSERT INTO inbound_receipts (shipment_id, sku, day, units) VALUES (%s,%s,%s,%s) "
+                                   "ON CONFLICT (shipment_id, sku, day) DO UPDATE SET units=EXCLUDED.units "
+                                   "WHERE inbound_receipts.units <> EXCLUDED.units", (sid, sku, d, max(g.values(), key=abs)))
             for sku, (asin, fnsku, t) in titles.items():
                 await conn.execute("INSERT INTO inbound_skus (sku, asin, fnsku, title) VALUES (%s,%s,%s,%s) "
                                    "ON CONFLICT (sku) DO UPDATE SET asin=EXCLUDED.asin, fnsku=EXCLUDED.fnsku, title=COALESCE(NULLIF(EXCLUDED.title,''), inbound_skus.title)",
@@ -432,10 +448,46 @@ async def save_sc(items: list) -> dict:
     return {"shipments": n}
 
 
-def _sc_rows(api_rows: list, sc: dict | None) -> tuple[list, bool]:
+async def _since_sc(conn, scs: dict) -> dict:
+    """{shipment: {sku: units}} to take off Seller Central's last-read discrepancy: units Amazon received, plus units it
+    reimbursed as Lost_Inbound, after that read (Nick, Dec 6 2026: no more Seller Central reads; Claude in Chrome can't
+    open it). Receipts that net negative are ignored: those are Amazon moving units between SKUs, which Seller Central's
+    discrepancy doesn't follow. Tested Nov 23 -> Nov 28: 165 to 166 of 171 shipments matched Seller Central exactly."""
+    out: dict = {}
+    if not scs:
+        return out
+    cur = await conn.execute(
+        """SELECT r.shipment_id, r.sku, sum(r.units) u FROM inbound_receipts r JOIN inbound_sc s USING (shipment_id)
+            WHERE r.shipment_id = ANY(%s) AND r.day > (s.fetched_at AT TIME ZONE 'America/Chicago')::date
+            GROUP BY 1, 2 HAVING sum(r.units) > 0""", (list(scs),))
+    for r in await cur.fetchall():
+        out.setdefault(r["shipment_id"], {})[r["sku"]] = int(r["u"])
+    cur = await conn.execute("SELECT shipment_id, case_id, data FROM inbound_cases WHERE shipment_id = ANY(%s)", (list(scs),))
+    by_rid, by_case = {}, {}
+    for c in await cur.fetchall():
+        for d in (c["data"] or {}, (c["data"] or {}).get("rereview") or {}):
+            for rid in d.get("reimb") or []:
+                by_rid[str(rid)] = c["shipment_id"]
+            if d.get("case"):
+                by_case[str(d["case"])] = c["shipment_id"]
+        if c["case_id"]:
+            by_case[c["case_id"]] = c["shipment_id"]
+    cur = await conn.execute("SELECT reimbursement_id, case_id, sku, approval_date, qty_cash, qty_inv FROM inbound_reimb "
+                             "WHERE reason ILIKE 'Lost_Inbound%%'")
+    for r in await cur.fetchall():
+        sid = by_rid.get(r["reimbursement_id"]) or by_case.get(r["case_id"] or "")
+        sc = scs.get(sid) if sid else None
+        if sc and r["approval_date"] and r["approval_date"] > sc["fetched_at"].astimezone(_CT).date():
+            g = out.setdefault(sid, {})
+            g[r["sku"]] = g.get(r["sku"], 0) + (r["qty_cash"] or 0) + (r["qty_inv"] or 0)
+    return out
+
+
+def _sc_rows(api_rows: list, sc: dict | None, since: dict | None = None) -> tuple[list, bool]:
     """A closed shipment's per-SKU shipped/received as Seller Central reconciles it. SC lists only the SKUs with a
     discrepancy (or every SKU with discrepancy 0), so SKUs it doesn't list count as received in full. Falls back to the
-    API rows when SC wasn't read completely or still shows receiving."""
+    API rows when SC wasn't read completely or still shows receiving. `since` (_since_sc) = units per SKU found or
+    reimbursed after that read; they close the gap, never past shipped."""
     if not sc:
         return api_rows, False
     rows = sc.get("rows") or []
@@ -456,6 +508,10 @@ def _sc_rows(api_rows: list, sc: dict | None) -> tuple[list, bool]:
         shipped = r.get("expected") or 0
         out.append({"shipment_id": None, "sku": r["sku"], "fnsku": r.get("fnsku"), "shipped": shipped,
                     "received": r["located"] if r.get("located") is not None else shipped + r["disc"]})
+    for r in out:
+        u = (since or {}).get(r["sku"], 0)
+        if u > 0 and r["received"] < r["shipped"]:
+            r["received"] = min(r["shipped"], r["received"] + u)
     return out, True
 
 
@@ -472,6 +528,7 @@ async def page(include_all: bool = False) -> dict:
         items = await cur.fetchall()
         cur = await conn.execute("SELECT * FROM inbound_sc WHERE shipment_id = ANY(%s)", (list(ships),))
         scs = {r["shipment_id"]: dict(r) for r in await cur.fetchall()}
+        since = await _since_sc(conn, scs)
         cur = await conn.execute("SELECT * FROM inbound_cases")
         cases = {r["shipment_id"]: dict(r) for r in await cur.fetchall()}
         cur = await conn.execute("SELECT * FROM inbound_reimb WHERE reason ILIKE 'Lost_Inbound%%'")
@@ -534,7 +591,7 @@ async def page(include_all: bool = False) -> dict:
             sc = scs.get(sid)
             use_sc = False
             if s["status"] == "CLOSED":
-                rows, use_sc = _sc_rows(rows, sc)
+                rows, use_sc = _sc_rows(rows, sc, since.get(sid))
             shipped, received = sum(r["shipped"] for r in rows), sum(r["received"] for r in rows)
             short = sum(max(0, r["shipped"] - r["received"]) for r in rows)
             closed = None
@@ -579,7 +636,7 @@ async def page(include_all: bool = False) -> dict:
                         "denied_units": 0, "rereview": None, "deny": [], "from_sc": True}
             shp.append({"id": sid, "fc": s["fc"], "status": s["status"], "shipped": shipped, "received": received, "short": short,
                         "source": "seller_central" if use_sc else "api", "sc_msg": sc_msg[:300] or None,
-                        "sc_at": (sc or {}).get("fetched_at"),
+                        "sc_at": (sc or {}).get("fetched_at"), "sc_since": sum((since.get(sid) or {}).values()) if use_sc else 0,
                         "delivered": delivered, "delivered_est": est, "closed": closed, "deadline": deadline,
                         "days_left": (deadline - today).days if deadline else None, "case": case})
             for r in rows:

@@ -334,6 +334,7 @@ async def missing_inbound(a: date, b: date) -> list[tuple]:
         items = await (await conn.execute("SELECT * FROM inbound_items WHERE shipment_id = ANY(%s)", (list(ships),))).fetchall()
         scs = {r["shipment_id"]: dict(r) for r in await (await conn.execute(
             "SELECT * FROM inbound_sc WHERE shipment_id = ANY(%s)", (list(ships),))).fetchall()}
+        since = await inbound._since_sc(conn, scs)
     by_ship: dict = {}
     for i in items:
         by_ship.setdefault(i["shipment_id"], []).append(dict(i))
@@ -352,7 +353,8 @@ async def missing_inbound(a: date, b: date) -> list[tuple]:
             continue
         agg: dict = {}
         for sh in ss:
-            rows, _ = inbound._sc_rows(by_ship.get(sh["shipment_id"], []), scs.get(sh["shipment_id"]))
+            rows, _ = inbound._sc_rows(by_ship.get(sh["shipment_id"], []), scs.get(sh["shipment_id"]),
+                                       since.get(sh["shipment_id"]))
             for r in rows:
                 g = agg.setdefault(r["sku"], [0, 0])
                 g[0] += r["shipped"]

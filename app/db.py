@@ -1162,6 +1162,17 @@ MIGRATIONS: list[str] = [
     );
     """,
     "CREATE INDEX IF NOT EXISTS fba_stock_daily_asin ON fba_stock_daily (asin, day)",
+    # Inbound receipts per shipment, SKU and day, from the inventory ledger (Nick, Dec 6, 2026): brings Seller Central's
+    # last-read discrepancy up to date without reading Seller Central (app/inbound.py, _since_sc).
+    """
+    CREATE TABLE IF NOT EXISTS inbound_receipts (
+      shipment_id text NOT NULL,
+      sku         text NOT NULL,
+      day         date NOT NULL,
+      units       integer NOT NULL,
+      PRIMARY KEY (shipment_id, sku, day)
+    );
+    """,
 ]
 
 
