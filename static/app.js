@@ -653,7 +653,7 @@
       ${d.enabled ? '' : '<p class="recon bad">PrepOS isn\'t connected yet (no API token on the server), so nothing can be sent.</p>'}
       ${d.last_error ? `<p class="recon bad">Last problem: ${esc(d.last_error)}</p>` : ''}
       <p class="muted" style="margin:8px 0 14px">Every night at 11:45 PM the Hub sends order items from orders dated ${d.lag_days} days earlier or before (from ${esc(day(d.start))} on), so cancelled orders can be deleted first.
-        Items of the same ASIN are combined into one line (total qty, average cost; Sell = Buy Box or last Buy Box + 10%); a 2-pack, 3-pack… set type is sent as Multi-Pack and kept on its own line. An ASIN gets at most one line a day.
+        Items of the same ASIN are combined into one line (total qty, average cost; Sell = Buy Box + 10%, or the lowest FBA offer + 10% when there is no Buy Box); a 2-pack, 3-pack… set type is sent as Multi-Pack and kept on its own line. An ASIN gets at most one line a day.
         ${d.last_nightly ? `Last nightly run: ${esc(day(d.last_nightly))}.` : ''}</p>
       <div class="pp-bar"><label>Orders through <input type="date" id="ppThrough" value="${esc(p.through)}" min="${esc(d.start)}" max="${esc(d.today)}"></label>
         <span class="muted">${p.through === d.default_through ? '(tonight\'s cutoff)' : ''}</span><span class="spacer"></span>

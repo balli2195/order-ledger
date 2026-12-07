@@ -12,8 +12,8 @@ SP-API Listings Items 2021-08-01 (needs the app's Product Listing role):
                    ASIN's own catalog record (GET /catalog/2022-04-01/items/{asin}), never made up.
 - issues           GET /listings/2021-08-01/items/{seller}/{sku}?includedData=summaries,issues
 SKUs look like Amazon's own ("AB-1C2D-3E4F"), like the ones Nick makes in Seller Central.
-Price (Nick, Nov 3 2026): Buy Box + 10% (Keepa's current Buy Box, or the last one it saw), the same rule as PrepOS's
-Sell price. No Buy Box known -> no price.
+Price (Nick, Nov 3 2026): Buy Box + 10% (Keepa's current Buy Box, or the last one it saw). PrepOS's Sell
+price no longer uses an old Buy Box (Dec 7, 2026). No Buy Box known -> no price.
 """
 from __future__ import annotations
 

@@ -8,7 +8,8 @@ Rules (Nick, Oct 29, 2026):
 - Every unsent item of the same ASIN is combined into one line: qty summed, cost = weighted average cost per unit.
 - PrepOS lines can't be edited through the API, so an ASIN gets at most one line per day: if an ASIN was already sent
   today (button or nightly), its new items wait for the next run.
-- Sell = Buy Box (or the last Buy Box Keepa saw) + 10%.
+- Sell = Buy Box now + 10%. With no Buy Box now: the lowest current FBA offer + 10%, or blank if there is none. Never an
+  old Buy Box (Nick, Dec 7, 2026: B0C9WG18F9 went up at $66 from a June Buy Box when FBA offers were $91).
 - Multi-Pack comes from the item's set type: "2-pack" -> 2, "3-pack" -> 3, ... (Single, Split set, Bundle -> blank).
   Items are combined per ASIN and pack size, so a 2-pack and singles of one ASIN are separate lines.
 - A "Send now" button sends early, through any date up to today.
@@ -159,18 +160,21 @@ async def order_status(order_ids: list[str]) -> list[dict]:
 
 
 async def add_prices(lines: list[dict]) -> None:
-    """Fill each line's sell price (Buy Box, or the last one Keepa saw, + 10%), bb, and a missing title."""
+    """Fill each line's sell price (Buy Box now, else the lowest current FBA offer, + 10%; else blank), bb, and a missing title."""
     info = await keepa_prices([x["asin"] for x in lines])
+    no_bb = list(dict.fromkeys(x["asin"] for x in lines if not (info.get(x["asin"]) or {}).get("bb_now")))
+    fba = await keepa_fba_offers(no_bb)
     for x in lines:
         k = info.get(x["asin"]) or {}
-        x["sell"] = round(k["bb"] * 1.10, 2) if k.get("bb") else None
-        x["bb"] = k.get("bb")
+        x["bb"] = k.get("bb_now")
+        price = x["bb"] or fba.get(x["asin"])
+        x["sell"] = round(price * 1.10, 2) if price else None
         if not x["title"]:
             x["title"] = k.get("title")
 
 
 async def keepa_prices(asins: list[str]) -> dict[str, dict]:
-    """ASIN -> {bb: Buy Box now or last seen (dollars), title}. One Keepa call per 100 ASINs."""
+    """ASIN -> {bb_now: Buy Box now, or None; bb: Buy Box now or last seen (dollars); title}. One Keepa call per 100 ASINs."""
     out: dict[str, dict] = {}
     if not KEEPA_KEY or not asins:
         return out
@@ -186,10 +190,10 @@ async def keepa_prices(asins: list[str]) -> dict[str, dict]:
                 continue
             for p in prods:
                 st = p.get("stats") or {}
-                bb = None
+                bb = bb_now = None
                 now = st.get("buyBoxPrice")
                 if now and now > 0:
-                    bb = now + max(0, st.get("buyBoxShipping") or 0)
+                    bb = bb_now = now + max(0, st.get("buyBoxShipping") or 0)
                 else:
                     h = (p.get("csv") or [None] * 19)[18] if len(p.get("csv") or []) > 18 else None
                     if h:
@@ -197,7 +201,39 @@ async def keepa_prices(asins: list[str]) -> dict[str, dict]:
                             if h[j + 1] is not None and h[j + 1] > 0:
                                 bb = h[j + 1] + max(0, h[j + 2] or 0)
                                 break
-                out[p.get("asin")] = {"bb": round(bb / 100, 2) if bb else None, "title": p.get("title")}
+                out[p.get("asin")] = {"bb": round(bb / 100, 2) if bb else None,
+                                        "bb_now": round(bb_now / 100, 2) if bb_now else None, "title": p.get("title")}
+    return out
+
+
+async def keepa_fba_offers(asins: list[str]) -> dict[str, float]:
+    """ASIN -> lowest live new FBA offer (dollars). Asks Keepa for fresh offers, so call it only for ASINs with no Buy Box.
+    An ASIN with no FBA offer, or whose offers Keepa couldn't read, is left out."""
+    out: dict[str, float] = {}
+    if not KEEPA_KEY or not asins:
+        return out
+    async with httpx.AsyncClient(timeout=180) as c:
+        for k in range(0, len(asins), 20):   # Keepa's limit per call when asking for offers
+            try:
+                r = await c.get("https://api.keepa.com/product", params={
+                    "key": KEEPA_KEY, "domain": 1, "asin": ",".join(asins[k:k + 20]), "offers": 20,
+                    "only-live-offers": 1, "history": 0, "update": 1})
+                prods = r.json().get("products") or []
+            except Exception as e:
+                log.warning("keepa offers failed: %s", type(e).__name__)
+                continue
+            for p in prods:
+                if not p.get("offersSuccessful"):
+                    continue
+                prices = []
+                offers = p.get("offers") or []
+                for i in p.get("liveOffersOrder") or []:
+                    x = offers[i] if 0 <= i < len(offers) else {}
+                    h = x.get("offerCSV") or []   # [time, price, shipping] triples, newest last
+                    if x.get("isFBA") and x.get("condition") == 1 and len(h) >= 3 and h[-2] > 0:
+                        prices.append(h[-2] + max(0, h[-1]))
+                if prices:
+                    out[p["asin"]] = round(min(prices) / 100, 2)
     return out
 
 
