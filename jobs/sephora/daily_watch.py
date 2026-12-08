@@ -44,7 +44,8 @@ OOS_DAYS = 10   # an item list older than this doesn't hold a pair back as out o
 COLLECTOR_HOURS = 36       # pulls this fresh price anything
 COLLECTOR_MAX_HOURS = 192  # the collector's slower tiers (Nick, Nov 24, 2026): 3-day and weekly listings far from profit
 # To review filter (Nick, Nov 24, 2026): a listing under RANK_RULE_ROI needs a 30-day average sales rank under RANK30_MAX;
-# no rank in 30 days fails only when Keepa has no monthly sales estimate either. RANK_RULE_ROI and up passes on ROI alone
+# no rank in 30 days fails only when Keepa has no monthly sales estimate either. RANK_RULE_ROI and up needs only a rank
+# (now or in the last 30 days) or a sales estimate (Nick, Dec 8, 2026: none of these = off To review at any ROI)
 RANK_RULE_ROI, RANK30_MAX = 0.50, 300_000   # a Keepa collector pull younger than this prices the row (Nick, Nov 23, 2026)
 SIZE_TOL, SIZE_TOL_ONE = 0.25, 0.35   # hard size check (Nick, Nov 24, 2026)
 HEALTH_COVERAGE, HEALTH_DONE_BY = 0.95, 7   # alert below 95% priced, or a morning run still going at 7 am Central
@@ -57,6 +58,23 @@ DECIDED_DAYS = 21
 def amz_of(r: dict) -> dict:
     return {"buybox": C.fnum(r.get("buybox")), "fba_low": C.fnum(r.get("fba_low")), "bb_avg90": C.fnum(r.get("bb_avg90")),
             "referral_pct": C.fnum(r.get("referral_pct")), "fba_fee": C.fnum(r.get("fba_fee"))}
+
+
+def rank_rule(roi, m: dict):
+    """Why a listing stays off To review for its sales rank, or None. m: rank_avg30, sales_rank, monthly_sold.
+    No sales rank (now or 30-day) and no sales estimate fails at any ROI (Nick, Dec 8, 2026). Under 50% ROI also needs a
+    30-day average rank under 300k, or a sales estimate when there is no 30-day rank (Nick, Nov 24, 2026)."""
+    rk30, sold = m.get("rank_avg30") or 0, (m.get("monthly_sold") or 0) > 0
+    none30 = "no sales rank in the last 30 days and no monthly sales estimate"
+    if rk30 <= 0 and (m.get("sales_rank") or 0) <= 0 and not sold:
+        return none30
+    if roi is not None and roi >= RANK_RULE_ROI:
+        return None
+    if rk30 <= 0:
+        return None if sold else none30
+    if rk30 >= RANK30_MAX:
+        return f"30-day average rank {rk30:,} (needs under {RANK30_MAX:,} below {RANK_RULE_ROI * 100:.0f}% ROI)"
+    return None
 
 
 def flags_of(amz: dict, monthly_sold, sales_rank, offers_fba) -> tuple[bool, bool]:
@@ -537,18 +555,8 @@ def main():
         return "unchecked", None
 
     def rank_fails(roi, asin):
-        """Nick's rule (Nov 24, 2026): under 50% ROI needs a 30-day average rank under 300k. Returns the reason, or None."""
-        if roi is not None and roi >= RANK_RULE_ROI:
-            return None
-        rk30 = (meta.get(asin) or {}).get("rank_avg30")
-        if rk30 is None:
-            # no rank fails only without a sales estimate too (Nick, Nov 24, 2026)
-            if ((meta.get(asin) or {}).get("monthly_sold") or 0) > 0:
-                return None
-            return "no sales rank in the last 30 days and no monthly sales estimate"
-        if rk30 >= RANK30_MAX:
-            return f"30-day average rank {rk30:,} (needs under {RANK30_MAX:,} below {RANK_RULE_ROI * 100:.0f}% ROI)"
-        return None
+        return rank_rule(roi, meta.get(asin) or {})
+
     def size_fails(r):
         """Hard size check (Nick, Nov 24, 2026: size was 10 of the 15 wrong matches he rejected Nov 17-24). The size in the
         Amazon title must be one Sephora sells: the pair's own item when its store size is known, else any single item of
@@ -620,7 +628,7 @@ def main():
                    "at": day.isoformat(), "why": "profitable pairs held from To review until the match check runs"})
         except Exception as e:  # noqa: BLE001
             problems.append(f"check queue not saved: {e!r}"[:200])
-    C.log(f"not posted, rank rule (under {RANK_RULE_ROI * 100:.0f}% ROI, 30-day avg rank {RANK30_MAX:,}+ or none): {len(held_rank)}")
+    C.log(f"not posted, rank rule (no rank and no sales estimate, or under {RANK_RULE_ROI * 100:.0f}% ROI with 30-day avg rank {RANK30_MAX:,}+): {len(held_rank)}")
     C.log(f"not posted, out of stock at Sephora: {len(held_oos)}")
 
     # Live restriction check (Nick, Nov 24, 2026): the monthly check can be weeks old and a listing can turn gated in between
@@ -1042,7 +1050,7 @@ def main():
              f"- ROI >= 15% after live check: {len(passed)}; skipped (Nick decided in the last {DECIDED_DAYS} days): {len(skipped_decided)}; "
              f"scored: {counts['scored']}; suggestions posted to To review: {len(cands)}",
              f"- Not posted (they stay in the Lead DB, checked again tomorrow): size check {len(size_check)}; out of stock at Sephora {len(held_oos)}; "
-             f"rank rule (under {RANK_RULE_ROI * 100:.0f}% ROI needs 30-day avg rank under {RANK30_MAX:,}) {len(held_rank)}; "
+             f"rank rule (needs a rank or sales estimate; under {RANK_RULE_ROI * 100:.0f}% ROI needs 30-day avg rank under {RANK30_MAX:,}) {len(held_rank)}; "
              f"match check not done yet {len(held_check)} (queued); match check says another product {len(held_wrong)} (for Nick)",
              f"- Live Amazon restriction check: {len(gated)} gated today ({', '.join(f'{v_} {k_}' for k_, v_ in counts.get('gated_today', {}).items()) or 'none'}); "
              f"{len(held_gated)} not posted, restricted ones held" + (": " + "; ".join(f"{r['brand']} {r['asin']} ({g})" for _, r, g in held_gated[:8]) if held_gated else ""),
