@@ -1,0 +1,125 @@
+"""Slow-seller rule for To review (Nick, Dec 8, 2026). A slow suggestion stays open (re-priced daily, can be approved or
+rejected) but shows on the Lead DB's "Slow sellers" tab instead of To review. Data: the Keepa recorder's full pull, no tokens.
+
+Slow = all of these are true:
+  - no monthly sales estimate;
+  - in the past year the listing held a Buy Box RUN_DAYS (44) days in a row, with a sales rank: 14 days for the rank to
+    recover after a restock (149 restocks: most of the recovery is in the first two weeks) + 30 days. A listing without such
+    a stretch is never called slow: it may only look slow because it was out of stock or had no Buy Box;
+  - its BEST 30-day average rank of the past year, Buy Box or not, is over the limit: 300,000, or 400,000 at 100%+ ROI;
+  - its last 30 days also average over 300,000;
+  - sellers' stock doesn't show it selling. Stock only ever KEEPS a listing (Keepa doesn't record it all the time): FBA
+    sellers only (FBM stock also sells on other channels), step-wise drops of 1-2 units only (a sharp drop is usually an FC
+    transfer), a drop given back within 7 days doesn't count; 5+ units on 4+ days inside any 30 days keeps the listing.
+"""
+from __future__ import annotations
+
+import datetime as dt
+
+EPOCH = dt.date(2011, 1, 1)   # Keepa time: minutes since then
+DAY = 1440
+YEAR, WIN, WARM, MIN_RANKED = 365, 30, 14, 24
+RUN_DAYS = WIN + WARM
+LIMIT, LIMIT_HIGH, HIGH_ROI = 300_000, 400_000, 1.0
+STEP_MAX, STEP_GAP, GIVE_BACK, STOCK_UNITS, STOCK_DAYS = 2, 30, 7, 5, 4
+
+
+def _km(d: dt.date) -> int:
+    return (d - EPOCH).days * DAY
+
+
+def daily(arr, step: int, today: dt.date) -> list:
+    """A Keepa series as one value a day (noon), the last YEAR days, oldest first. None = no value that day."""
+    arr = arr or []
+    pts = [(arr[i], arr[i + 1]) for i in range(0, len(arr) - step + 1, step)]
+    out, j, base = [], -1, _km(today) - YEAR * DAY
+    for k in range(YEAR):
+        t = base + (k + 1) * DAY - DAY // 2
+        while j + 1 < len(pts) and pts[j + 1][0] <= t:
+            j += 1
+        v = pts[j][1] if j >= 0 else None
+        out.append(v if v and v > 0 else None)
+    return out
+
+
+def best_window(rank: list):
+    """Lowest 30-day average rank (at least MIN_RANKED of the 30 days ranked), or None."""
+    best = None
+    for i in range(len(rank) - WIN + 1):
+        w = [x for x in rank[i:i + WIN] if x]
+        if len(w) >= MIN_RANKED:
+            v = sum(w) / len(w)
+            best = v if best is None else min(best, v)
+    return best
+
+
+def tested(rank: list, bb: list) -> bool:
+    """Held a Buy Box RUN_DAYS days in a row, with a ranked 30-day window after the warm-up."""
+    start = None
+    for i in range(len(bb) + 1):
+        if i < len(bb) and bb[i]:
+            start = i if start is None else start
+            continue
+        if start is not None and i - start >= RUN_DAYS:
+            first = start + WARM if start > 0 else 0   # a stretch already going a year ago is past its warm-up
+            if best_window(rank[first:i]) is not None:
+                return True
+        start = None
+    return False
+
+
+def step_drops(stock: list) -> list:
+    """[(time, units)] of step-wise drops in one seller's stock history, less units given back within a week."""
+    pts = [(stock[i], stock[i + 1]) for i in range(0, len(stock) - 1, 2)]
+    moves = [(t2, s1 - s2) for (t1, s1), (t2, s2) in zip(pts, pts[1:])
+             if 0 < abs(s1 - s2) <= STEP_MAX and t2 - t1 <= STEP_GAP * DAY]
+    ups = [[t, -d] for t, d in moves if d < 0]
+    out = []
+    for t, d in moves:
+        if d <= 0:
+            continue
+        for u in ups:
+            if u[1] > 0 and t < u[0] <= t + GIVE_BACK * DAY:
+                k = min(d, u[1])
+                d -= k
+                u[1] -= k
+                if not d:
+                    break
+        if d:
+            out.append((t, d))
+    return out
+
+
+def stock_sells(offers: list, today: dt.date) -> bool:
+    since = _km(today) - YEAR * DAY
+    ev = sorted(x for o in offers or [] if o.get("isFBA") and o.get("stockCSV")
+                for x in step_drops(o["stockCSV"]) if x[0] > since)
+    for i, (t, _) in enumerate(ev):
+        w = [x for x in ev[i:] if x[0] < t + WIN * DAY]
+        if sum(d for _, d in w) >= STOCK_UNITS and len({x // DAY for x, _ in w}) >= STOCK_DAYS:
+            return True
+    return False
+
+
+def worth_checking(m: dict) -> bool:
+    """Cheap test on the daily run's numbers, so only possible slow sellers need the full history. rank_avg30 is Keepa's
+    own average, a little off from ours, hence the margin."""
+    return not (m.get("monthly_sold") or 0) > 0 and (m.get("rank_avg30") or 10 ** 9) > LIMIT * 0.8
+
+
+def slow_reason(p: dict, roi, today: dt.date):
+    """Why the listing is a slow seller, or None. p = the full Keepa product."""
+    if (p.get("monthlySold") or 0) > 0 or roi is None:
+        return None
+    cs = p.get("csv") or []
+    rank = daily(cs[3] if len(cs) > 3 else None, 2, today)
+    bb = daily(cs[18] if len(cs) > 18 else None, 3, today)   # Buy Box series: time, price, shipping
+    limit = LIMIT_HIGH if roi >= HIGH_ROI else LIMIT
+    last = [x for x in rank[-WIN:] if x]
+    if last and sum(last) / len(last) <= LIMIT:
+        return None
+    best = best_window(rank)
+    if best is None or best <= limit or not tested(rank, bb) or stock_sells(p.get("offers"), today):
+        return None
+    return (f"Best 30-day average rank in the past year: {best:,.0f} (slow over {limit:,} at {roi * 100:.0f}% ROI)"
+            + (f"; last 30 days {sum(last) / len(last):,.0f}" if last else ""))

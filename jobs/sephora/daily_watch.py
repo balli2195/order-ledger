@@ -38,6 +38,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import shade  # noqa: E402
+import slow_seller  # noqa: E402
 
 CONF_OK = ("high", "medium")
 OOS_DAYS = 10   # an item list older than this doesn't hold a pair back as out of stock
@@ -713,6 +714,28 @@ def main():
     if len(want) > room:
         problems.append(f"Lead Score: {len(want) - room} rows not scored yet" + (" (--post-only)" if a.post_only else " (--max-score cap)"))
 
+    # Slow-seller rule (Nick, Dec 8, 2026; slow_seller.py): slow ones are posted too, to the Slow sellers tab
+    was_slow = {o["asin"]: o.get("slow_reason") for o in open_cands}
+    full, full_fail = {}, []
+
+    def slow_of(asin, roi):
+        """(checked, reason). Not checked (no full Keepa pull) -> the suggestion stays where it is."""
+        if not slow_seller.worth_checking(meta.get(asin) or {}):
+            return True, None
+        if asin not in full:
+            full[asin] = None
+            if len(full_fail) < 5:   # the Hub is in trouble: don't retry every listing
+                try:
+                    g_ = C.hub("GET", "/api/engine/keepa/raw", params={"asin": asin, "max_age_hours": COLLECTOR_MAX_HOURS}, tries=2)
+                    full[asin] = g_.get("product") if g_.get("found") else None
+                except Exception as e:  # noqa: BLE001
+                    full_fail.append(f"{asin}: {e!r}")
+        p_ = full[asin]
+        if not p_:
+            return False, was_slow.get(asin)
+        p_ = full[asin] = {k_: p_.get(k_) for k_ in ("csv", "offers", "monthlySold")}
+        return True, slow_seller.slow_reason(p_, roi, day)
+
     cands, cand_view = [], []
     for roi_, r, e in top:
         s = scache.get(f"{r['asin']}|{e['entered']:.2f}")
@@ -795,7 +818,7 @@ def main():
                "reason": "sale" if hot else "price_watch", "cost": round(e["entered"], 2), "price_basis": e["label"][:200],
                "buybox": amz[r["asin"]]["buybox"] or amz[r["asin"]]["fba_low"], "roi_now": roi_,
                "lead_score_band": band, "lead_score_pred_roi": round(pred, 4) if pred is not None else None,
-               "lead_score_notes": notes, "note": ", ".join(bits)[:1000]}
+               "lead_score_notes": notes, "note": ", ".join(bits)[:1000], "slow_reason": slow_of(r["asin"], roi_)[1]}
         cands.append(row)
         cand_view.append({**row, "brand": r["brand"], "sephora_name": r["sephora_name"], "amazon_title": r.get("amazon_title"),
                           "shade": r.get("shade"), "confidence": r.get("confidence")})
@@ -906,6 +929,17 @@ def main():
         else:
             recheck.append({"id": oc["id"], "cost": round(e["entered"], 2), "price_basis": e["label"][:200], "buybox": bb,
                             "roi_now": q})
+            checked_, slow_ = slow_of(r["asin"], q)
+            if checked_:
+                recheck[-1]["slow_reason"] = slow_
+    if full_fail:
+        C.log(f"slow-seller check: no full Keepa history for {full_fail}")
+    if len(full_fail) >= 5:   # a listing or two isn't worth a phone alert
+        problems.append(f"slow-seller check failed for {len(full_fail)} listings (left where they were): {full_fail[0]}"[:300])
+    posted_slow = sum(1 for c_ in cands if c_["slow_reason"])
+    counts["slow_sellers"] = posted_slow + sum(1 for x_ in recheck if x_.get("slow_reason"))
+    C.log(f"slow sellers (own tab, not To review): {counts['slow_sellers']}, {posted_slow} of them posted today; full history read for {len(full)} listings")
+    cand_view = [c_ for c_ in cand_view if not c_["slow_reason"]]   # the summary lists what is on To review
     counts["open_rechecked"], counts["open_expired"] = len(recheck), len(rechecked_expired)
     C.save_json(f"out/{day.isoformat()}/recheck.json", recheck)
 
@@ -961,7 +995,7 @@ def main():
                   new_products_in_config=sum(1 for x in new_products if x["brand_in_config"] and not x["excluded_brand"]),
                   promo_brands=sorted(disc), keepa_tokens=tokens, watched=len(refreshed), keepa_from_collector=from_collector, prefilter_15=len(passed),
                   skipped_recent_decision=len(skipped_decided), scored=len(to_score) if (not a.dry_run or a.score) else 0,
-                  posted=len(cands), needs_size_check=len(size_check), catalog_rows_updated=len(cat_rows),
+                  posted=len(cands) - posted_slow, needs_size_check=len(size_check), catalog_rows_updated=len(cat_rows),
                   minutes=round((time.time() - t0) / 60, 1))
     run_body = {"kind": "daily", "counts": counts}
     if sale_checked:
@@ -1048,7 +1082,8 @@ def main():
              f"- Watched {len(watch)} listings; Amazon prices fresh for {len(refreshed)} ({from_collector} from the Keepa recorder's pulls, "
              f"{len(refreshed) - from_collector} pulled by this job with {tokens} tokens; {kstop or 'all done'})",
              f"- ROI >= 15% after live check: {len(passed)}; skipped (Nick decided in the last {DECIDED_DAYS} days): {len(skipped_decided)}; "
-             f"scored: {counts['scored']}; suggestions posted to To review: {len(cands)}",
+             f"scored: {counts['scored']}; suggestions posted to To review: {len(cands) - posted_slow}; "
+             f"on the Slow sellers tab: {counts['slow_sellers']} ({posted_slow} posted today)",
              f"- Not posted (they stay in the Lead DB, checked again tomorrow): size check {len(size_check)}; out of stock at Sephora {len(held_oos)}; "
              f"rank rule (needs a rank or sales estimate; under {RANK_RULE_ROI * 100:.0f}% ROI needs 30-day avg rank under {RANK30_MAX:,}) {len(held_rank)}; "
              f"match check not done yet {len(held_check)} (queued); match check says another product {len(held_wrong)} (for Nick)",
@@ -1115,7 +1150,7 @@ def main():
         try:
             C.hub("PUT", "/api/engine/docs/sephora_jobs/health",
                   {"day": day.isoformat(), "at": now_ct.isoformat(timespec="seconds"), "ok": not alerts, "alerts": alerts,
-                   "coverage": round(cov, 4), "watched": len(order), "priced": len(refreshed), "posted": len(cands),
+                   "coverage": round(cov, 4), "watched": len(order), "priced": len(refreshed), "posted": len(cands) - posted_slow,
                    "minutes": counts.get("minutes")})
         except Exception as e:  # noqa: BLE001
             C.log(f"health doc not saved: {e!r}")

@@ -122,7 +122,7 @@
   <div class="search" id="searchBox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search brand, product, shade or ASIN…" autocomplete="off"></div>
   <div class="toolbar">
-    <div class="sl-seg" id="viewSeg"><button data-v="queue" class="on">To review</button><button data-v="decided">Decided</button><button data-v="catalog">Catalog</button></div>
+    <div class="sl-seg" id="viewSeg"><button data-v="queue" class="on">To review</button><button data-v="slow" title="Suggestions the slow-seller rule keeps off To review. Still re-priced daily; approve or reject them here.">Slow sellers</button><button data-v="decided">Decided</button><button data-v="catalog">Catalog</button></div>
     <a class="btn small" href="/lead-db/decisions" title="Pairs the match check couldn't settle: decide them with photos side by side">Match decisions</a>
     <a class="btn small ghost" href="/lead-db/guide" title="How the Lead DB tables, jobs and model training work">How it works</a>
     <button class="btn small ghost" id="notesToggle" type="button" title="Show or hide the Notes column on To review (hidden by default to save height)"></button>
@@ -310,7 +310,7 @@
     return `<tr data-card="${esc(c.id)}"${c.split_set ? ' class="sl-set"' : ''}>
       <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
-      <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${leadsLine(c)}${purchaseLine(c)}</td>
+      <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${c.slow_reason && c.status === 'new' ? `<div class="sl-why">${esc(c.slow_reason)}</div>` : ''}${leadsLine(c)}${purchaseLine(c)}</td>
       <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
       <td class="num"><b>${money(c.cost)}</b></td>
       <td class="num">${sephora}</td>
@@ -349,7 +349,9 @@
   function renderQueue() {
     paintNotesToggle();
     const q = $('#q').value.trim().toLowerCase();
-    const src = S.view === 'decided' ? S.decided : S.cands;
+    // slow_reason = the slow-seller rule keeps it off To review, on its own tab (Nick, Dec 8, 2026)
+    const slow = S.view === 'slow';
+    const src = S.view === 'decided' ? S.decided : S.cands.filter((c) => !!c.slow_reason === slow);
     const rows = src.filter((c) => matches(c, q)
       && (QF.sale === '' || (QF.sale === '1') === isSale(c))
       && (QF.sell === '' || (QF.sell === 'other' ? c.sellable !== 'open' : c.sellable === QF.sell))
@@ -373,8 +375,8 @@
       <th class="notes-col">Notes</th><th>${decided ? 'Decision' : ''}</th>
       </tr></thead><tbody>${setRowsHtml(ordered)}</tbody></table></div>` : '';
     $('#queueEmpty').classList.toggle('hidden', rows.length > 0);
-    $('#queueEmpty').textContent = src.length ? 'No leads match the search or filters.' : decided ? 'No decisions in the last 30 days.' : 'Nothing to review right now.';
-    $('#count').textContent = `${rows.length} ${decided ? 'decided (last 30 days)' : 'to review'}`;
+    $('#queueEmpty').textContent = src.length ? 'No leads match the search or filters.' : decided ? 'No decisions in the last 30 days.' : slow ? 'No slow sellers right now.' : 'Nothing to review right now.';
+    $('#count').textContent = `${rows.length} ${decided ? 'decided (last 30 days)' : slow ? 'slow sellers' : 'to review'}`;
     markSel();
     $('#rejReason')?.focus();
   }
@@ -701,7 +703,7 @@
   try {
     await LG.header();
     const v = store.get('sephView');
-    setView(['queue', 'decided', 'catalog'].includes(v) ? v : 'queue');
+    setView(['queue', 'slow', 'decided', 'catalog'].includes(v) ? v : 'queue');
     let t; LG.live((m) => {
       if (m.t === 'sephora' || (!m.t && m.op === 'reload')) {
         if (S.rejecting || document.activeElement?.id === 'rejReason') return;   // don't wipe a half-typed reason

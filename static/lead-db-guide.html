@@ -198,6 +198,7 @@
     <h3>Using the Lead DB page</h3>
     <ul>
       <li><b>To review</b>: today's candidates. <b>Approve</b> creates a lead on the Leads tab. <b>Reject</b> asks for a reason (ROI too low, historical price too low, too many sellers, can't sell / gated, not in stock, or your own words). Reasons are kept with the candidate and used in training (below).</li>
+      <li><b>Slow sellers</b>: suggestions the slow-seller rule keeps off To review, with the reason under the product. No sales estimate, and even the best 30-day average rank of the past year is over 300,000 (400,000 at 100%+ ROI). Listings that never held a Buy Box 44 days in a row, or whose FBA sellers' stock drops in small steps, are never called slow. Re-priced daily; approve or reject them the same way.</li>
       <li><b>Decided</b>: what was approved or rejected, and by whom.</li>
       <li><b>Catalog</b>: every matched pair, filterable by store and brand. <b>OK</b> confirms a match (the jobs then never doubt it). <b>Wrong match</b> asks why. Multi-size items take a size answer.</li>
     </ul>
@@ -374,7 +375,7 @@
         '<b>15% ROI first cut</b>, then Amazon\'s live offers and fees (SP-API).',
         '<b>Not posted</b> when: out of stock at Sephora (that product goes on the stock check\'s list); you decided that listing in the last 21 days, unless it\'s now cheaper; no sales rank and no sales estimate, at any ROI; under 50% ROI with a 30-day average rank of 300,000+; the Amazon title size isn\'t within 25% of a Sephora size (35% for one-size products) until you mark the pair OK; the match check hasn\'t passed the pair yet (it goes on the check queue) or says it\'s another product.',
         '<b>Live can-sell check</b> on every listing about to be posted and every suggestion on To review. Restricted: its pairs are held. Approval needed: not posted, and no longer watched until approved.',
-        '<b>Lead Score</b> scores everything left (no cap). Suggestions at 10%+ predicted ROI go to To review, one per listing.',
+        '<b>Lead Score</b> scores everything left (no cap). Suggestions at 10%+ predicted ROI go to To review, one per listing; slow sellers go to the Slow sellers tab instead.',
         '<b>Re-prices</b> every suggestion already on To review. One that fails any rule above, or whose sale ended, expires with the reason.',
         '<b>Saves</b> prices and ROI on every pair (each change also lands in Pair history), records the run and writes the health line.',
         '<b>Then the daily task</b> (Claude): matches Sale-page items not in the Lead DB yet (≤ 2,000 tokens), checks the pairs on the check queue and re-runs to post the ones that pass, looks for deals the run didn\'t account for, and sends your morning message.',

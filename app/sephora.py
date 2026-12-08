@@ -48,7 +48,7 @@ WRONG_LABELS = {"size": "wrong size", "shade": "wrong shade", "concentration": "
                 "bonus": "bundle/bonus item", "multipack": "pack count differs", "version": "old version", "product": "different product",
                 "other": "other", "nolearn": "removed by Nick"}
 
-CAND_FIELDS = {"asin", "product_id", "found_on", "reason", "cost", "price_basis", "buybox", "roi_now", "lead_score_band",
+CAND_FIELDS = {"slow_reason", "asin", "product_id", "found_on", "reason", "cost", "price_basis", "buybox", "roi_now", "lead_score_band",
                "lead_score_pred_roi", "lead_score_notes", "note"}
 REASONS = ("price_watch", "sale", "new_product")
 STATUSES = ("new", "approved", "rejected", "expired")
@@ -174,6 +174,7 @@ def clean_candidate_row(r: dict) -> dict:
         "buybox": _dec(r.get("buybox"), "buybox", 2), "roi_now": _dec(r.get("roi_now"), "roi_now", 4),
         "lead_score_band": band, "lead_score_pred_roi": _dec(r.get("lead_score_pred_roi"), "lead_score_pred_roi", 4),
         "lead_score_notes": _txt(r.get("lead_score_notes"), 4000), "note": _txt(r.get("note"), 1000),
+        "slow_reason": _txt(r.get("slow_reason"), 300) or None,   # set = Slow sellers tab (Nick, Dec 8, 2026)
     }
 
 
@@ -520,7 +521,8 @@ async def upsert_candidates(rows: list) -> dict:
 
 
 async def recheck_candidates(rows: list) -> dict:
-    """Daily re-price of open candidates (Nick, Nov 17, 2026): [{id, cost, price_basis, buybox, roi_now, expire, why}].
+    """Daily re-price of open candidates (Nick, Nov 17, 2026): [{id, cost, price_basis, buybox, roi_now, slow_reason, expire, why}].
+    slow_reason: text = Slow sellers tab, null = To review, left out = unchanged (Nick, Dec 8, 2026).
     expire -> status expired with expired_reason; else today's cost / Buy Box / ROI replace the old ones. Only 'new' rows change."""
     if not isinstance(rows, list) or len(rows) > 2000:
         raise LedgerError("rows must be a list (max 2000)")
@@ -552,6 +554,8 @@ async def recheck_candidates(rows: list) -> dict:
                             raise LedgerError(f"{k} must be a number")
                 if r.get("price_basis"):
                     vals["price_basis"] = _txt(r["price_basis"], 200)
+                if "slow_reason" in r:
+                    vals["slow_reason"] = _txt(r["slow_reason"], 300) or None
                 sets = ", ".join(f"{k}=%s" for k in vals)
                 cur = await conn.execute(
                     f"UPDATE sephora_candidates SET {sets + ', ' if sets else ''}rechecked_at=now(), updated_at=now() "
@@ -564,7 +568,7 @@ async def recheck_candidates(rows: list) -> dict:
 
 CAND_SQL = """
 SELECT s.id, s.asin, s.product_id, s.found_on, s.reason, s.cost, s.price_basis, s.buybox, s.roi_now, s.lead_score_band,
-       s.rechecked_at, s.expired_reason,
+       s.rechecked_at, s.expired_reason, s.slow_reason,
        s.lead_score_pred_roi, s.lead_score_notes, s.note, s.status, s.reject_reason, s.decided_by, s.decided_at, s.lead_id,
        s.created_at, s.updated_at,
        c.store, c.brand, c.sephora_name, c.sephora_url, c.shade, c.amazon_title, c.price_lo, c.price_hi, c.sale_price, c.on_sale,

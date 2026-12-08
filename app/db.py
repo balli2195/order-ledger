@@ -1173,6 +1173,8 @@ MIGRATIONS: list[str] = [
       PRIMARY KEY (shipment_id, sku, day)
     );
     """,
+    # Slow-seller rule (Nick, Dec 8, 2026): an open suggestion with slow_reason shows on the Slow sellers tab, not To review.
+    "ALTER TABLE sephora_candidates ADD COLUMN IF NOT EXISTS slow_reason text",
 ]
 
 

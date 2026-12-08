@@ -444,7 +444,7 @@ async def list_sephora_candidates(
 ) -> dict:
     """Sephora buy candidates from the daily job (Sephora leads tab), newest first, with their catalog match
     (brand, Sephora name/URL, shade, prices, confidence, sellable, needs_size) and, once approved, the lead made from it.
-    Approve / reject them on the Hub's Sephora leads page."""
+    Approve / reject them on the Hub's Sephora leads page. A new one with slow_reason is on the Slow sellers tab, not To review."""
     from . import sephora
     await _actor(tab="sephora_leads")
     r = await sephora.list_candidates(status, since, min(max(limit, 1), 500), asin)
