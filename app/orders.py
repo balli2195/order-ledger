@@ -385,19 +385,23 @@ async def suggestions() -> dict:
         }.items():
             cur = await conn.execute(sql)
             out[key] = [r["v"] for r in await cur.fetchall()]
-        cur = await conn.execute("SELECT value FROM settings WHERE key='daily_target'")
-        r = await cur.fetchone()
-        out["daily_target"] = float(r["value"]) if r else 6800.0
+        out["daily_target"], out["daily_targets"] = await _daily_targets(conn)
     return out
+
+
+async def _daily_targets(conn) -> tuple[float, dict]:
+    """(default, {"YYYY-MM": amount}). A month Nick edited has its own amount; every other month uses the default
+    (Nick, Dec 8, 2026: an edit only changes that month)."""
+    cur = await conn.execute("SELECT key, value FROM settings WHERE key IN ('daily_target', 'daily_targets')")
+    v = {r["key"]: r["value"] for r in await cur.fetchall()}
+    return float(v.get("daily_target", 6800.0)), {k: float(x) for k, x in (v.get("daily_targets") or {}).items()}
 
 
 async def monthly_spend(months: int = 6) -> list[dict]:
     import calendar
 
     async with db.pool.connection() as conn:
-        cur = await conn.execute("SELECT value FROM settings WHERE key='daily_target'")
-        r = await cur.fetchone()
-        target = float(r["value"]) if r else 6800.0
+        default, by_month = await _daily_targets(conn)
         cur = await conn.execute(
             "SELECT to_char(order_date,'YYYY-MM') m, COALESCE(SUM(order_total),0) s, COUNT(*) n "
             "FROM orders GROUP BY 1 ORDER BY 1 DESC LIMIT %s",
@@ -416,6 +420,7 @@ async def monthly_spend(months: int = 6) -> list[dict]:
         else:
             days = dim
         spent = float(row["s"])
+        target = by_month.get(row["m"], default)
         out.append(
             {
                 "month": row["m"],
@@ -662,16 +667,27 @@ async def delete_items(actor: Actor, item_ids: list) -> list[str]:
     return [str(o) for o in touched]
 
 
-async def set_daily_target(actor: Actor, amount: float) -> None:
+async def set_daily_target(actor: Actor, amount: float, month: str | None = None) -> str:
+    """Set one month's daily target ("YYYY-MM", default this month). Other months keep theirs."""
+    import math
+    from zoneinfo import ZoneInfo
+
+    month = month or datetime.now(ZoneInfo("America/Chicago")).strftime("%Y-%m")
+    if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", str(month)):
+        raise LedgerError("month must look like 2026-12")
+    amount = float(amount)
+    if not math.isfinite(amount) or amount < 0:
+        raise LedgerError("Enter a number, 0 or more")
     async with db.pool.connection() as conn:
         async with conn.transaction():
             await conn.execute(
-                "INSERT INTO settings (key, value) VALUES ('daily_target', %s) "
-                "ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value",
-                (json.dumps(float(amount)),),
+                "INSERT INTO settings (key, value) VALUES ('daily_targets', %s) "
+                "ON CONFLICT (key) DO UPDATE SET value=settings.value || EXCLUDED.value",
+                (json.dumps({month: amount}),),
             )
-            await _audit(conn, actor, "update", "setting", None, None, None, {"daily_target": amount})
+            await _audit(conn, actor, "update", "setting", None, None, None, {"daily_target": amount, "month": month})
             await conn.execute("SELECT pg_notify('ledger', %s)", (json.dumps({"op": "settings"}),))
+    return month
 
 
 async def recent_changes(limit: int = 50, order_id=None, entity_id=None) -> list[dict]:

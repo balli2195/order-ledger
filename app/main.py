@@ -897,8 +897,8 @@ async def api_daily_target(request: Request, body: dict = Body(...)):
         amount = float(body.get("value"))
     except (TypeError, ValueError):
         raise HTTPException(400, "Enter a number")
-    await o.set_daily_target(web_actor(user), amount)
-    return {"daily_target": amount}
+    month = await o.set_daily_target(web_actor(user), amount, body.get("month"))
+    return {"daily_target": amount, "month": month}
 
 
 @app.get("/api/activity")

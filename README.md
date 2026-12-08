@@ -22,7 +22,7 @@ FastAPI + Postgres (psycopg 3) on Render. No front-end build: `static/` is plain
 ## Rules
 - **Discrepancy**: |Σ qty × cost_per_unit − order_total| > $0.01 × units.
 - **Missing info**: any item missing ASIN, title, cost, set type, shade or qty ≥ 1, or the order has no items.
-- **Need to spend**: daily target (default $6,800, editable by owner) × days elapsed in the month − spent.
+- **Need to spend**: that month's daily target (default $6,800; an owner's edit changes only the month it's made on) × days elapsed in the month − spent.
 - Roles: `owner` (everything + users + daily target), `editor` (add/edit/delete orders), `viewer` (read only). The connector acts with the signed-in person's role.
 
 ## Environment

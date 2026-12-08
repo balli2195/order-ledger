@@ -380,9 +380,10 @@
     if (a) { e.preventDefault(); e.stopPropagation(); addItemTo(a.dataset.addItems).catch(fail); }
   }, true);
 
+  // each month has its own daily target; months never edited use the default (Nick, Dec 8, 2026)
+  const targetOf = (month) => Number(S.meta.daily_targets?.[month] ?? S.meta.daily_target ?? 6800);
   function renderTiles(base) {
     base = base || filtered();
-    const target = Number(S.meta.daily_target || 6800);
     const byMonth = new Map();
     for (const o of base) { const k = (o.order_date || '').slice(0, 7); if (k) byMonth.set(k, (byMonth.get(k) || 0) + (o.order_total || 0)); }
     const now = new Date();
@@ -393,8 +394,8 @@
       const cur = now.getFullYear() === y && now.getMonth() === m - 1;
       const fut = y > now.getFullYear() || (y === now.getFullYear() && m - 1 > now.getMonth());
       const days = cur ? now.getDate() : fut ? 0 : dim;
-      const need = target * days - sum;
-      const targetBtn = can('owner') ? `<button data-act="target" title="Change the daily target">${moneyWhole(target)}</button>` : moneyWhole(target);
+      const target = targetOf(k), need = target * days - sum;
+      const targetBtn = can('owner') ? `<button data-act="target" data-month="${k}" title="Change the daily target for ${esc(label)} only">${moneyWhole(target)}</button>` : moneyWhole(target);
       return `<div class="tile-pair"><div class="tile"><div class="k">Spent · ${esc(label)}</div><div class="v">${moneyWhole(sum)}</div></div>
         <div class="tile"><div class="k">Need to spend · ${esc(label)}</div><div class="v ${need > 0 ? 'bad' : 'ok'}">${moneyWhole(need)}</div>
         <div class="f">${days} day${days === 1 ? '' : 's'} × ${targetBtn}</div></div></div>`;
@@ -526,7 +527,7 @@
   function describe(c) {
     const fields = (obj) => Object.keys(obj || {}).filter((k) => !['id', 'order_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'legacy_id'].includes(k));
     if (c.entity === 'batch') return `imported ${c.after?.orders ?? ''} orders, ${c.after?.items ?? ''} items`;
-    if (c.entity === 'setting') return c.after?.daily_target != null ? `set daily target to ${moneyWhole(c.after.daily_target)}` : c.after?.leads_mode === 'home' ? 'made Myrddin Hub the home for leads' : 'changed a setting';
+    if (c.entity === 'setting') return c.after?.daily_target != null ? `set daily target${c.after.month ? ` for ${c.after.month}` : ''} to ${moneyWhole(c.after.daily_target)}` : c.after?.leads_mode === 'home' ? 'made Myrddin Hub the home for leads' : 'changed a setting';
     if (c.entity === 'prepos') return `${c.after?.ok === false ? 'tried to send' : 'sent'} ${c.after?.lines} line${c.after?.lines === 1 ? '' : 's'} (${c.after?.units} units) to PrepOS${c.after?.kind === 'nightly' ? ' (nightly)' : ''}`;
     if (c.entity === 'lead_set') {
       const n = (c.after?.leads || c.before?.leads || []).length, nm = c.after?.name ? ` "${esc(c.after.name)}"` : '';
@@ -763,8 +764,15 @@
         case 'logout': await api('POST', '/api/logout'); location.href = '/login'; break;
         case 'copy': { const inp = document.getElementById(btn.dataset.target); inp.select(); await navigator.clipboard.writeText(inp.value).catch(() => document.execCommand('copy')); toast('Copied'); break; }
         case 'target': {
-          const v = window.prompt('Daily spend target ($)', S.meta.daily_target);
-          if (v != null && v !== '') { await api('PUT', '/api/settings/daily_target', { value: v }); toast('Daily target updated'); }
+          const month = btn.dataset.month, [y, m] = month.split('-').map(Number);
+          const label = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+          const v = window.prompt(`Daily spend target for ${label} only ($)`, targetOf(month));
+          if (v != null && v.trim() !== '') {
+            const amount = v.replace(/[$,\s]/g, '');
+            await api('PUT', '/api/settings/daily_target', { value: amount, month });
+            S.meta.daily_targets = { ...(S.meta.daily_targets || {}), [month]: Number(amount) };
+            renderTiles(); toast(`Daily target for ${label} updated`);
+          }
           break;
         }
         case 'add-item': await addItemTo(S.openId); break;

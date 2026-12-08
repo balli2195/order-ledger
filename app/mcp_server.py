@@ -228,11 +228,12 @@ async def monthly_spend(months: int = 6) -> dict:
 
 
 @mcp.tool()
-async def set_daily_target(amount: float) -> dict:
-    """Change the daily spend target used for 'Need to spend' (owner only)."""
+async def set_daily_target(amount: float, month: str | None = None) -> dict:
+    """Change one month's daily spend target used for 'Need to spend' (owner only). month is YYYY-MM, default this month;
+    other months keep theirs."""
     actor = await _actor("owner", tab="orders")
-    await o.set_daily_target(actor, amount)
-    return {"daily_target": amount}
+    month = await o.set_daily_target(actor, amount, month)
+    return {"daily_target": amount, "month": month}
 
 
 @mcp.tool()
