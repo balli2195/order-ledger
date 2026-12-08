@@ -11,6 +11,14 @@ Slow = all of these are true:
   - sellers' stock doesn't show it selling. Stock only ever KEEPS a listing (Keepa doesn't record it all the time): FBA
     sellers only (FBM stock also sells on other channels), step-wise drops of 1-2 units only (a sharp drop is usually an FC
     transfer), a drop given back within 7 days doesn't count; 5+ units on 4+ days inside any 30 days keeps the listing.
+
+Newer listings (new_reason; Nick, Dec 8, 2026: newer leads on To review still looked slow) get a tighter check and their own
+tab, "Slow: newer". Newer = Keepa has tracked it under a year. Slow = all of these are true:
+  - no monthly sales estimate;
+  - rank per variation over the limit: best 30-day average rank x number of variations (they share one rank, so each sells
+    only part of it) over 300,000; a listing without variations, over 200,000;
+  - one without variations held a Buy Box 7 days in a row (a new listing has no old rank to recover from);
+  - FBA stock doesn't show 10+ units sold in any 30 days (same step-wise drops as above).
 """
 from __future__ import annotations
 
@@ -21,6 +29,8 @@ DAY = 1440
 YEAR, WIN, WARM, MIN_RANKED = 365, 30, 14, 24
 RUN_DAYS = WIN + WARM
 LIMIT, LIMIT_HIGH, HIGH_ROI = 300_000, 400_000, 1.0
+NEW_DAYS, NEW_LIMIT, NEW_RUN, NEW_UNITS, NEW_RANKED = 365, 200_000, 7, 10, 14
+NEW_TAG = "New listing"   # the page puts reasons that start with this on the "Slow: newer" tab
 STEP_MAX, STEP_GAP, GIVE_BACK, STOCK_UNITS, STOCK_DAYS = 2, 30, 7, 5, 4
 
 
@@ -90,21 +100,59 @@ def step_drops(stock: list) -> list:
     return out
 
 
-def stock_sells(offers: list, today: dt.date) -> bool:
+def stock_sells(offers: list, today: dt.date, units: int = STOCK_UNITS) -> bool:
     since = _km(today) - YEAR * DAY
     ev = sorted(x for o in offers or [] if o.get("isFBA") and o.get("stockCSV")
                 for x in step_drops(o["stockCSV"]) if x[0] > since)
     for i, (t, _) in enumerate(ev):
         w = [x for x in ev[i:] if x[0] < t + WIN * DAY]
-        if sum(d for _, d in w) >= STOCK_UNITS and len({x // DAY for x, _ in w}) >= STOCK_DAYS:
+        if sum(d for _, d in w) >= units and len({x // DAY for x, _ in w}) >= STOCK_DAYS:
             return True
     return False
 
 
 def worth_checking(m: dict) -> bool:
     """Cheap test on the daily run's numbers, so only possible slow sellers need the full history. rank_avg30 is Keepa's
-    own average, a little off from ours, hence the margin."""
-    return not (m.get("monthly_sold") or 0) > 0 and (m.get("rank_avg30") or 10 ** 9) > LIMIT * 0.8
+    own average, a little off from ours, hence the margin. 30,000: a new listing's rank is split over its variations."""
+    return not (m.get("monthly_sold") or 0) > 0 and (m.get("rank_avg30") or 10 ** 9) > 30_000
+
+
+def new_reason(p: dict, today: dt.date):
+    """Why a newer listing looks slow, or None."""
+    since = p.get("trackingSince") or 0
+    age = (_km(today) - since) // DAY
+    if (p.get("monthlySold") or 0) > 0 or since <= 0 or age > NEW_DAYS:
+        return None
+    cs = p.get("csv") or []
+    rank = daily(cs[3] if len(cs) > 3 else None, 2, today)
+    best = best_window(rank)
+    if best is None:
+        last = [x for x in rank[-WIN:] if x]
+        if len(last) < NEW_RANKED:
+            return None
+        best = sum(last) / len(last)
+    n = max(len(p.get("variations") or []), 1)
+    limit = LIMIT if n > 1 else NEW_LIMIT
+    if best * n <= limit:
+        return None
+    if n == 1:
+        run = top = 0
+        for x in daily(cs[18] if len(cs) > 18 else None, 3, today):
+            run = run + 1 if x else 0
+            top = max(top, run)
+        if top < NEW_RUN:
+            return None
+    if stock_sells(p.get("offers"), today, NEW_UNITS):
+        return None
+    if n > 1:
+        return (f"{NEW_TAG} ({age} days): best 30-day average rank {best:,.0f}, shared by {n} variations "
+                f"= about {best * n:,.0f} each (slow over {limit:,})")
+    return f"{NEW_TAG} ({age} days): best 30-day average rank {best:,.0f} (slow over {limit:,})"
+
+
+def reason(p: dict, roi, today: dt.date):
+    """The tab a suggestion belongs on: the main rule's reason, else the newer-listing one, else None (To review)."""
+    return slow_reason(p, roi, today) or new_reason(p, today)
 
 
 def slow_reason(p: dict, roi, today: dt.date):

@@ -95,5 +95,27 @@ def test_stock_that_does_not_count():
 def test_worth_checking():
     assert S.worth_checking({"rank_avg30": 500_000})
     assert S.worth_checking({})
-    assert not S.worth_checking({"rank_avg30": 100_000})
+    assert not S.worth_checking({"rank_avg30": 20_000})
     assert not S.worth_checking({"rank_avg30": 500_000, "monthly_sold": 50})
+
+
+def _new(rank, variations=0, bb_days=30, age=40):
+    t0 = S._km(T) - age * S.DAY
+    bb = [t0, 2000, 0] + ([t0 + bb_days * S.DAY, -1, -1] if bb_days < age else [])
+    csv = [None] * 36
+    csv[3], csv[18] = [t0, rank], bb
+    return {"csv": csv, "trackingSince": t0, "variations": [{}] * variations}
+
+
+def test_new_shared_rank():
+    assert "5 variations" in S.new_reason(_new(94_000, 5), T)
+    assert S.new_reason(_new(39_000, 5), T) is None
+    assert S.reason(_new(94_000, 5), 0.5, T).startswith(S.NEW_TAG)
+
+
+def test_new_single():
+    assert S.new_reason(_new(250_000), T)
+    assert S.new_reason(_new(180_000), T) is None
+    assert S.new_reason(_new(250_000, bb_days=3), T) is None
+    assert S.new_reason(_new(250_000, age=500), T) is None
+    assert S.new_reason({**_new(250_000), "monthlySold": 50}, T) is None
