@@ -329,7 +329,15 @@
   }
   // a lead is "on sale" when its cost came from the item's sale price, a promo code or a store event discount
   const isSale = (c) => c.reason === 'sale' || !!c.on_sale || /\b(sale|code|event|% off)\b/i.test(String(c.price_basis || ''));
-  const QF = { sale: '', sell: '', conf: '', sort: '' };
+  const QF = { sale: '', sell: '', conf: '', sort: '', predMin: '', predMax: '' };
+  // predicted ROI filter (Nick, Dec 8, 2026): whole percents, compared with the figure as shown (one decimal)
+  const predOk = (c) => {
+    if (QF.predMin === '' && QF.predMax === '') return true;
+    if (c.lead_score_pred_roi == null) return false;
+    const v = Math.round(c.lead_score_pred_roi * 1000) / 10;
+    return (QF.predMin === '' || v >= Number(QF.predMin)) && (QF.predMax === '' || v <= Number(QF.predMax));
+  };
+  const predLabel = () => QF.predMin !== '' && QF.predMax !== '' ? ` ${QF.predMin}–${QF.predMax}%` : QF.predMin !== '' ? ` ≥${QF.predMin}%` : QF.predMax !== '' ? ` ≤${QF.predMax}%` : '';
   const QSORT = { roi: (c) => c.roi_now, score: (c) => c.lead_score_pred_roi, sold: (c) => c.monthly_sold, found: (c) => c.found_on,
     fba_avail: (c) => c.fba?.available, fba_inb: (c) => c.fba?.inbound };
   // FBA stock from the daily read (Nick, Nov 29 2026): "—" when the ASIN has no FBA SKU in the read
@@ -345,27 +353,27 @@
     const rows = src.filter((c) => matches(c, q)
       && (QF.sale === '' || (QF.sale === '1') === isSale(c))
       && (QF.sell === '' || (QF.sell === 'other' ? c.sellable !== 'open' : c.sellable === QF.sell))
-      && (QF.conf === '' || c.confidence === QF.conf));
+      && (QF.conf === '' || c.confidence === QF.conf) && predOk(c));
     const [sk, sd] = QF.sort ? QF.sort.split(':') : ['found', 'desc'];
     rows.sort((a, b) => { const x = QSORT[sk](a), y = QSORT[sk](b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * (sd === 'asc' ? 1 : -1); });
     const arrow = (k) => sk === k && QF.sort ? (sd === 'asc' ? ' ▲' : ' ▼') : '';
     const lab = (base, v, names) => base + (v !== '' ? ': ' + names[v] : '') + ' ▾';
     const decided = S.view === 'decided';
     const ordered = groupSets(rows);
-    $('#queue').innerHTML = rows.length ? `<div class="table-wrap"><table id="qTable" class="${notesShown() ? '' : 'hide-notes'}"><thead><tr>
+    $('#queue').innerHTML = src.length ? `<div class="table-wrap"><table id="qTable" class="${notesShown() ? '' : 'hide-notes'}"><thead><tr>
       <th class="sortable" data-qs="found">Found${arrow('found')}</th><th>Brand</th><th>Product</th><th>Amazon</th><th class="num">Cost</th><th class="num">Sephora</th>
       <th class="sortable" data-qf="sale">${lab('On sale', QF.sale, { 1: 'yes', 0: 'no' })}</th><th class="num">Buy Box</th>
       <th class="sortable" data-qf="sell">${lab('Sellable', QF.sell, { open: 'open', other: 'not open' })}</th>
       <th class="sortable" data-qf="conf">${lab('Confidence', QF.conf, { high: 'high', medium: 'medium', low: 'low' })}</th>
       <th class="num sortable" data-qs="roi" title="Click to sort: high first, low first, then newest first">ROI now${arrow('roi')}</th>
-      <th class="num sortable" data-qs="score" title="Lead Score band and predicted ROI. Click to sort.">Lead Score${arrow('score')}</th>
+      <th class="num sortable" data-qp="score" title="Lead Score band and predicted ROI. Click to filter by predicted ROI or sort.">Lead Score${esc(predLabel())}${arrow('score')} ▾</th>
       <th class="num sortable" data-qs="sold">Sold/mo${arrow('sold')}</th><th class="num">FBA offers</th>
       <th class="num sortable fba-h" data-qs="fba_avail" title="Your FBA stock available to sell on Amazon, all SKUs of this ASIN (read daily)">FBA available${arrow('fba_avail')}</th>
       <th class="num sortable fba-h" data-qs="fba_inb" title="Units inbound to Amazon (working, shipped, receiving), all SKUs of this ASIN (read daily)">Inbound${arrow('fba_inb')}</th>
       <th class="notes-col">Notes</th><th>${decided ? 'Decision' : ''}</th>
       </tr></thead><tbody>${setRowsHtml(ordered)}</tbody></table></div>` : '';
     $('#queueEmpty').classList.toggle('hidden', rows.length > 0);
-    $('#queueEmpty').textContent = decided ? 'No decisions in the last 30 days.' : 'Nothing to review right now.';
+    $('#queueEmpty').textContent = src.length ? 'No leads match the search or filters.' : decided ? 'No decisions in the last 30 days.' : 'Nothing to review right now.';
     $('#count').textContent = `${rows.length} ${decided ? 'decided (last 30 days)' : 'to review'}`;
     markSel();
     $('#rejReason')?.focus();
@@ -389,8 +397,9 @@
     }
   }, true);
   $('#queue').addEventListener('click', (e) => {
-    const th = e.target.closest('th[data-qs], th[data-qf]'); if (!th) return;
+    const th = e.target.closest('th[data-qs], th[data-qf], th[data-qp]'); if (!th) return;
     e.stopPropagation();
+    if (th.dataset.qp) return predPick(th);
     if (th.dataset.qs) {   // high first, low first, then back to newest first
       const k = th.dataset.qs, cur = QF.sort;
       QF.sort = cur === `${k}:desc` ? `${k}:asc` : cur === `${k}:asc` ? '' : `${k}:desc`;
@@ -409,6 +418,35 @@
     pop.addEventListener('click', (ev) => { const li = ev.target.closest('li[data-v]'); if (!li) return; QF[key] = li.dataset.v; close(); renderQueue(); });
     document.addEventListener('mousedown', outside, true); document.body.append(pop);
   }, true);
+
+  function predPick(th) {
+    if (document.querySelector('.brand-pop')) { document.querySelector('.brand-pop').remove(); return; }
+    const rc = th.getBoundingClientRect();
+    const pop = document.createElement('div'); pop.className = 'brand-pop'; pop.style.width = '250px'; pop.style.maxHeight = '460px';
+    pop.style.left = Math.max(8, rc.right + window.scrollX - 250) + 'px'; pop.style.top = (rc.bottom + window.scrollY + 4) + 'px';
+    const hd = (t, top) => `<li class="muted" style="cursor:default;font-size:11px;text-transform:uppercase;letter-spacing:.05em${top ? ';margin-top:4px' : ''}">${t}</li>`;
+    const li = (a, v, t, on) => `<li ${a}="${v}" class="${on ? 'on' : ''}">${t}</li>`;
+    const inp = (id, v, t) => `<input type="number" min="0" step="1" id="${id}" value="${esc(v)}" placeholder="${t}" aria-label="${t} predicted ROI %" style="margin:0;width:0;flex:1;min-width:0">`;
+    pop.innerHTML = '<ul style="padding:6px 0">' + hd('Predicted ROI') +
+      [['', 'Any'], ['20', '20%+'], ['30', '30%+'], ['40', '40%+'], ['50', '50%+'], ['75', '75%+'], ['100', '100%+']].map(([v, t]) => li('data-m', v, t, QF.predMin === v && QF.predMax === '')).join('') +
+      `</ul><form style="display:flex;gap:6px;align-items:center;padding:0 12px 8px">${inp('predMin', QF.predMin, 'Min')}<span class="muted">–</span>${inp('predMax', QF.predMax, 'Max')}<span class="muted">%</span><button class="btn small">Set</button></form>` +
+      '<ul>' + hd('Sort') + li('data-s', 'score:desc', 'High first', QF.sort === 'score:desc') + li('data-s', 'score:asc', 'Low first', QF.sort === 'score:asc') + li('data-s', '', 'Newest first', QF.sort === '') + '</ul>';
+    const close = () => { pop.remove(); document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', onKey); };
+    const outside = (ev) => { if (!pop.contains(ev.target) && !th.contains(ev.target)) close(); };
+    const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+    pop.addEventListener('click', (ev) => {
+      const m = ev.target.closest('li[data-m]'), so = ev.target.closest('li[data-s]');
+      if (m) { QF.predMin = m.dataset.m; QF.predMax = ''; } else if (so) QF.sort = so.dataset.s; else return;
+      close(); renderQueue();
+    });
+    pop.querySelector('form').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      QF.predMin = pop.querySelector('#predMin').value; QF.predMax = pop.querySelector('#predMax').value;
+      close(); renderQueue();
+    });
+    document.addEventListener('mousedown', outside, true); document.addEventListener('keydown', onKey);
+    document.body.append(pop);
+  }
 
   // ---------------------------------------------------------------- catalog
   function renderCatalog() {
