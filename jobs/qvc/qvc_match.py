@@ -168,6 +168,22 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             if w not in wq and w not in ("and", "the", "a") and not re.search(re.escape(m.group(0).strip()), q, re.I):
                 if not (set(words(a[:m.start()])) & {"shape", "hair"}):   # "Easy Shape & Fill", "Hair & Scalp": one product
                     return f"Amazon listing adds a piece ('{m.group(0).strip()}') the QVC item doesn't name"
+        # numbers must agree when both sides state them: SPF, % strength, counts (round 5 review)
+        for rx, lab in ((r"spf\s*(\d+)", "SPF"), (r"(\d+(?:\.\d+)?)\s*%", "% strength"),
+                        (r"(\d+)\s*-?\s*(?:ct|count|pairs|pads)\b", "count")):
+            nq = set(re.findall(rx, q + " ; " + qc, re.I))
+            na = set(re.findall(rx, a, re.I))
+            if nq and na and not (nq & na):
+                return f"{lab} differs: QVC {'/'.join(sorted(nq))}, Amazon {'/'.join(sorted(na))}"
+        # a collab edition ("x LoveShackFancy") on Amazon only: QVC's shade line doesn't carry it until its shade list says so
+        cm = re.search(r"\sx\s+([A-Z][A-Za-z]+)", a)
+        if cm and cm.group(1).lower() not in q.lower():
+            return f"collab edition (x {cm.group(1)}) not named on QVC"
+        # soft line words are fine alone, but a soft word plus another product noun, or two soft words, is another product
+        # (Pro Balm vs Primer, POREfectly Hydrated vs Porefessional)
+        soft = [v for v in sorted(VARIANT | {"hydrated", "hydrating"}) if (v in set(words(q))) != (v in set(words(a)))]
+        if soft and ((tq and ta - tq) or len(soft) >= 2):   # tq empty: no QVC type to differ from (Algenist leads)
+            return f"line word{'s' if len(soft) > 1 else ''} {'/'.join(soft)} on one side" + (f" with another product type ({'/'.join(sorted(ta - tq))})" if ta - tq else "")
         hv = [v for v in sorted(HARD_VARIANT) if (v in set(words(q))) != (v in set(words(a)))]
         if hv:
             return f"'{hv[0]}' on one side only (another product line)"

@@ -574,6 +574,19 @@ def main():
         except Exception as e:  # noqa: BLE001
             C.log("titles from the Keepa recorder failed:", repr(e)[:200])
     C.save_json("qvc_build_rows.json", all_rows)
+    if not a.dry_run and not a.new_only and all_rows:
+        # a full rebuild of a brand replaces its pairs: Hub pairs of the rebuilt brands that this build no longer makes
+        # are set inactive (never deleted). Round 5 review: stale copies from earlier builds were still active.
+        built_brands = {r["brand"] for r in all_rows}
+        made = {(r["asin"], r["product_id"]) for r in all_rows}
+        stale = []
+        for r in C.hub_catalog_store("QVC"):
+            if r["brand"] in built_brands and r.get("active") and (r["asin"], r["product_id"]) not in made:
+                ex = dict(r.get("extra") or {})
+                ex["qvc_gate"] = f"not made by the latest build ({C.today()})"
+                stale.append({"asin": r["asin"], "product_id": r["product_id"], "active": False, "extra": ex})
+        if stale:
+            C.log("stale pairs set inactive:", len(stale), C.hub_upsert_catalog(stale))
     if not a.dry_run:
         if all_rows:
             C.log("Hub:", C.hub_upsert_catalog(all_rows))

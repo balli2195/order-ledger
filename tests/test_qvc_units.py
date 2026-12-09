@@ -118,3 +118,16 @@ def test_set_parts_home_and_away():
              "amazon_title": "Algenist GENIUS Liquid Collagen Essence", "buybox": 60.0, "fba_fee": 5.0, "referral_pct": 0.15,
              "active": True, "match_reason": "score", "extra": {"qvc_set": True}}]
     assert qb.share_sets(rows, "Algenist") == 0 and rows[0]["extra"]["set_hold"] == "set contents unread"
+
+
+def test_round5_review():
+    g = QM.gate
+    assert g("Benefit Cosmetics Roller Lash Curling & Lifting Mini", "Benefit Roller Lash Curling Mascara 0.3 oz", "high")
+    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer Mini", "Benefit POREfessional Primer Standard Size 0.75 oz", "high")
+    assert g("Benefit Cosmetics They're Real! Mascara Mini", "Benefit They're Real Mascara", "high")
+    assert g("Benefit Cosmetics BADgal BANG! Volumizing Mascara Duo", "Benefit BADgal BANG Mascara Mini 0.14 oz", "high")
+    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer", "Benefit Cosmetics POREfessional Pro Balm Face Primer Pore Minimizer .75 oz", "medium")
+    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer Duo", "BENEFIT POREfectly Hydrated - Porefessional Hydrating & smoothing pore primer duo", "medium")
+    assert g("Dr. Denese - SPF 40 Tinted Defense Day Cream", "Dr. Denese Advanced SPF 30 Defense Day Cream | 2oz", "medium")
+    assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Women's x LoveShackFancy Forget The Filler Lip Plumping Gloss, Happy Thoughts", "high")
+    assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Forget the Filler Lip Plumping Line Smoothing Gloss - Glazed", "high") is None

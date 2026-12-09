@@ -94,5 +94,71 @@
   "product_id": "qvc:A650679",
   "rule": "'Home & Away' is one product in two sizes; Essence is another product",
   "date": "2026-12-09"
+ },
+ {
+  "asin": "B00TZX83WK",
+  "product_id": "qvc:A758551",
+  "rule": "QVC mini vs full 0.3 oz",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B00DCK4CH2",
+  "product_id": "qvc:A760935",
+  "rule": "QVC mini vs standard 0.75 oz",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B00C89Z5KG",
+  "product_id": "qvc:A756973",
+  "rule": "QVC mini vs full (no size)",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B072M2R5SM",
+  "product_id": "qvc:A756727",
+  "rule": "QVC mini vs full (no size)",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B079K6BLVC",
+  "product_id": "qvc:A748159",
+  "rule": "QVC full duo vs Amazon mini 0.14 oz",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B01N6MSWUE",
+  "product_id": "qvc:A760921",
+  "rule": "Pro Balm is another product",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B01N6MSWUE",
+  "product_id": "qvc:A760935",
+  "rule": "Pro Balm is another product",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B08WZCMRCF",
+  "product_id": "qvc:A762108",
+  "rule": "POREfectly Hydrated is another product",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0BBX4S16N",
+  "product_id": "qvc:A726013",
+  "rule": "SPF 40 vs SPF 30",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0FNG1XF7C",
+  "product_id": "qvc:A458458",
+  "rule": "LoveShackFancy collab shade",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0FNG6WNK5",
+  "product_id": "qvc:A458458",
+  "rule": "LoveShackFancy collab shade",
+  "date": "2026-12-09"
  }
 ]
