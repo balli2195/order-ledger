@@ -91,7 +91,7 @@ def test_set_split_a721753():
     assert QM.gate("Lawless Forget The Filler Plumping Foundation with Brush", "LAWLESS Women's Foundation Brush, 1 Count", "high", True) is None
     assert QM.gate("Lawless Forget The Filler Plumping Foundation", "LAWLESS Women's Foundation Brush, 1 Count", "high")
     def row(asin, title, bb):
-        return {"asin": asin, "product_id": "qvc:A721753", "amazon_title": title, "buybox": bb, "fba_fee": 5.0,
+        return {"asin": asin, "product_id": "qvc:A721753", "sephora_name": "Lawless Forget The Filler Plumping Foundation with Brush", "amazon_title": title, "buybox": bb, "fba_fee": 5.0,
                 "referral_pct": 0.15, "active": True, "match_reason": "score", "extra": {"qvc_set": True}}
     brush = row("B0CKY5144L", "LAWLESS Women's Foundation Brush, 1 Count", 30.0)
     found = row("B0FOUND001", "Lawless Forget The Filler Lip Plumping Foundation, Light", 50.0)
@@ -105,3 +105,16 @@ def test_set_split_a721753():
     lone = [row("B0CKY5144L", "LAWLESS Women's Foundation Brush, 1 Count", 30.0)]
     qb.share_sets(lone, "Lawless")
     assert lone[0]["extra"]["qvc_share"] == 1.0   # the only piece on Amazon carries the whole cost
+
+
+def test_set_parts_home_and_away():
+    # Lead DB review, Dec 9, 2026: "&" inside a product or line name never splits a set
+    assert qb.set_parts("Algenist GENIUS Liquid Collagen Home & Away Set") == []
+    assert qb.set_parts("WEN by Chaz Dean 8-oz Botanical Hair & Scalp Tonic") == []
+    assert qb.set_parts("Benefit Goof Proof Easy Shape & Fill Brow Pencil") == []
+    assert len(qb.set_parts("Benefit Cosmetics Precisely My Brow Pencil & 24hr Brow Setter")) == 2
+    assert len(qb.set_parts("Lawless Forget The Filler Plumping Foundation with Brush")) == 2
+    rows = [{"asin": "B0B5FJ1GSV", "product_id": "qvc:A650679", "sephora_name": "Algenist GENIUS Liquid Collagen Home & Away Set",
+             "amazon_title": "Algenist GENIUS Liquid Collagen Essence", "buybox": 60.0, "fba_fee": 5.0, "referral_pct": 0.15,
+             "active": True, "match_reason": "score", "extra": {"qvc_set": True}}]
+    assert qb.share_sets(rows, "Algenist") == 0 and rows[0]["extra"]["set_hold"] == "set contents unread"

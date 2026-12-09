@@ -273,8 +273,8 @@ def expand_multiples(b, prods, rows, sh_by_item):
         if mixed:
             # a set's pieces (Nick, Dec 9, 2026): each part of the name ("Foundation" / "Brush") gets the ASINs of the
             # single QVC item it names; share_sets prices the set as one buy
-            parts = [x for x in re.split(r"\s(?:&|\+|with|w/)\s", p["name"], flags=re.I) if x.strip()]
-            if len(parts) < 2:
+            parts = set_parts(p["name"])
+            if not parts:
                 continue
             for part in parts:
                 one = relink(part, b["name"], [x for x in prods if x["skuId"] != p["skuId"]
@@ -331,6 +331,17 @@ def expand_multiples(b, prods, rows, sh_by_item):
     return len(add)
 
 
+def set_parts(name):
+    """The pieces a QVC set's name names: split on & / + / with / w/ only when every part names a product type
+    ("Brow Pencil & 24hr Brow Setter", "Foundation with Brush"). '&' inside a product or line name never splits
+    ("Home & Away", "Hair & Scalp", "Shape & Fill"; Lead DB review, Dec 9, 2026). [] = pieces not clear from the name:
+    the set waits for its product page contents ("set contents unread")."""
+    parts = [x for x in re.split(r"\s(?:&|\+|with|w/)\s", name or "", flags=re.I) if x.strip()]
+    if len(parts) >= 2 and all(QM.types_of(x) for x in parts):
+        return parts
+    return []
+
+
 def net_of(row):
     """Amazon net proceeds of one unit: Buy Box (else lowest FBA) minus referral and FBA fees; None if unknown."""
     rev = row.get("buybox") or row.get("fba_low")
@@ -352,7 +363,11 @@ def share_sets(rows, brand):
     for r in rows:
         ex = r.get("extra") or {}
         if ex.get("qvc_set") and r.get("active", True) and not str(r.get("match_reason") or "").startswith("Nick lead"):
-            by_item[r["product_id"]].append(r)
+            if set_parts(r.get("sephora_name")):
+                by_item[r["product_id"]].append(r)
+            else:
+                ex.pop("qvc_share", None); ex.pop("set_split", None); ex.pop("set_pieces", None)
+                ex["set_hold"] = "set contents unread"   # pieces not clear from the name: wait for the product page
     n = 0
     for item, rs in by_item.items():
         groups = []   # [[rows of one piece]]

@@ -167,7 +167,8 @@ def main():
         u = int(C.fnum(ex.get("qvc_units")) or 1)
         share = C.fnum(ex.get("qvc_share"))
         if ex.get("qvc_set") and not share and r.get("match_ok") is not True:
-            return None, "QVC set of different pieces: price share of this piece not set"
+            return None, ("QVC set of different pieces: set contents unread" if ex.get("set_hold")
+                          else "QVC set of different pieces: price share of this piece not set")
         frac = share if share else 1 / u
         lab = (f"QVC ${price:.2f}" + (f" (was ${was:.2f})" if was and was > price else "")
                + (f" + S&H ${sh:.2f}" if sh else " + free S&H")
