@@ -132,7 +132,8 @@ def test_new_recent_months_when_stocked():
     p = _new(50_000, 5, age=200)
     t0 = S._km(T) - 200 * S.DAY
     p["csv"][3] = [t0, 50_000, S._km(T) - 100 * S.DAY, 280_000]
-    assert S.new_reason(p, T) is None                       # no offer data: the strong launch month counts
+    # no offer data: the strong launch month passes the rank check, so only the missing sales of its own flag it
+    assert "nothing shows this one sells" in S.new_reason(p, T)
     p["csv"][11] = [t0, 3]
     assert "last 90 days" in S.new_reason(p, T)             # sellers all along: judged on the last 90 days
 
