@@ -48,6 +48,19 @@ def norm(x):
     return re.sub(r"[^a-z0-9]", "", (x or "").lower())
 
 
+def _catalog_store(store):
+    rows, off = [], 0
+    while True:
+        d = C.hub("GET", "/api/engine/sephora/catalog", params={"limit": 1000, "offset": off, "store": store}, timeout=300)
+        rows += d["rows"]
+        if d.get("next_offset") is None:
+            return rows
+        off = d["next_offset"]
+
+
+C.hub_catalog_store = _catalog_store
+
+
 def qvc_reads(ids):
     out = {}
     for i in range(0, len(ids), 50):
@@ -265,11 +278,15 @@ def main():
     ap.add_argument("--brands", default="", help="slugs (comma-separated); default: open brands, Nick's first")
     ap.add_argument("--max-tokens", type=int, default=3000)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--new-only", action="store_true", help="only open brands with no QVC pairs in the Hub yet (the daily routine)")
     a = ap.parse_args()
     C.need_env("ENGINE_KEY", "KEEPA_KEY", "SPAPI_CLIENT_ID", "SPAPI_CLIENT_SECRET", "SPAPI_REFRESH_TOKEN")
     cfg = json.load(open(os.path.join(HERE, "brands.json")))
     want = [s for s in a.brands.split(",") if s]
     brands = [b for b in cfg["brands"] if (b["slug"] in want if want else b["status"] == "open")]
+    if a.new_only and not want:
+        built = {r["brand"] for r in C.hub_catalog_store("QVC")}
+        brands = [b for b in brands if b["name"] not in built]
     brands.sort(key=lambda b: -(b.get("nick_qvc") or {}).get("spend", 0))
     reads = qvc_reads(["brand:" + b["slug"] for b in brands])
     used, summary, all_rows = 0, [], []

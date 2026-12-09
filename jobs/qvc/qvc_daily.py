@@ -254,7 +254,7 @@ def main():
         return (r.get("match_ok") is True or ex.get("verified") or ex.get("screened")
                 or str(r.get("match_reason") or "").startswith("Nick lead"))
 
-    pool, held_rank, held_check, skipped = [], [], [], []
+    pool, held_rank, held_check, held_check_wrong, skipped = [], [], [], [], []
     for q, r, e in passed:
         dd = decided.get(r["asin"])
         if dd and (dd[1] is None or e["cost"] >= dd[1] - 0.01):
@@ -264,11 +264,15 @@ def main():
         if rf:
             held_rank.append((q, r, rf))
             continue
+        if ((r.get("extra") or {}).get("qvc_check") or {}).get("call") in ("different", "unsure"):
+            held_check_wrong.append((q, r, e))   # the QVC match check said another product: Nick decides (qvc_check.py)
+            continue
         if not checked(r):
             held_check.append((q, r, e))
             continue
         pool.append((q, r, e))
-    counts.update(held_rank=len(held_rank), held_unchecked=len(held_check), skipped_recent_decision=len(skipped))
+    counts.update(held_rank=len(held_rank), held_unchecked=len(held_check), held_check_says_wrong=len(held_check_wrong),
+                  skipped_recent_decision=len(skipped))
 
     # ---- 7. Lead Score + slow sellers
     scores = {}
@@ -400,7 +404,7 @@ def main():
          f"- Held: S&H not read {len(held['no_sh'])}, not on the brand page {len(held['not_priced'])}, sold out {len(held['oos'])}, "
          f"sets of different pieces without a price share {len(held['set'])}",
          f"- ROI >= 15% after live offers and restrictions: {len(passed)} ASINs ({counts['gated_today']} gated today)",
-         f"- Not posted: rank rule {len(held_rank)}, match check not done {len(held_check)}, decided recently {len(skipped)}",
+         f"- Not posted: rank rule {len(held_rank)}, match check not done {len(held_check)}, check says another product {len(held_check_wrong)}, decided recently {len(skipped)}",
          f"- Posted: {len(cands)} ({sum(1 for c in cands if c['slow_reason'])} to Slow sellers); open ones re-priced {len(recheck) - counts['recheck_expired']}, expired {counts['recheck_expired']}",
          f"- Keepa tokens: {tokens}{' (' + kstop + ')' if kstop else ''}; product pages queued for the reader: {len(reread)} ({counts['sh_worth_reading']} unread S&H on pairs at 15%+ before S&H)", ""]
     for c in view[:40]:
