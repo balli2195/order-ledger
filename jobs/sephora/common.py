@@ -645,10 +645,21 @@ def promo_banners(max_extra: int = 6) -> list[dict]:
     return out
 
 
+SUBSCRIPTION_RE = re.compile(r"auto-?replen|subscribe|subscription", re.I)
+
+
+def is_subscription(o: dict) -> bool:
+    """An Auto-Replenish banner: its discount needs a subscription, it isn't a sale (Nick, Dec 9, 2026: "Get 15% Off NARS",
+    sid ..._autoreplen_nars_..., "Subscribe and save on select fan faves", priced B082P4RBCS 15% low)."""
+    return bool(o.get("sid")) and bool(SUBSCRIPTION_RE.search(" ".join(str(o.get(k) or "") for k in ("sid", "title", "description"))))
+
+
 def _visible_strings(o):
     """Strings shown on the page: skips the 'seo' block, whose link list keeps old offers (Nov 24, 2026: 'Buy 2 Minis, Get
     Both 50% Off' was only there, linking to July's ended minis sale)."""
     if isinstance(o, dict):
+        if is_subscription(o):
+            return
         for k, v in o.items():
             if k not in ("seo", "schemas"):
                 yield from _visible_strings(v)
