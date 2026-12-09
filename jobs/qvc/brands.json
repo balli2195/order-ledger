@@ -1,0 +1,4342 @@
+{
+ "_doc": "QVC beauty brand config, written by brand_catalog.py from QVC's beauty sitemaps and the Amazon sellability screen. status: open (match its products) / for_nick (approval required or no listings found: Nick decides) / restricted (skip) / not_screened. keepa_brands = Amazon brand spellings.",
+ "updated": "2026-12-09",
+ "brands": [
+  {
+   "name": "Westmore",
+   "slug": "westmore-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/westmore-beauty/-/rhty-1z12yqo/c.html",
+   "qvc_products": 37,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 3 open, 0 approval, 0 restricted of 3",
+   "keepa_brands": [
+    "Westmore",
+    "Westmore Beauty"
+   ],
+   "nick_qvc": {
+    "leads": 17,
+    "bought": 16,
+    "spend": 48545,
+    "last": "2026-12-07"
+   }
+  },
+  {
+   "name": "Serious Skincare",
+   "slug": "serious-skincare",
+   "qvc_url": "https://www.qvc.com/c/beauty/serious-skincare/-/rhty-6cty2q/c.html",
+   "qvc_products": 66,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 10 open, 0 approval, 0 restricted of 10",
+   "keepa_brands": [
+    "Serious Skincare"
+   ],
+   "nick_qvc": {
+    "leads": 82,
+    "bought": 62,
+    "spend": 31080,
+    "last": "2026-11-09"
+   }
+  },
+  {
+   "name": "Dr. Denese",
+   "slug": "dr-denese",
+   "qvc_url": "https://www.qvc.com/c/beauty/dr-denese/-/rhty-1z141ja/c.html",
+   "qvc_products": 44,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 9 open, 0 approval, 1 restricted of 10",
+   "keepa_brands": [
+    "Dr. Denese"
+   ],
+   "nick_qvc": {
+    "leads": 38,
+    "bought": 21,
+    "spend": 28365,
+    "last": "2026-10-03"
+   }
+  },
+  {
+   "name": "Benefit",
+   "slug": "benefit-cosmetics",
+   "qvc_url": "https://www.qvc.com/c/beauty/benefit-cosmetics/-/rhty-tb9x5y/c.html",
+   "qvc_products": 56,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 9 open, 0 approval, 1 restricted of 10",
+   "keepa_brands": [
+    "Benefit",
+    "Benefit Cosmetics",
+    "benefit cosmetics"
+   ],
+   "nick_qvc": {
+    "leads": 89,
+    "bought": 33,
+    "spend": 24653,
+    "last": "2026-05-31"
+   }
+  },
+  {
+   "name": "Josie Maran",
+   "slug": "josie-maran",
+   "qvc_url": "https://www.qvc.com/c/beauty/josie-maran/-/rhty-1z13hfo/c.html",
+   "qvc_products": 1,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 10 open, 0 approval, 0 restricted of 10",
+   "keepa_brands": [
+    "Josie Maran",
+    "JOSIE MARAN"
+   ],
+   "nick_qvc": {
+    "leads": 35,
+    "bought": 12,
+    "spend": 18572,
+    "last": "2026-07-31"
+   }
+  },
+  {
+   "name": "Algenist",
+   "slug": "algenist",
+   "qvc_url": "https://www.qvc.com/c/beauty/algenist/-/rhty-1z13en8/c.html",
+   "qvc_products": 3,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 8 open, 0 approval, 0 restricted of 8",
+   "keepa_brands": [
+    "Algenist"
+   ],
+   "nick_qvc": {
+    "leads": 18,
+    "bought": 11,
+    "spend": 16057,
+    "last": "2026-01-18"
+   }
+  },
+  {
+   "name": "WEN",
+   "slug": "wen",
+   "qvc_url": "https://www.qvc.com/c/beauty/wen/-/rhty-1z141dz/c.html",
+   "qvc_products": 107,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 10 open, 0 approval, 0 restricted of 10",
+   "keepa_brands": [
+    "WEN",
+    "ChazDean",
+    "WEN by Chaz Dean"
+   ],
+   "nick_qvc": {
+    "leads": 29,
+    "bought": 20,
+    "spend": 12126,
+    "last": "2026-09-25"
+   }
+  },
+  {
+   "name": "Lawless",
+   "slug": "lawless-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/lawless-beauty/-/rhty-1cfkhmo/c.html",
+   "qvc_products": 14,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 10 open, 0 approval, 0 restricted of 10",
+   "keepa_brands": [
+    "Lawless",
+    "LAWLESS"
+   ],
+   "nick_qvc": {
+    "leads": 11,
+    "bought": 10,
+    "spend": 6518,
+    "last": "2026-08-11"
+   }
+  },
+  {
+   "name": "RMS Beauty",
+   "slug": "rms-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/rms-beauty/-/rhty-1z13b6x/c.html",
+   "qvc_products": 64,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 10 open, 0 approval, 0 restricted of 10",
+   "keepa_brands": [
+    "RMS Beauty"
+   ],
+   "nick_qvc": {
+    "leads": 24,
+    "bought": 15,
+    "spend": 5090,
+    "last": "2026-10-29"
+   }
+  },
+  {
+   "name": "Supersmile",
+   "slug": "supersmile",
+   "qvc_url": "https://www.qvc.com/c/beauty/supersmile/-/rhty-1pk6ewl/c.html",
+   "qvc_products": 9,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 1 open, 0 approval, 0 restricted of 1",
+   "keepa_brands": [
+    "Supersmile"
+   ],
+   "nick_qvc": {
+    "leads": 1,
+    "bought": 1,
+    "spend": 1987,
+    "last": "2026-10-14"
+   }
+  },
+  {
+   "name": "Lancer",
+   "slug": "lancer-skincare",
+   "qvc_url": "https://www.qvc.com/c/beauty/lancer-skincare/-/rhty-1z12mjr/c.html",
+   "qvc_products": 51,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 5 open, 2 approval, 1 restricted of 8",
+   "keepa_brands": [
+    "Lancer"
+   ],
+   "nick_qvc": {
+    "leads": 14,
+    "bought": 2,
+    "spend": 1476,
+    "last": "2024-09-26"
+   }
+  },
+  {
+   "name": "Nakery Beauty",
+   "slug": "nakery-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/nakery-beauty/-/rhty-vh7z6s/c.html",
+   "qvc_products": 21,
+   "status": "open",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 2 open, 0 approval, 0 restricted of 2; was for_nick: approval required on 3/5 top ASINs (open 2): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Nakery Beauty",
+    "Nakery"
+   ],
+   "nick_qvc": {
+    "leads": 2,
+    "bought": 1,
+    "spend": 360,
+    "last": "2024-10-11"
+   }
+  },
+  {
+   "name": "Doll 10",
+   "slug": "doll-10",
+   "qvc_url": "https://www.qvc.com/c/beauty/doll-10/-/rhty-1z13994/c.html",
+   "qvc_products": 183,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 53685)",
+   "keepa_brands": [
+    "Doll 10",
+    "DOLL 10"
+   ]
+  },
+  {
+   "name": "Homeworx by Slatkin Co",
+   "slug": "homeworx-by-slatkin-co",
+   "qvc_url": "https://www.qvc.com/c/beauty/homeworx-by-slatkin-co/-/rhty-xkjwhj/c.html",
+   "qvc_products": 79,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 233154)",
+   "keepa_brands": [
+    "Homeworx by Slatkin Co",
+    "Homeworx"
+   ]
+  },
+  {
+   "name": "Bumble and Bumble",
+   "slug": "bumble-and-bumble",
+   "qvc_url": "https://www.qvc.com/c/beauty/bumble-and-bumble/-/rhty-gl2m2d/c.html",
+   "qvc_products": 43,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 4 open, 0 approval, 0 restricted of 4 listings",
+   "keepa_brands": [
+    "Bumble and Bumble",
+    "Bumble and bumble",
+    "Bumble And Bumble",
+    "BUMBLE AND BUMBLE"
+   ]
+  },
+  {
+   "name": "By Terry",
+   "slug": "by-terry",
+   "qvc_url": "https://www.qvc.com/c/beauty/by-terry/-/rhty-1z138w9/c.html",
+   "qvc_products": 37,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 64285)",
+   "keepa_brands": [
+    "By Terry"
+   ]
+  },
+  {
+   "name": "Givenchy",
+   "slug": "givenchy",
+   "qvc_url": "https://www.qvc.com/c/beauty/givenchy/-/rhty-1z13x4e/c.html",
+   "qvc_products": 33,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 113 open, 0 approval, 0 restricted of 113 listings",
+   "keepa_brands": [
+    "Givenchy"
+   ]
+  },
+  {
+   "name": "Fre",
+   "slug": "fre",
+   "qvc_url": "https://www.qvc.com/c/beauty/fre/-/rhty-94qkp0/c.html",
+   "qvc_products": 29,
+   "status": "open",
+   "why": "3/5 top ASINs open (best rank 69858)",
+   "keepa_brands": [
+    "Fre",
+    "Almay",
+    "Dove",
+    "FR\u00c9"
+   ]
+  },
+  {
+   "name": "Taya Beauty",
+   "slug": "taya-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/taya-beauty/-/rhty-1z12pj8/c.html",
+   "qvc_products": 20,
+   "status": "open",
+   "why": "4/5 top ASINs open (best rank 111626)",
+   "keepa_brands": [
+    "Taya Beauty",
+    "HUA",
+    "TAYA I AM."
+   ]
+  },
+  {
+   "name": "Monika Blunder Beauty",
+   "slug": "monika-blunder-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/monika-blunder-beauty/-/rhty-1fynfmv/c.html",
+   "qvc_products": 14,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 128012)",
+   "keepa_brands": [
+    "Monika Blunder Beauty"
+   ]
+  },
+  {
+   "name": "Loved01",
+   "slug": "loved01",
+   "qvc_url": "https://www.qvc.com/c/beauty/loved01/-/rhty-mxf60v/c.html",
+   "qvc_products": 13,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 31405)",
+   "keepa_brands": [
+    "Loved01"
+   ]
+  },
+  {
+   "name": "Yodi",
+   "slug": "yodi",
+   "qvc_url": "https://www.qvc.com/c/beauty/yodi/-/rhty-zmtxmi/c.html",
+   "qvc_products": 10,
+   "status": "open",
+   "why": "1/1 top ASINs open (best rank 1116463)",
+   "keepa_brands": [
+    "Yodi",
+    "Yodi PMU"
+   ]
+  },
+  {
+   "name": "Byredo",
+   "slug": "byredo",
+   "qvc_url": "https://www.qvc.com/c/beauty/byredo/-/rhty-79k6vf/c.html",
+   "qvc_products": 9,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 177 open, 0 approval, 0 restricted of 177 listings",
+   "keepa_brands": [
+    "Byredo",
+    "BYREDO"
+   ]
+  },
+  {
+   "name": "Blossom Essentials",
+   "slug": "blossom-essentials",
+   "qvc_url": "https://www.qvc.com/c/beauty/blossom-essentials/-/rhty-1jc2zq1/c.html",
+   "qvc_products": 8,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 214216)",
+   "keepa_brands": [
+    "Blossom Essentials"
+   ]
+  },
+  {
+   "name": "Michael Todd Beauty",
+   "slug": "michael-todd-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/michael-todd-beauty/-/rhty-1qb1u4z/c.html",
+   "qvc_products": 8,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 2993)",
+   "keepa_brands": [
+    "Michael Todd Beauty",
+    "MICHAEL TODD"
+   ]
+  },
+  {
+   "name": "Tova",
+   "slug": "tova",
+   "qvc_url": "https://www.qvc.com/c/beauty/tova/-/rhty-1z141e1/c.html",
+   "qvc_products": 7,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 31764)",
+   "keepa_brands": [
+    "Tova"
+   ]
+  },
+  {
+   "name": "Bondiboost",
+   "slug": "bondiboost",
+   "qvc_url": "https://www.qvc.com/c/beauty/bondiboost/-/rhty-dwn1pi/c.html",
+   "qvc_products": 6,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 40 open, 0 approval, 0 restricted of 40 listings",
+   "keepa_brands": [
+    "Bondiboost",
+    "BondiBoost",
+    "Bondi Boost"
+   ]
+  },
+  {
+   "name": "Tweakd by Nature",
+   "slug": "tweakd-by-nature",
+   "qvc_url": "https://www.qvc.com/c/beauty/tweakd-by-nature/-/rhty-22huw9/c.html",
+   "qvc_products": 6,
+   "status": "open",
+   "why": "3/3 top ASINs open (best rank 837140)",
+   "keepa_brands": [
+    "Tweakd by Nature",
+    "Tweak'd by Nature"
+   ]
+  },
+  {
+   "name": "Vacation",
+   "slug": "vacation",
+   "qvc_url": "https://www.qvc.com/c/beauty/vacation/-/rhty-1dfo5rq/c.html",
+   "qvc_products": 6,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 64 open, 0 approval, 0 restricted of 64 listings",
+   "keepa_brands": [
+    "Vacation",
+    "VACATION"
+   ]
+  },
+  {
+   "name": "Blissy",
+   "slug": "blissy",
+   "qvc_url": "https://www.qvc.com/c/beauty/blissy/-/rhty-e1bznits/c.html",
+   "qvc_products": 4,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 8949)",
+   "keepa_brands": [
+    "Blissy",
+    "BLISSY"
+   ]
+  },
+  {
+   "name": "Giorgio Armani",
+   "slug": "giorgio-armani",
+   "qvc_url": "https://www.qvc.com/c/beauty/giorgio-armani/-/rhty-e1bznirr/c.html",
+   "qvc_products": 4,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 23463)",
+   "keepa_brands": [
+    "Giorgio Armani",
+    "GIORGIO ARMANI"
+   ]
+  },
+  {
+   "name": "Hermes",
+   "slug": "hermes",
+   "qvc_url": "https://www.qvc.com/c/beauty/hermes/-/rhty-13lau1p/c.html",
+   "qvc_products": 4,
+   "status": "open",
+   "why": "4/5 top ASINs open (best rank 219392)",
+   "keepa_brands": [
+    "Hermes",
+    "HERMES"
+   ]
+  },
+  {
+   "name": "Indie Lee",
+   "slug": "indie-lee",
+   "qvc_url": "https://www.qvc.com/c/beauty/indie-lee/-/rhty-ag0aqp/c.html",
+   "qvc_products": 4,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 29830)",
+   "keepa_brands": [
+    "Indie Lee"
+   ]
+  },
+  {
+   "name": "Kensie",
+   "slug": "kensie",
+   "qvc_url": "https://www.qvc.com/c/beauty/kensie/-/rhty-1z13e1k/c.html",
+   "qvc_products": 3,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 94470)",
+   "keepa_brands": [
+    "Kensie",
+    "kensie"
+   ]
+  },
+  {
+   "name": "Mented",
+   "slug": "mented",
+   "qvc_url": "https://www.qvc.com/c/beauty/mented/-/rhty-1bkfzlg/c.html",
+   "qvc_products": 3,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 66236)",
+   "keepa_brands": [
+    "Mented"
+   ]
+  },
+  {
+   "name": "Rebecca Minkoff",
+   "slug": "rebecca-minkoff",
+   "qvc_url": "https://www.qvc.com/c/beauty/rebecca-minkoff/-/rhty-3w3byq/c.html",
+   "qvc_products": 3,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 34557)",
+   "keepa_brands": [
+    "Rebecca Minkoff"
+   ]
+  },
+  {
+   "name": "Conair",
+   "slug": "conair",
+   "qvc_url": "https://www.qvc.com/c/beauty/conair/-/rhty-1z140g2/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "5/5 top ASINs open (best rank 153)",
+   "keepa_brands": [
+    "Conair"
+   ]
+  },
+  {
+   "name": "Dior",
+   "slug": "dior",
+   "qvc_url": "https://www.qvc.com/c/beauty/dior/-/rhty-1z13e9b/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 381 open, 0 approval, 14 restricted of 395 listings",
+   "keepa_brands": [
+    "Dior",
+    "DIOR",
+    "Christian Dior",
+    "Dior Beauty",
+    "Dior Parfums"
+   ]
+  },
+  {
+   "name": "Dolce Glow",
+   "slug": "dolce-glow",
+   "qvc_url": "https://www.qvc.com/c/beauty/dolce-glow/-/rhty-1rkcrxi/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 16 open, 0 approval, 0 restricted of 16 listings",
+   "keepa_brands": [
+    "Dolce Glow",
+    "DOLCE GLOW"
+   ]
+  },
+  {
+   "name": "Joop",
+   "slug": "joop",
+   "qvc_url": "https://www.qvc.com/c/beauty/joop/-/rhty-ekallh/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "1/1 top ASINs open (best rank 1345133)",
+   "keepa_brands": [
+    "Joop"
+   ]
+  },
+  {
+   "name": "Messy by Alli Webb",
+   "slug": "messy-by-alli-webb",
+   "qvc_url": "https://www.qvc.com/c/beauty/messy-by-alli-webb/-/rhty-e1bzmqr5/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 6 open, 0 approval, 0 restricted of 6 listings",
+   "keepa_brands": [
+    "Messy by Alli Webb"
+   ]
+  },
+  {
+   "name": "Milk Honey",
+   "slug": "milk-honey",
+   "qvc_url": "https://www.qvc.com/c/beauty/milk-honey/-/rhty-1kyjgor/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "1/2 top ASINs open (best rank 1155)",
+   "keepa_brands": [
+    "Milk Honey",
+    "Cuccio"
+   ]
+  },
+  {
+   "name": "Rochas",
+   "slug": "rochas",
+   "qvc_url": "https://www.qvc.com/c/beauty/rochas/-/rhty-1z13sj4/c.html",
+   "qvc_products": 2,
+   "status": "open",
+   "why": "4/5 top ASINs open (best rank 117785)",
+   "keepa_brands": [
+    "Rochas"
+   ]
+  },
+  {
+   "name": "Cay Skin",
+   "slug": "cay-skin",
+   "qvc_url": "https://www.qvc.com/c/beauty/cay-skin/-/rhty-t415as/c.html",
+   "qvc_products": 1,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 23 open, 0 approval, 0 restricted of 23 listings",
+   "keepa_brands": [
+    "Cay Skin",
+    "CAY SKIN"
+   ]
+  },
+  {
+   "name": "Evertone",
+   "slug": "evertone",
+   "qvc_url": "https://www.qvc.com/c/beauty/evertone/-/rhty-1f3ercv/c.html",
+   "qvc_products": 1,
+   "status": "open",
+   "why": "1/2 top ASINs open (best rank 1719109)",
+   "keepa_brands": [
+    "Evertone"
+   ]
+  },
+  {
+   "name": "Fig1",
+   "slug": "fig1",
+   "qvc_url": "https://www.qvc.com/c/beauty/fig1/-/rhty-ekxo4g/c.html",
+   "qvc_products": 1,
+   "status": "open",
+   "why": "Sephora monthly restriction check: 6 open, 0 approval, 0 restricted of 6 listings",
+   "keepa_brands": [
+    "Fig1",
+    "Fig.1",
+    "FIG.1"
+   ]
+  },
+  {
+   "name": "Lion Pose",
+   "slug": "lion-pose",
+   "qvc_url": "https://www.qvc.com/c/beauty/lion-pose/-/rhty-e1bzngy5/c.html",
+   "qvc_products": 1,
+   "status": "open",
+   "why": "built in the Sephora Lead DB (Lion Pose)",
+   "keepa_brands": [
+    "Lion Pose",
+    "LION POSE"
+   ]
+  },
+  {
+   "name": "Toni Brattin",
+   "slug": "toni-brattin",
+   "qvc_url": "https://www.qvc.com/c/beauty/toni-brattin/-/rhty-1z12otv/c.html",
+   "qvc_products": 94,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Toni Brattin",
+    "Toni Brattin Tan Secret"
+   ]
+  },
+  {
+   "name": "Lwya by Kim Gravel",
+   "slug": "lwya-by-kim-gravel",
+   "qvc_url": "https://www.qvc.com/c/beauty/lwya-by-kim-gravel/-/rhty-17zprjc/c.html",
+   "qvc_products": 60,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Lwya by Kim Gravel",
+    "LWYA"
+   ]
+  },
+  {
+   "name": "Luseta Beauty",
+   "slug": "luseta-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/luseta-beauty/-/rhty-88exry/c.html",
+   "qvc_products": 55,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Luseta Beauty",
+    "L LUSETA"
+   ]
+  },
+  {
+   "name": "Tweezerman",
+   "slug": "tweezerman",
+   "qvc_url": "https://www.qvc.com/c/beauty/tweezerman/-/rhty-1z13efm/c.html",
+   "qvc_products": 54,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Tweezerman"
+   ]
+  },
+  {
+   "name": "Sorbus",
+   "slug": "sorbus",
+   "qvc_url": "https://www.qvc.com/c/beauty/sorbus/-/rhty-1z12s17/c.html",
+   "qvc_products": 50,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Sorbus"
+   ]
+  },
+  {
+   "name": "Eve Pearl",
+   "slug": "eve-pearl",
+   "qvc_url": "https://www.qvc.com/c/beauty/eve-pearl/-/rhty-1z138yg/c.html",
+   "qvc_products": 49,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Eve Pearl",
+    "EVE PEARL"
+   ]
+  },
+  {
+   "name": "Whish",
+   "slug": "whish",
+   "qvc_url": "https://www.qvc.com/c/beauty/whish/-/rhty-1z13hhd/c.html",
+   "qvc_products": 49,
+   "status": "for_nick",
+   "why": "approval required on 4/5 top ASINs (open 1): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Whish"
+   ]
+  },
+  {
+   "name": "Calista",
+   "slug": "calista",
+   "qvc_url": "https://www.qvc.com/c/beauty/calista/-/rhty-1z12uyu/c.html",
+   "qvc_products": 48,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Calista"
+   ]
+  },
+  {
+   "name": "Sigma Beauty",
+   "slug": "sigma-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/sigma-beauty/-/rhty-1z12r4c/c.html",
+   "qvc_products": 46,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Sigma Beauty",
+    "SIGMA BEAUTY"
+   ]
+  },
+  {
+   "name": "Clientele",
+   "slug": "clientele",
+   "qvc_url": "https://www.qvc.com/c/beauty/clientele/-/rhty-1z141g2/c.html",
+   "qvc_products": 45,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Clientele"
+   ]
+  },
+  {
+   "name": "Pur",
+   "slug": "pur",
+   "qvc_url": "https://www.qvc.com/c/beauty/pur/-/rhty-1z13ugn/c.html",
+   "qvc_products": 41,
+   "status": "for_nick",
+   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Pur",
+    "PUR"
+   ]
+  },
+  {
+   "name": "Gatineau",
+   "slug": "gatineau",
+   "qvc_url": "https://www.qvc.com/c/beauty/gatineau/-/rhty-1z13unc/c.html",
+   "qvc_products": 37,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Gatineau, GATINEAU or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Gatineau"
+   ]
+  },
+  {
+   "name": "YENSA",
+   "slug": "yensa",
+   "qvc_url": "https://www.qvc.com/c/beauty/yensa/-/rhty-17hw4t/c.html",
+   "qvc_products": 36,
+   "status": "for_nick",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 3 approval, 0 restricted of 3",
+   "keepa_brands": [
+    "YENSA"
+   ],
+   "nick_qvc": {
+    "leads": 3,
+    "bought": 0,
+    "spend": 0,
+    "last": "2024-09-18"
+   }
+  },
+  {
+   "name": "Beekman 1802",
+   "slug": "beekman-1802",
+   "qvc_url": "https://www.qvc.com/c/beauty/beekman-1802/-/rhty-17021rk/c.html",
+   "qvc_products": 35,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Beekman 1802"
+   ]
+  },
+  {
+   "name": "Kaplan Md",
+   "slug": "kaplan-md",
+   "qvc_url": "https://www.qvc.com/c/beauty/kaplan-md/-/rhty-yst34q/c.html",
+   "qvc_products": 33,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Kaplan Md",
+    "KAPLAN MD"
+   ]
+  },
+  {
+   "name": "Smileactives",
+   "slug": "smileactives",
+   "qvc_url": "https://www.qvc.com/c/beauty/smileactives/-/rhty-1z13efy/c.html",
+   "qvc_products": 31,
+   "status": "for_nick",
+   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Smileactives",
+    "smileactives"
+   ]
+  },
+  {
+   "name": "Osmosis",
+   "slug": "osmosis",
+   "qvc_url": "https://www.qvc.com/c/beauty/osmosis/-/rhty-e1bzlkcl/c.html",
+   "qvc_products": 30,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Osmosis",
+    "OSMOSIS"
+   ]
+  },
+  {
+   "name": "Beautyblender",
+   "slug": "beautyblender",
+   "qvc_url": "https://www.qvc.com/c/beauty/beautyblender/-/rhty-an3lrm/c.html",
+   "qvc_products": 27,
+   "status": "for_nick",
+   "why": "Sephora brand screen 2026-12-06: approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Beautyblender",
+    "beautyblender"
+   ]
+  },
+  {
+   "name": "Hey Honey",
+   "slug": "hey-honey",
+   "qvc_url": "https://www.qvc.com/c/beauty/hey-honey/-/rhty-1z12q1e/c.html",
+   "qvc_products": 26,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Hey Honey"
+   ]
+  },
+  {
+   "name": "Jenny Patinkin",
+   "slug": "jenny-patinkin",
+   "qvc_url": "https://www.qvc.com/c/beauty/jenny-patinkin/-/rhty-b5qd5c/c.html",
+   "qvc_products": 24,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Jenny Patinkin",
+    "JENNY PATINKIN"
+   ]
+  },
+  {
+   "name": "True Botanicals",
+   "slug": "true-botanicals",
+   "qvc_url": "https://www.qvc.com/c/beauty/true-botanicals/-/rhty-1qwfp2v/c.html",
+   "qvc_products": 24,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "True Botanicals"
+   ]
+  },
+  {
+   "name": "Formulary 55",
+   "slug": "formulary-55",
+   "qvc_url": "https://www.qvc.com/c/beauty/formulary-55/-/rhty-e1bzn5v6/c.html",
+   "qvc_products": 21,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Formulary 55, FORMULARY 55 or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Formulary 55"
+   ]
+  },
+  {
+   "name": "Zadro",
+   "slug": "zadro",
+   "qvc_url": "https://www.qvc.com/c/beauty/zadro/-/rhty-1z13zjb/c.html",
+   "qvc_products": 21,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Zadro"
+   ]
+  },
+  {
+   "name": "Billion Dollar Beauty",
+   "slug": "billion-dollar-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/billion-dollar-beauty/-/rhty-zf08g3/c.html",
+   "qvc_products": 20,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Billion Dollar Beauty"
+   ]
+  },
+  {
+   "name": "Hairdo",
+   "slug": "hairdo",
+   "qvc_url": "https://www.qvc.com/c/beauty/hairdo/-/rhty-1z13j4d/c.html",
+   "qvc_products": 20,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Hairdo",
+    "HairDo"
+   ]
+  },
+  {
+   "name": "Klee Naturals",
+   "slug": "klee-naturals",
+   "qvc_url": "https://www.qvc.com/c/beauty/klee-naturals/-/rhty-5ic2j1/c.html",
+   "qvc_products": 19,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Klee Naturals"
+   ]
+  },
+  {
+   "name": "Lash Star",
+   "slug": "lash-star",
+   "qvc_url": "https://www.qvc.com/c/beauty/lash-star/-/rhty-1z12twc/c.html",
+   "qvc_products": 19,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Lash Star",
+    "lash star"
+   ]
+  },
+  {
+   "name": "Ettika",
+   "slug": "ettika",
+   "qvc_url": "https://www.qvc.com/c/beauty/ettika/-/rhty-1f4i8ro/c.html",
+   "qvc_products": 18,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Ettika"
+   ]
+  },
+  {
+   "name": "Aria Beauty",
+   "slug": "aria-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/aria-beauty/-/rhty-1z12tq3/c.html",
+   "qvc_products": 17,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Aria Beauty",
+    "Aria"
+   ]
+  },
+  {
+   "name": "Dphue",
+   "slug": "dphue",
+   "qvc_url": "https://www.qvc.com/c/beauty/dphue/-/rhty-yw2mf7/c.html",
+   "qvc_products": 16,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Dphue",
+    "dpHUE"
+   ]
+  },
+  {
+   "name": "Kanzen Skincare",
+   "slug": "kanzen-skincare",
+   "qvc_url": "https://www.qvc.com/c/beauty/kanzen-skincare/-/rhty-e1bzmt2t/c.html",
+   "qvc_products": 16,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Kanzen Skincare"
+   ]
+  },
+  {
+   "name": "Perfect Formula",
+   "slug": "perfect-formula",
+   "qvc_url": "https://www.qvc.com/c/beauty/perfect-formula/-/rhty-1z141rd/c.html",
+   "qvc_products": 16,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Perfect Formula"
+   ]
+  },
+  {
+   "name": "Blushly",
+   "slug": "blushly",
+   "qvc_url": "https://www.qvc.com/c/beauty/blushly/-/rhty-1r6gwvm/c.html",
+   "qvc_products": 15,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Blushly",
+    "BLUSHLY"
+   ]
+  },
+  {
+   "name": "Goldfaden Md",
+   "slug": "goldfaden-md",
+   "qvc_url": "https://www.qvc.com/c/beauty/goldfaden-md/-/rhty-14r8ngc/c.html",
+   "qvc_products": 15,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Goldfaden Md",
+    "GOLDFADEN MD"
+   ]
+  },
+  {
+   "name": "Villa Floriani",
+   "slug": "villa-floriani",
+   "qvc_url": "https://www.qvc.com/c/beauty/villa-floriani/-/rhty-1p6iyls/c.html",
+   "qvc_products": 15,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Villa Floriani"
+   ]
+  },
+  {
+   "name": "Damone Roberts",
+   "slug": "damone-roberts",
+   "qvc_url": "https://www.qvc.com/c/beauty/damone-roberts/-/rhty-fi44yj/c.html",
+   "qvc_products": 13,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Damone Roberts"
+   ]
+  },
+  {
+   "name": "Nuface",
+   "slug": "nuface",
+   "qvc_url": "https://www.qvc.com/c/beauty/nuface/-/rhty-1z12oin/c.html",
+   "qvc_products": 13,
+   "status": "for_nick",
+   "why": "Sephora brand screen 2026-11-22: approval required on 5/5 top ASINs (open 0)",
+   "keepa_brands": [
+    "Nuface",
+    "NuFACE"
+   ]
+  },
+  {
+   "name": "Razor Md",
+   "slug": "razor-md",
+   "qvc_url": "https://www.qvc.com/c/beauty/razor-md/-/rhty-1hmz5ov/c.html",
+   "qvc_products": 12,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Razor Md",
+    "Razor MD"
+   ]
+  },
+  {
+   "name": "Dopp",
+   "slug": "dopp",
+   "qvc_url": "https://www.qvc.com/c/beauty/dopp/-/rhty-6wds1x/c.html",
+   "qvc_products": 11,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Dopp"
+   ]
+  },
+  {
+   "name": "Hairmax",
+   "slug": "hairmax",
+   "qvc_url": "https://www.qvc.com/c/beauty/hairmax/-/rhty-e1bzm6p5/c.html",
+   "qvc_products": 11,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Hairmax"
+   ]
+  },
+  {
+   "name": "Kora Organics",
+   "slug": "kora-organics",
+   "qvc_url": "https://www.qvc.com/c/beauty/kora-organics/-/rhty-1vh7j00/c.html",
+   "qvc_products": 11,
+   "status": "for_nick",
+   "why": "approval required on 3/5 top ASINs (open 2): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Kora Organics",
+    "KORA Organics"
+   ]
+  },
+  {
+   "name": "Lug",
+   "slug": "lug",
+   "qvc_url": "https://www.qvc.com/c/beauty/lug/-/rhty-1z13909/c.html",
+   "qvc_products": 11,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Lug"
+   ]
+  },
+  {
+   "name": "Project Plump",
+   "slug": "project-plump",
+   "qvc_url": "https://www.qvc.com/c/beauty/project-plump/-/rhty-e1bzlk6z/c.html",
+   "qvc_products": 10,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Project Plump, PROJECT PLUMP; title search for 'Project Plump' found only other brands",
+   "keepa_brands": [
+    "Project Plump"
+   ]
+  },
+  {
+   "name": "Surgeons Skin Secret",
+   "slug": "surgeons-skin-secret",
+   "qvc_url": "https://www.qvc.com/c/beauty/surgeons-skin-secret/-/rhty-1z140ud/c.html",
+   "qvc_products": 10,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Surgeons Skin Secret, SURGEONS SKIN SECRET or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Surgeons Skin Secret"
+   ]
+  },
+  {
+   "name": "Goodjanes",
+   "slug": "goodjanes",
+   "qvc_url": "https://www.qvc.com/c/beauty/goodjanes/-/rhty-mkt9pd/c.html",
+   "qvc_products": 9,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Goodjanes",
+    "GOODJANES"
+   ]
+  },
+  {
+   "name": "Headbands of Hope",
+   "slug": "headbands-of-hope",
+   "qvc_url": "https://www.qvc.com/c/beauty/headbands-of-hope/-/rhty-1jlabnl/c.html",
+   "qvc_products": 9,
+   "status": "for_nick",
+   "why": "approval required on 2/2 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Headbands of Hope"
+   ]
+  },
+  {
+   "name": "Youzey",
+   "slug": "youzey",
+   "qvc_url": "https://www.qvc.com/c/beauty/youzey/-/rhty-uhkenh/c.html",
+   "qvc_products": 9,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Youzey, YOUZEY or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Youzey"
+   ]
+  },
+  {
+   "name": "Antevorta",
+   "slug": "antevorta",
+   "qvc_url": "https://www.qvc.com/c/beauty/antevorta/-/rhty-1o12riv/c.html",
+   "qvc_products": 8,
+   "status": "for_nick",
+   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Antevorta"
+   ]
+  },
+  {
+   "name": "Caboodles",
+   "slug": "caboodles",
+   "qvc_url": "https://www.qvc.com/c/beauty/caboodles/-/rhty-19n60rb/c.html",
+   "qvc_products": 8,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Caboodles"
+   ]
+  },
+  {
+   "name": "Joya Mia",
+   "slug": "joya-mia",
+   "qvc_url": "https://www.qvc.com/c/beauty/joya-mia/-/rhty-15r7si/c.html",
+   "qvc_products": 8,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Joya Mia",
+    "JOYA MIA"
+   ]
+  },
+  {
+   "name": "Scrubzz",
+   "slug": "scrubzz",
+   "qvc_url": "https://www.qvc.com/c/beauty/scrubzz/-/rhty-1z12mls/c.html",
+   "qvc_products": 8,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Scrubzz"
+   ]
+  },
+  {
+   "name": "Crybaby Wax",
+   "slug": "crybaby-wax",
+   "qvc_url": "https://www.qvc.com/c/beauty/crybaby-wax/-/rhty-ob5ek9/c.html",
+   "qvc_products": 7,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Crybaby Wax"
+   ]
+  },
+  {
+   "name": "Dermadoctor",
+   "slug": "dermadoctor",
+   "qvc_url": "https://www.qvc.com/c/beauty/dermadoctor/-/rhty-1z13izt/c.html",
+   "qvc_products": 7,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Dermadoctor",
+    "DERMAdoctor"
+   ]
+  },
+  {
+   "name": "Mama Sol",
+   "slug": "mama-sol",
+   "qvc_url": "https://www.qvc.com/c/beauty/mama-sol/-/rhty-e1bzmnic/c.html",
+   "qvc_products": 7,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Mama Sol"
+   ]
+  },
+  {
+   "name": "Spectrum",
+   "slug": "spectrum",
+   "qvc_url": "https://www.qvc.com/c/beauty/spectrum/-/rhty-1z13b2x/c.html",
+   "qvc_products": 7,
+   "status": "for_nick",
+   "why": "approval required on 4/4 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Spectrum"
+   ]
+  },
+  {
+   "name": "Stetson",
+   "slug": "stetson",
+   "qvc_url": "https://www.qvc.com/c/beauty/stetson/-/rhty-e1bznjc4/c.html",
+   "qvc_products": 7,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Stetson"
+   ]
+  },
+  {
+   "name": "Buttah by Dorion Renaud",
+   "slug": "buttah-by-dorion-renaud",
+   "qvc_url": "https://www.qvc.com/c/beauty/buttah-by-dorion-renaud/-/rhty-dr2bh8/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Buttah by Dorion Renaud",
+    "buttah. by Dorion Renaud"
+   ]
+  },
+  {
+   "name": "Bvlgari",
+   "slug": "bvlgari",
+   "qvc_url": "https://www.qvc.com/c/beauty/bvlgari/-/rhty-e1bznirq/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Bvlgari",
+    "BVLGARI"
+   ]
+  },
+  {
+   "name": "Derma E",
+   "slug": "derma-e",
+   "qvc_url": "https://www.qvc.com/c/beauty/derma-e/-/rhty-kbe5as/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Derma E"
+   ]
+  },
+  {
+   "name": "Henne Organics",
+   "slug": "henne-organics",
+   "qvc_url": "https://www.qvc.com/c/beauty/henne-organics/-/rhty-1oyp9er/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Henne Organics, HENNE ORGANICS or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Henne Organics"
+   ]
+  },
+  {
+   "name": "Izod",
+   "slug": "izod",
+   "qvc_url": "https://www.qvc.com/c/beauty/izod/-/rhty-1z140ou/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Izod",
+    "IZOD"
+   ]
+  },
+  {
+   "name": "Laifen",
+   "slug": "laifen",
+   "qvc_url": "https://www.qvc.com/c/beauty/laifen/-/rhty-lbsh8m/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Laifen"
+   ]
+  },
+  {
+   "name": "Make It Real",
+   "slug": "make-it-real",
+   "qvc_url": "https://www.qvc.com/c/beauty/make-it-real/-/rhty-18typ4v/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Make It Real"
+   ]
+  },
+  {
+   "name": "Piggy Paint",
+   "slug": "piggy-paint",
+   "qvc_url": "https://www.qvc.com/c/beauty/piggy-paint/-/rhty-367xxm/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Piggy Paint"
+   ]
+  },
+  {
+   "name": "Prostrong",
+   "slug": "prostrong",
+   "qvc_url": "https://www.qvc.com/c/beauty/prostrong/-/rhty-1z14164/c.html",
+   "qvc_products": 6,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Prostrong"
+   ]
+  },
+  {
+   "name": "Abronztail",
+   "slug": "abronztail",
+   "qvc_url": "https://www.qvc.com/c/beauty/abronztail/-/rhty-1d1iq6y/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Abronztail, ABRONZTAIL or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Abronztail"
+   ]
+  },
+  {
+   "name": "Chloe",
+   "slug": "chloe",
+   "qvc_url": "https://www.qvc.com/c/beauty/chloe/-/rhty-1z13ix4/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "approval required on 4/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Chloe"
+   ]
+  },
+  {
+   "name": "Courtside Market",
+   "slug": "courtside-market",
+   "qvc_url": "https://www.qvc.com/c/beauty/courtside-market/-/rhty-1heaji7/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Courtside Market, COURTSIDE MARKET or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Courtside Market"
+   ]
+  },
+  {
+   "name": "Fancii",
+   "slug": "fancii",
+   "qvc_url": "https://www.qvc.com/c/beauty/fancii/-/rhty-1rp2t86/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Fancii"
+   ]
+  },
+  {
+   "name": "Genie",
+   "slug": "genie",
+   "qvc_url": "https://www.qvc.com/c/beauty/genie/-/rhty-1z1409t/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Genie",
+    "GENIE"
+   ]
+  },
+  {
+   "name": "Guess",
+   "slug": "guess",
+   "qvc_url": "https://www.qvc.com/c/beauty/guess/-/rhty-1z13y2a/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Guess",
+    "GUESS"
+   ]
+  },
+  {
+   "name": "Ihkwip",
+   "slug": "ihkwip",
+   "qvc_url": "https://www.qvc.com/c/beauty/ihkwip/-/rhty-i6dfar/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Ihkwip, IHKWIP or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Ihkwip"
+   ]
+  },
+  {
+   "name": "Percy Nobleman",
+   "slug": "percy-nobleman",
+   "qvc_url": "https://www.qvc.com/c/beauty/percy-nobleman/-/rhty-14xzxog/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Percy Nobleman"
+   ]
+  },
+  {
+   "name": "Sahajan",
+   "slug": "sahajan",
+   "qvc_url": "https://www.qvc.com/c/beauty/sahajan/-/rhty-e1bzlk82/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Sahajan"
+   ]
+  },
+  {
+   "name": "Spartina 449",
+   "slug": "spartina-449",
+   "qvc_url": "https://www.qvc.com/c/beauty/spartina-449/-/rhty-s0r5mh/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Spartina 449, SPARTINA 449 or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Spartina 449"
+   ]
+  },
+  {
+   "name": "Trioral",
+   "slug": "trioral",
+   "qvc_url": "https://www.qvc.com/c/beauty/trioral/-/rhty-1z140lw/c.html",
+   "qvc_products": 5,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Trioral, TRIORAL or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Trioral"
+   ]
+  },
+  {
+   "name": "Cannuka",
+   "slug": "cannuka",
+   "qvc_url": "https://www.qvc.com/c/beauty/cannuka/-/rhty-3gydle/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Cannuka, CANNUKA or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Cannuka"
+   ]
+  },
+  {
+   "name": "Chella",
+   "slug": "chella",
+   "qvc_url": "https://www.qvc.com/c/beauty/chella/-/rhty-117d2ru/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Chella"
+   ]
+  },
+  {
+   "name": "Homedics",
+   "slug": "homedics",
+   "qvc_url": "https://www.qvc.com/c/beauty/homedics/-/rhty-1z12ol4/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Homedics"
+   ]
+  },
+  {
+   "name": "Lipstick Queen",
+   "slug": "lipstick-queen",
+   "qvc_url": "https://www.qvc.com/c/beauty/lipstick-queen/-/rhty-1z13j07/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Lipstick Queen",
+    "LIPSTICK QUEEN"
+   ]
+  },
+  {
+   "name": "Nautica",
+   "slug": "nautica",
+   "qvc_url": "https://www.qvc.com/c/beauty/nautica/-/rhty-1z13xhu/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Nautica"
+   ]
+  },
+  {
+   "name": "Volo Beauty",
+   "slug": "volo-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/volo-beauty/-/rhty-3xcuyd/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Volo Beauty",
+    "VOLO"
+   ]
+  },
+  {
+   "name": "Wakse",
+   "slug": "wakse",
+   "qvc_url": "https://www.qvc.com/c/beauty/wakse/-/rhty-18ip51b/c.html",
+   "qvc_products": 4,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Wakse",
+    "wakse"
+   ]
+  },
+  {
+   "name": "Andrew Lessman",
+   "slug": "andrew-lessman",
+   "qvc_url": "https://www.qvc.com/c/beauty/andrew-lessman/-/rhty-474uvf/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Andrew Lessman",
+    "ANDREW LESSMAN"
+   ]
+  },
+  {
+   "name": "Impressions",
+   "slug": "impressions",
+   "qvc_url": "https://www.qvc.com/c/beauty/impressions/-/rhty-1z13uj9/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Impressions"
+   ]
+  },
+  {
+   "name": "Jessica Mcclintock",
+   "slug": "jessica-mcclintock",
+   "qvc_url": "https://www.qvc.com/c/beauty/jessica-mcclintock/-/rhty-1z13x2c/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Jessica Mcclintock",
+    "Jessica McClintock"
+   ]
+  },
+  {
+   "name": "Jovan",
+   "slug": "jovan",
+   "qvc_url": "https://www.qvc.com/c/beauty/jovan/-/rhty-e1bznhvr/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Jovan"
+   ]
+  },
+  {
+   "name": "Lila",
+   "slug": "lila",
+   "qvc_url": "https://www.qvc.com/c/beauty/lila/-/rhty-e1bzngwu/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Lila",
+    "APR\u00c9S",
+    "Facelove"
+   ]
+  },
+  {
+   "name": "Love Indus",
+   "slug": "love-indus",
+   "qvc_url": "https://www.qvc.com/c/beauty/love-indus/-/rhty-14fooob/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Love Indus",
+    "LOVE, INDUS"
+   ]
+  },
+  {
+   "name": "Maya J",
+   "slug": "maya-j",
+   "qvc_url": "https://www.qvc.com/c/beauty/maya-j/-/rhty-thl8ob/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Maya J"
+   ]
+  },
+  {
+   "name": "Motd Cosmetics",
+   "slug": "motd-cosmetics",
+   "qvc_url": "https://www.qvc.com/c/beauty/motd-cosmetics/-/rhty-1wwnvb5/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Motd Cosmetics, MOTD COSMETICS, Motd, MOTD or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Motd Cosmetics"
+   ]
+  },
+  {
+   "name": "Nailberry",
+   "slug": "nailberry",
+   "qvc_url": "https://www.qvc.com/c/beauty/nailberry/-/rhty-e1bzlkdf/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Nailberry"
+   ]
+  },
+  {
+   "name": "Old Trend",
+   "slug": "old-trend",
+   "qvc_url": "https://www.qvc.com/c/beauty/old-trend/-/rhty-19ps3hl/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Old Trend, OLD TREND or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Old Trend"
+   ]
+  },
+  {
+   "name": "Opalens",
+   "slug": "opalens",
+   "qvc_url": "https://www.qvc.com/c/beauty/opalens/-/rhty-q8iz5j/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Opalens, OPALENS or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Opalens"
+   ]
+  },
+  {
+   "name": "Patricia Nash",
+   "slug": "patricia-nash",
+   "qvc_url": "https://www.qvc.com/c/beauty/patricia-nash/-/rhty-rolmyn/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Patricia Nash"
+   ]
+  },
+  {
+   "name": "Peter Lamas",
+   "slug": "peter-lamas",
+   "qvc_url": "https://www.qvc.com/c/beauty/peter-lamas/-/rhty-1z12pe0/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Peter Lamas"
+   ]
+  },
+  {
+   "name": "Sharper Image",
+   "slug": "sharper-image",
+   "qvc_url": "https://www.qvc.com/c/beauty/sharper-image/-/rhty-1z13y2y/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Sharper Image"
+   ]
+  },
+  {
+   "name": "Soniclean",
+   "slug": "soniclean",
+   "qvc_url": "https://www.qvc.com/c/beauty/soniclean/-/rhty-1z12wea/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Soniclean, SONICLEAN or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Soniclean"
+   ]
+  },
+  {
+   "name": "Wavytalk",
+   "slug": "wavytalk",
+   "qvc_url": "https://www.qvc.com/c/beauty/wavytalk/-/rhty-19xtf2fx/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Wavytalk",
+    "wavytalk"
+   ]
+  },
+  {
+   "name": "Womaness",
+   "slug": "womaness",
+   "qvc_url": "https://www.qvc.com/c/beauty/womaness/-/rhty-jif1lt/c.html",
+   "qvc_products": 3,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Womaness"
+   ]
+  },
+  {
+   "name": "Bando",
+   "slug": "bando",
+   "qvc_url": "https://www.qvc.com/c/beauty/bando/-/rhty-1hk4zwo/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Bando, BANDO or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Bando"
+   ]
+  },
+  {
+   "name": "Bask Suncare",
+   "slug": "bask-suncare",
+   "qvc_url": "https://www.qvc.com/c/beauty/bask-suncare/-/rhty-e1bzmlz2/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Bask Suncare, BASK SUNCARE or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Bask Suncare"
+   ]
+  },
+  {
+   "name": "Eleganze",
+   "slug": "eleganze",
+   "qvc_url": "https://www.qvc.com/c/beauty/eleganze/-/rhty-gdb46h/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Eleganze",
+    "Zadro"
+   ]
+  },
+  {
+   "name": "Fully Fyne",
+   "slug": "fully-fyne",
+   "qvc_url": "https://www.qvc.com/c/beauty/fully-fyne/-/rhty-1xzo92n/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Fully Fyne, FULLY FYNE or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Fully Fyne"
+   ]
+  },
+  {
+   "name": "Guide Beauty",
+   "slug": "guide-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/guide-beauty/-/rhty-1youxb7/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Guide Beauty"
+   ]
+  },
+  {
+   "name": "Halston",
+   "slug": "halston",
+   "qvc_url": "https://www.qvc.com/c/beauty/halston/-/rhty-e1bznjnt/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Halston",
+    "HALSTON"
+   ]
+  },
+  {
+   "name": "Katy Perry",
+   "slug": "katy-perry",
+   "qvc_url": "https://www.qvc.com/c/beauty/katy-perry/-/rhty-i9dbi0/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Katy Perry"
+   ]
+  },
+  {
+   "name": "Kenzo",
+   "slug": "kenzo",
+   "qvc_url": "https://www.qvc.com/c/beauty/kenzo/-/rhty-1z12ods/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Kenzo"
+   ]
+  },
+  {
+   "name": "Lele Sadoughi",
+   "slug": "lele-sadoughi",
+   "qvc_url": "https://www.qvc.com/c/beauty/lele-sadoughi/-/rhty-vc39g6/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Lele Sadoughi"
+   ]
+  },
+  {
+   "name": "Medicine Mama",
+   "slug": "medicine-mama",
+   "qvc_url": "https://www.qvc.com/c/beauty/medicine-mama/-/rhty-1iqp3bb/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 2/2 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Medicine Mama"
+   ]
+  },
+  {
+   "name": "Messi",
+   "slug": "messi",
+   "qvc_url": "https://www.qvc.com/c/beauty/messi/-/rhty-e1bzlk77/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Messi"
+   ]
+  },
+  {
+   "name": "Periea",
+   "slug": "periea",
+   "qvc_url": "https://www.qvc.com/c/beauty/periea/-/rhty-1z12qhp/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Periea, PERIEA or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Periea"
+   ]
+  },
+  {
+   "name": "Prai Pro",
+   "slug": "prai-pro",
+   "qvc_url": "https://www.qvc.com/c/beauty/prai-pro/-/rhty-a3zppr/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Prai Pro, PRAI PRO or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Prai Pro"
+   ]
+  },
+  {
+   "name": "Pursonic",
+   "slug": "pursonic",
+   "qvc_url": "https://www.qvc.com/c/beauty/pursonic/-/rhty-1z13dup/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Pursonic"
+   ]
+  },
+  {
+   "name": "Travalo",
+   "slug": "travalo",
+   "qvc_url": "https://www.qvc.com/c/beauty/travalo/-/rhty-1uomsbw/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Travalo"
+   ]
+  },
+  {
+   "name": "Turbie Twist",
+   "slug": "turbie-twist",
+   "qvc_url": "https://www.qvc.com/c/beauty/turbie-twist/-/rhty-1z13izd/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Turbie Twist"
+   ]
+  },
+  {
+   "name": "Valencia Key",
+   "slug": "valencia-key",
+   "qvc_url": "https://www.qvc.com/c/beauty/valencia-key/-/rhty-1jj98lz/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Valencia Key, VALENCIA KEY or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Valencia Key"
+   ]
+  },
+  {
+   "name": "Vera Bradley",
+   "slug": "vera-bradley",
+   "qvc_url": "https://www.qvc.com/c/beauty/vera-bradley/-/rhty-1z141eo/c.html",
+   "qvc_products": 2,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Vera Bradley"
+   ]
+  },
+  {
+   "name": "American Leather Co",
+   "slug": "american-leather-co",
+   "qvc_url": "https://www.qvc.com/c/beauty/american-leather-co/-/rhty-1z12owr/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under American Leather Co, AMERICAN LEATHER CO or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "American Leather Co"
+   ]
+  },
+  {
+   "name": "Anuschka",
+   "slug": "anuschka",
+   "qvc_url": "https://www.qvc.com/c/beauty/anuschka/-/rhty-1l2vx6z/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Anuschka, ANUSCHKA or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Anuschka"
+   ]
+  },
+  {
+   "name": "Baggallini",
+   "slug": "baggallini",
+   "qvc_url": "https://www.qvc.com/c/beauty/baggallini/-/rhty-1z12o4t/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Baggallini"
+   ]
+  },
+  {
+   "name": "Barbasol",
+   "slug": "barbasol",
+   "qvc_url": "https://www.qvc.com/c/beauty/barbasol/-/rhty-cs7xmx/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Barbasol"
+   ]
+  },
+  {
+   "name": "Better Living",
+   "slug": "better-living",
+   "qvc_url": "https://www.qvc.com/c/beauty/better-living/-/rhty-rrt5r7/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Better Living"
+   ]
+  },
+  {
+   "name": "Blinger",
+   "slug": "blinger",
+   "qvc_url": "https://www.qvc.com/c/beauty/blinger/-/rhty-e1bzlk40/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Blinger",
+    "blinger"
+   ]
+  },
+  {
+   "name": "Bloomeffects",
+   "slug": "bloomeffects",
+   "qvc_url": "https://www.qvc.com/c/beauty/bloomeffects/-/rhty-1o2blc3/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Bloomeffects"
+   ]
+  },
+  {
+   "name": "Breed",
+   "slug": "breed",
+   "qvc_url": "https://www.qvc.com/c/beauty/breed/-/rhty-1z12os7/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Breed",
+    "BREED"
+   ]
+  },
+  {
+   "name": "By the Edit",
+   "slug": "by-the-edit",
+   "qvc_url": "https://www.qvc.com/c/beauty/by-the-edit/-/rhty-yxzx0k/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under By the Edit, By The Edit, BY THE EDIT; title search for 'By the Edit' found only other brands",
+   "keepa_brands": [
+    "By the Edit"
+   ]
+  },
+  {
+   "name": "Caire Beauty",
+   "slug": "caire-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/caire-beauty/-/rhty-1rbbfdx/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Caire Beauty",
+    "Caire"
+   ]
+  },
+  {
+   "name": "Cartier",
+   "slug": "cartier",
+   "qvc_url": "https://www.qvc.com/c/beauty/cartier/-/rhty-1z13anw/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Cartier"
+   ]
+  },
+  {
+   "name": "Cheech and Chong",
+   "slug": "cheech-and-chong",
+   "qvc_url": "https://www.qvc.com/c/beauty/cheech-and-chong/-/rhty-3oxh2/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Cheech and Chong, Cheech And Chong, CHEECH AND CHONG or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Cheech and Chong"
+   ]
+  },
+  {
+   "name": "Claritag",
+   "slug": "claritag",
+   "qvc_url": "https://www.qvc.com/c/beauty/claritag/-/rhty-e1bzngok/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Claritag, CLARITAG or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Claritag"
+   ]
+  },
+  {
+   "name": "Cristiano Ronaldo",
+   "slug": "cristiano-ronaldo",
+   "qvc_url": "https://www.qvc.com/c/beauty/cristiano-ronaldo/-/rhty-e1bznhzi/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Cristiano Ronaldo",
+    "CRISTIANO RONALDO"
+   ]
+  },
+  {
+   "name": "Currentbody",
+   "slug": "currentbody",
+   "qvc_url": "https://www.qvc.com/c/beauty/currentbody/-/rhty-6qm0eo/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Currentbody",
+    "CurrentBody"
+   ]
+  },
+  {
+   "name": "Dr Kellyann",
+   "slug": "dr-kellyann",
+   "qvc_url": "https://www.qvc.com/c/beauty/dr-kellyann/-/rhty-1hs9tf0/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Dr Kellyann, DR KELLYANN or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Dr Kellyann"
+   ]
+  },
+  {
+   "name": "Dr Yates",
+   "slug": "dr-yates",
+   "qvc_url": "https://www.qvc.com/c/beauty/dr-yates/-/rhty-ccfzqg/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Dr Yates",
+    "Dr. Yates MD hair + science"
+   ]
+  },
+  {
+   "name": "Elizabeth Taylor",
+   "slug": "elizabeth-taylor",
+   "qvc_url": "https://www.qvc.com/c/beauty/elizabeth-taylor/-/rhty-1z13uj7/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Elizabeth Taylor"
+   ]
+  },
+  {
+   "name": "Elys and Co",
+   "slug": "elys-and-co",
+   "qvc_url": "https://www.qvc.com/c/beauty/elys-and-co/-/rhty-19sb6cg/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Elys and Co, Elys And Co, ELYS AND CO or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Elys and Co"
+   ]
+  },
+  {
+   "name": "Evergreen",
+   "slug": "evergreen",
+   "qvc_url": "https://www.qvc.com/c/beauty/evergreen/-/rhty-1z13fze/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Evergreen",
+    "EVERGREEN"
+   ]
+  },
+  {
+   "name": "Fiera Cosmetics",
+   "slug": "fiera-cosmetics",
+   "qvc_url": "https://www.qvc.com/c/beauty/fiera-cosmetics/-/rhty-e1bzmnhb/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Fiera Cosmetics",
+    "FI\u00c8RA"
+   ]
+  },
+  {
+   "name": "Flaus",
+   "slug": "flaus",
+   "qvc_url": "https://www.qvc.com/c/beauty/flaus/-/rhty-e1bzlk3z/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Flaus, FLAUS or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Flaus"
+   ]
+  },
+  {
+   "name": "Glimmer and Glow",
+   "slug": "glimmer-and-glow",
+   "qvc_url": "https://www.qvc.com/c/beauty/glimmer-and-glow/-/rhty-e1bznia6/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Glimmer and Glow, Glimmer And Glow, GLIMMER AND GLOW; title search for 'Glimmer and Glow' found only other brands",
+   "keepa_brands": [
+    "Glimmer and Glow"
+   ]
+  },
+  {
+   "name": "Glo Intel",
+   "slug": "glo-intel",
+   "qvc_url": "https://www.qvc.com/c/beauty/glo-intel/-/rhty-e1bznekv/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "no Amazon listings found under Glo Intel, GLO INTEL or in titles (check the Amazon brand spelling)",
+   "keepa_brands": [
+    "Glo Intel"
+   ]
+  },
+  {
+   "name": "Goody",
+   "slug": "goody",
+   "qvc_url": "https://www.qvc.com/c/beauty/goody/-/rhty-1z13rx4/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Goody",
+    "GOODY"
+   ]
+  },
+  {
+   "name": "Shark",
+   "slug": "shark",
+   "qvc_url": "https://www.qvc.com/c/beauty/shark/-/rhty-1z139tx/c.html",
+   "qvc_products": 1,
+   "status": "for_nick",
+   "why": "Sephora brand screen 2026-11-22: approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "Shark"
+   ]
+  },
+  {
+   "name": "Hadley Wren",
+   "slug": "hadley-wren",
+   "qvc_url": "https://www.qvc.com/c/beauty/hadley-wren/-/rhty-1kt15mu/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Hadley Wren"
+   ]
+  },
+  {
+   "name": "Himirror",
+   "slug": "himirror",
+   "qvc_url": "https://www.qvc.com/c/beauty/himirror/-/rhty-1z12oeb/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Himirror"
+   ]
+  },
+  {
+   "name": "Hot Tools",
+   "slug": "hot-tools",
+   "qvc_url": "https://www.qvc.com/c/beauty/hot-tools/-/rhty-17hu084/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Hot Tools"
+   ]
+  },
+  {
+   "name": "Humankind",
+   "slug": "humankind",
+   "qvc_url": "https://www.qvc.com/c/beauty/humankind/-/rhty-1pfp8ap/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Humankind"
+   ]
+  },
+  {
+   "name": "Incipio",
+   "slug": "incipio",
+   "qvc_url": "https://www.qvc.com/c/beauty/incipio/-/rhty-1z139gf/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Incipio"
+   ]
+  },
+  {
+   "name": "Jaguar Fragrances",
+   "slug": "jaguar-fragrances",
+   "qvc_url": "https://www.qvc.com/c/beauty/jaguar-fragrances/-/rhty-1gbm5i8/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Jaguar Fragrances"
+   ]
+  },
+  {
+   "name": "Janeke",
+   "slug": "janeke",
+   "qvc_url": "https://www.qvc.com/c/beauty/janeke/-/rhty-e1bzlk99/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Janeke"
+   ]
+  },
+  {
+   "name": "Jared Lang",
+   "slug": "jared-lang",
+   "qvc_url": "https://www.qvc.com/c/beauty/jared-lang/-/rhty-e1bzlkdv/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Jared Lang"
+   ]
+  },
+  {
+   "name": "John Frieda",
+   "slug": "john-frieda",
+   "qvc_url": "https://www.qvc.com/c/beauty/john-frieda/-/rhty-gxsljg/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "John Frieda"
+   ]
+  },
+  {
+   "name": "John Varvatos",
+   "slug": "john-varvatos",
+   "qvc_url": "https://www.qvc.com/c/beauty/john-varvatos/-/rhty-bliwep/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "John Varvatos"
+   ]
+  },
+  {
+   "name": "Kenneth Cole",
+   "slug": "kenneth-cole",
+   "qvc_url": "https://www.qvc.com/c/beauty/kenneth-cole/-/rhty-1z1414l/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Kenneth Cole"
+   ]
+  },
+  {
+   "name": "Lanvin",
+   "slug": "lanvin",
+   "qvc_url": "https://www.qvc.com/c/beauty/lanvin/-/rhty-1s4p9hm/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Lanvin"
+   ]
+  },
+  {
+   "name": "Lashfood",
+   "slug": "lashfood",
+   "qvc_url": "https://www.qvc.com/c/beauty/lashfood/-/rhty-1z12ysg/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Lashfood"
+   ]
+  },
+  {
+   "name": "Mancera",
+   "slug": "mancera",
+   "qvc_url": "https://www.qvc.com/c/beauty/mancera/-/rhty-1qraf6c/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Mancera"
+   ]
+  },
+  {
+   "name": "Michael Kors",
+   "slug": "michael-kors",
+   "qvc_url": "https://www.qvc.com/c/beauty/michael-kors/-/rhty-1npgz09/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Michael Kors"
+   ]
+  },
+  {
+   "name": "Mind Reader",
+   "slug": "mind-reader",
+   "qvc_url": "https://www.qvc.com/c/beauty/mind-reader/-/rhty-1oj7sbg/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Mind Reader"
+   ]
+  },
+  {
+   "name": "Narciso Rodriguez",
+   "slug": "narciso-rodriguez",
+   "qvc_url": "https://www.qvc.com/c/beauty/narciso-rodriguez/-/rhty-n3lro2/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Narciso Rodriguez"
+   ]
+  },
+  {
+   "name": "Nina Ricci",
+   "slug": "nina-ricci",
+   "qvc_url": "https://www.qvc.com/c/beauty/nina-ricci/-/rhty-1z13urz/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Nina Ricci"
+   ]
+  },
+  {
+   "name": "Oclean",
+   "slug": "oclean",
+   "qvc_url": "https://www.qvc.com/c/beauty/oclean/-/rhty-4f026e/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Oclean"
+   ]
+  },
+  {
+   "name": "Omg Accessories",
+   "slug": "omg-accessories",
+   "qvc_url": "https://www.qvc.com/c/beauty/omg-accessories/-/rhty-1w7fq7e/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Omg Accessories"
+   ]
+  },
+  {
+   "name": "Omi Wellbeauty",
+   "slug": "omi-wellbeauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/omi-wellbeauty/-/rhty-1h6qpif/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Omi Wellbeauty"
+   ]
+  },
+  {
+   "name": "Oscar de la Renta",
+   "slug": "oscar-de-la-renta",
+   "qvc_url": "https://www.qvc.com/c/beauty/oscar-de-la-renta/-/rhty-1z13xj1/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Oscar de la Renta"
+   ]
+  },
+  {
+   "name": "Paloma Picasso",
+   "slug": "paloma-picasso",
+   "qvc_url": "https://www.qvc.com/c/beauty/paloma-picasso/-/rhty-50c09i/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Paloma Picasso"
+   ]
+  },
+  {
+   "name": "Panama Jack",
+   "slug": "panama-jack",
+   "qvc_url": "https://www.qvc.com/c/beauty/panama-jack/-/rhty-e1bzlkdw/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Panama Jack"
+   ]
+  },
+  {
+   "name": "Parfums Gres",
+   "slug": "parfums-gres",
+   "qvc_url": "https://www.qvc.com/c/beauty/parfums-gres/-/rhty-19bkcv/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Parfums Gres"
+   ]
+  },
+  {
+   "name": "Paris Hilton",
+   "slug": "paris-hilton",
+   "qvc_url": "https://www.qvc.com/c/beauty/paris-hilton/-/rhty-e1bznirs/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Paris Hilton"
+   ]
+  },
+  {
+   "name": "Paul Sebastian",
+   "slug": "paul-sebastian",
+   "qvc_url": "https://www.qvc.com/c/beauty/paul-sebastian/-/rhty-1z13sxd/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Paul Sebastian"
+   ]
+  },
+  {
+   "name": "Plexaderm",
+   "slug": "plexaderm",
+   "qvc_url": "https://www.qvc.com/c/beauty/plexaderm/-/rhty-17ji2uu/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Plexaderm"
+   ]
+  },
+  {
+   "name": "Pre de Provence",
+   "slug": "pre-de-provence",
+   "qvc_url": "https://www.qvc.com/c/beauty/pre-de-provence/-/rhty-go05yx/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Pre de Provence"
+   ]
+  },
+  {
+   "name": "Raquel Welch",
+   "slug": "raquel-welch",
+   "qvc_url": "https://www.qvc.com/c/beauty/raquel-welch/-/rhty-1z13hg6/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Raquel Welch"
+   ]
+  },
+  {
+   "name": "Rene of Paris",
+   "slug": "rene-of-paris",
+   "qvc_url": "https://www.qvc.com/c/beauty/rene-of-paris/-/rhty-1m3yam1/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Rene of Paris"
+   ]
+  },
+  {
+   "name": "Roberto Cavalli",
+   "slug": "roberto-cavalli",
+   "qvc_url": "https://www.qvc.com/c/beauty/roberto-cavalli/-/rhty-e1bznice/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Roberto Cavalli"
+   ]
+  },
+  {
+   "name": "Self Glow by James Read",
+   "slug": "self-glow-by-james-read",
+   "qvc_url": "https://www.qvc.com/c/beauty/self-glow-by-james-read/-/rhty-e1bzmlz4/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Self Glow by James Read"
+   ]
+  },
+  {
+   "name": "Sherpani",
+   "slug": "sherpani",
+   "qvc_url": "https://www.qvc.com/c/beauty/sherpani/-/rhty-14uhtsm/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Sherpani"
+   ]
+  },
+  {
+   "name": "Smunchys",
+   "slug": "smunchys",
+   "qvc_url": "https://www.qvc.com/c/beauty/smunchys/-/rhty-2wyakp/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Smunchys"
+   ]
+  },
+  {
+   "name": "Stripes",
+   "slug": "stripes",
+   "qvc_url": "https://www.qvc.com/c/beauty/stripes/-/rhty-bxn824/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Stripes"
+   ]
+  },
+  {
+   "name": "Sunday Riley",
+   "slug": "sunday-riley",
+   "qvc_url": "https://www.qvc.com/c/beauty/sunday-riley/-/rhty-1v6ugql/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Sunday Riley"
+   ]
+  },
+  {
+   "name": "Surratt Beauty",
+   "slug": "surratt-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/surratt-beauty/-/rhty-7z5hpw/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Surratt Beauty"
+   ]
+  },
+  {
+   "name": "Swishables",
+   "slug": "swishables",
+   "qvc_url": "https://www.qvc.com/c/beauty/swishables/-/rhty-e1bznfoz/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Swishables"
+   ]
+  },
+  {
+   "name": "Tideway",
+   "slug": "tideway",
+   "qvc_url": "https://www.qvc.com/c/beauty/tideway/-/rhty-e1bzng7o/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Tideway"
+   ]
+  },
+  {
+   "name": "Tiffany and Co",
+   "slug": "tiffany-and-co",
+   "qvc_url": "https://www.qvc.com/c/beauty/tiffany-and-co/-/rhty-1z13aob/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Tiffany and Co"
+   ]
+  },
+  {
+   "name": "Tory Burch",
+   "slug": "tory-burch",
+   "qvc_url": "https://www.qvc.com/c/beauty/tory-burch/-/rhty-wf16z4/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Tory Burch"
+   ]
+  },
+  {
+   "name": "Travelon",
+   "slug": "travelon",
+   "qvc_url": "https://www.qvc.com/c/beauty/travelon/-/rhty-1z141dm/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Travelon"
+   ]
+  },
+  {
+   "name": "Trepure",
+   "slug": "trepure",
+   "qvc_url": "https://www.qvc.com/c/beauty/trepure/-/rhty-e1bzlkdi/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Trepure"
+   ]
+  },
+  {
+   "name": "Wunderbrow",
+   "slug": "wunderbrow",
+   "qvc_url": "https://www.qvc.com/c/beauty/wunderbrow/-/rhty-1w0208a/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Wunderbrow"
+   ]
+  },
+  {
+   "name": "100bon",
+   "slug": "100bon",
+   "qvc_url": "https://www.qvc.com/c/beauty/100bon/-/rhty-e1bzlkd3/c.html",
+   "qvc_products": 1,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "100bon"
+   ]
+  },
+  {
+   "name": "Aurora Health and Beauty",
+   "slug": "aurora-health-and-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/aurora-health-and-beauty/-/rhty-1taqz69/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Aurora Health and Beauty"
+   ]
+  },
+  {
+   "name": "Britney Spears",
+   "slug": "britney-spears",
+   "qvc_url": "https://www.qvc.com/c/beauty/britney-spears/-/rhty-1z13xx6/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Britney Spears"
+   ]
+  },
+  {
+   "name": "Bulgari",
+   "slug": "bulgari",
+   "qvc_url": "https://www.qvc.com/c/beauty/bulgari/-/rhty-1z13v3k/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Bulgari"
+   ]
+  },
+  {
+   "name": "Buxton",
+   "slug": "buxton",
+   "qvc_url": "https://www.qvc.com/c/beauty/buxton/-/rhty-1z13xpt/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Buxton"
+   ]
+  },
+  {
+   "name": "Chantecaille Beaute",
+   "slug": "chantecaille-beaute",
+   "qvc_url": "https://www.qvc.com/c/beauty/chantecaille-beaute/-/rhty-19xtf229/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Chantecaille Beaute"
+   ]
+  },
+  {
+   "name": "Coty",
+   "slug": "coty",
+   "qvc_url": "https://www.qvc.com/c/beauty/coty/-/rhty-1z13wzp/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Coty"
+   ]
+  },
+  {
+   "name": "Crazart",
+   "slug": "crazart",
+   "qvc_url": "https://www.qvc.com/c/beauty/crazart/-/rhty-ntsrcu/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Crazart"
+   ]
+  },
+  {
+   "name": "Dkny",
+   "slug": "dkny",
+   "qvc_url": "https://www.qvc.com/c/beauty/dkny/-/rhty-1z13vff/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Dkny"
+   ]
+  },
+  {
+   "name": "Ford",
+   "slug": "ford",
+   "qvc_url": "https://www.qvc.com/c/beauty/ford/-/rhty-1z13y38/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Ford"
+   ]
+  },
+  {
+   "name": "Fragrance by Sabrina",
+   "slug": "fragrance-by-sabrina",
+   "qvc_url": "https://www.qvc.com/c/beauty/fragrance-by-sabrina/-/rhty-e1bzlkds/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Fragrance by Sabrina"
+   ]
+  },
+  {
+   "name": "Guy Laroche",
+   "slug": "guy-laroche",
+   "qvc_url": "https://www.qvc.com/c/beauty/guy-laroche/-/rhty-1uo1ce9/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Guy Laroche"
+   ]
+  },
+  {
+   "name": "H by Halston",
+   "slug": "h-by-halston",
+   "qvc_url": "https://www.qvc.com/c/beauty/h-by-halston/-/rhty-1z12y85/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "H by Halston"
+   ]
+  },
+  {
+   "name": "Irisandromeo",
+   "slug": "irisandromeo",
+   "qvc_url": "https://www.qvc.com/c/beauty/irisandromeo/-/rhty-1cnr1h4/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Irisandromeo"
+   ]
+  },
+  {
+   "name": "Jennifer Lopez",
+   "slug": "jennifer-lopez",
+   "qvc_url": "https://www.qvc.com/c/beauty/jennifer-lopez/-/rhty-1z13z2r/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Jennifer Lopez"
+   ]
+  },
+  {
+   "name": "Lancaster",
+   "slug": "lancaster",
+   "qvc_url": "https://www.qvc.com/c/beauty/lancaster/-/rhty-1z13x4m/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Lancaster"
+   ]
+  },
+  {
+   "name": "Liz Claiborne",
+   "slug": "liz-claiborne",
+   "qvc_url": "https://www.qvc.com/c/beauty/liz-claiborne/-/rhty-e1bznjc3/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Liz Claiborne"
+   ]
+  },
+  {
+   "name": "Mackenziechilds",
+   "slug": "mackenziechilds",
+   "qvc_url": "https://www.qvc.com/c/beauty/mackenziechilds/-/rhty-1gf9uwg/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Mackenziechilds"
+   ]
+  },
+  {
+   "name": "Medidyne",
+   "slug": "medidyne",
+   "qvc_url": "https://www.qvc.com/c/beauty/medidyne/-/rhty-kno0vs/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Medidyne"
+   ]
+  },
+  {
+   "name": "Mega Chef",
+   "slug": "mega-chef",
+   "qvc_url": "https://www.qvc.com/c/beauty/mega-chef/-/rhty-e1bznj2y/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Mega Chef"
+   ]
+  },
+  {
+   "name": "Montblanc",
+   "slug": "montblanc",
+   "qvc_url": "https://www.qvc.com/c/beauty/montblanc/-/rhty-1z13t7b/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Montblanc"
+   ]
+  },
+  {
+   "name": "Mugler",
+   "slug": "mugler",
+   "qvc_url": "https://www.qvc.com/c/beauty/mugler/-/rhty-kr02p2/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Mugler"
+   ]
+  },
+  {
+   "name": "Not Known",
+   "slug": "not-known",
+   "qvc_url": "https://www.qvc.com/c/beauty/not-known/-/rhty-e1bzlm71/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Not Known"
+   ]
+  },
+  {
+   "name": "Pop Ups Brand",
+   "slug": "pop-ups-brand",
+   "qvc_url": "https://www.qvc.com/c/beauty/pop-ups-brand/-/rhty-1w8m8yk/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Pop Ups Brand"
+   ]
+  },
+  {
+   "name": "Prettybritty",
+   "slug": "prettybritty",
+   "qvc_url": "https://www.qvc.com/c/beauty/prettybritty/-/rhty-e1bzngb1/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Prettybritty"
+   ]
+  },
+  {
+   "name": "Pulleez",
+   "slug": "pulleez",
+   "qvc_url": "https://www.qvc.com/c/beauty/pulleez/-/rhty-1z1396d/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Pulleez"
+   ]
+  },
+  {
+   "name": "Pur Beauty",
+   "slug": "pur-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/pur-beauty/-/rhty-1oj2ebq/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Pur Beauty"
+   ]
+  },
+  {
+   "name": "Saro by Kalencom",
+   "slug": "saro-by-kalencom",
+   "qvc_url": "https://www.qvc.com/c/beauty/saro-by-kalencom/-/rhty-jua3pa/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Saro by Kalencom"
+   ]
+  },
+  {
+   "name": "Sparific",
+   "slug": "sparific",
+   "qvc_url": "https://www.qvc.com/c/beauty/sparific/-/rhty-1z138qq/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Sparific"
+   ]
+  },
+  {
+   "name": "Stetson Home",
+   "slug": "stetson-home",
+   "qvc_url": "https://www.qvc.com/c/beauty/stetson-home/-/rhty-1z13xzk/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Stetson Home"
+   ]
+  },
+  {
+   "name": "The Face Trainer",
+   "slug": "the-face-trainer",
+   "qvc_url": "https://www.qvc.com/c/beauty/the-face-trainer/-/rhty-10z6pak/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "The Face Trainer"
+   ]
+  },
+  {
+   "name": "Tili Try It Love It Beauty Box",
+   "slug": "tili-try-it-love-it-beauty-box",
+   "qvc_url": "https://www.qvc.com/c/beauty/tili-try-it-love-it-beauty-box/-/rhty-gp9u5x/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Tili Try It Love It Beauty Box"
+   ]
+  },
+  {
+   "name": "Tommy Hilfiger",
+   "slug": "tommy-hilfiger",
+   "qvc_url": "https://www.qvc.com/c/beauty/tommy-hilfiger/-/rhty-1z13zed/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Tommy Hilfiger"
+   ]
+  },
+  {
+   "name": "Trophy Skin",
+   "slug": "trophy-skin",
+   "qvc_url": "https://www.qvc.com/c/beauty/trophy-skin/-/rhty-1z12qoe/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Trophy Skin"
+   ]
+  },
+  {
+   "name": "Valerie Parr Hill",
+   "slug": "valerie-parr-hill",
+   "qvc_url": "https://www.qvc.com/c/beauty/valerie-parr-hill/-/rhty-1z141pr/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Valerie Parr Hill"
+   ]
+  },
+  {
+   "name": "Viktorandrolf",
+   "slug": "viktorandrolf",
+   "qvc_url": "https://www.qvc.com/c/beauty/viktorandrolf/-/rhty-1eog0vg/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Viktorandrolf"
+   ]
+  },
+  {
+   "name": "Yaman",
+   "slug": "yaman",
+   "qvc_url": "https://www.qvc.com/c/beauty/yaman/-/rhty-10o8u1r/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "Yaman"
+   ]
+  },
+  {
+   "name": "2toms",
+   "slug": "2toms",
+   "qvc_url": "https://www.qvc.com/c/beauty/2toms/-/rhty-1j1oyog/c.html",
+   "qvc_products": 0,
+   "status": "not_screened",
+   "why": "not screened yet",
+   "keepa_brands": [
+    "2toms"
+   ]
+  },
+  {
+   "name": "LAURA GELLER",
+   "slug": "laura-geller",
+   "qvc_url": "https://www.qvc.com/c/beauty/laura-geller/-/rhty-1z141qc/c.html",
+   "qvc_products": 157,
+   "status": "restricted",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 0 approval, 10 restricted of 10",
+   "keepa_brands": [
+    "LAURA GELLER",
+    "LAURA GELLER NEW YORK"
+   ],
+   "nick_qvc": {
+    "leads": 78,
+    "bought": 26,
+    "spend": 23071,
+    "last": "2025-10-13"
+   }
+  },
+  {
+   "name": "First Aid Beauty",
+   "slug": "first-aid-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/first-aid-beauty/-/rhty-1z13hhx/c.html",
+   "qvc_products": 15,
+   "status": "restricted",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 0 approval, 6 restricted of 6",
+   "keepa_brands": [
+    "First Aid Beauty"
+   ],
+   "nick_qvc": {
+    "leads": 9,
+    "bought": 4,
+    "spend": 21893,
+    "last": "2025-09-30"
+   }
+  },
+  {
+   "name": "BODY FIRM",
+   "slug": "body-firm",
+   "qvc_url": "https://www.qvc.com/c/beauty/body-firm/-/rhty-nkuof9/c.html",
+   "qvc_products": 4,
+   "status": "restricted",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 0 approval, 7 restricted of 7; was for_nick: approval required on 4/4 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "keepa_brands": [
+    "BODY FIRM"
+   ],
+   "nick_qvc": {
+    "leads": 15,
+    "bought": 9,
+    "spend": 12659,
+    "last": "2026-06-22"
+   }
+  },
+  {
+   "name": "Peter Thomas Roth",
+   "slug": "peter-thomas-roth",
+   "qvc_url": "https://www.qvc.com/c/beauty/peter-thomas-roth/-/rhty-1z1416p/c.html",
+   "qvc_products": 85,
+   "status": "restricted",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 0 approval, 5 restricted of 5",
+   "keepa_brands": [
+    "Peter Thomas Roth"
+   ],
+   "nick_qvc": {
+    "leads": 7,
+    "bought": 4,
+    "spend": 7794,
+    "last": "2024-07-31"
+   }
+  },
+  {
+   "name": "Tarte",
+   "slug": "tarte",
+   "qvc_url": "https://www.qvc.com/c/beauty/tarte/-/rhty-1z138ni/c.html",
+   "qvc_products": 103,
+   "status": "restricted",
+   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 0 approval, 10 restricted of 10",
+   "keepa_brands": [
+    "Tarte",
+    "tarte"
+   ],
+   "nick_qvc": {
+    "leads": 17,
+    "bought": 11,
+    "spend": 6041,
+    "last": "2025-01-03"
+   }
+  },
+  {
+   "name": "Philosophy",
+   "slug": "philosophy",
+   "qvc_url": "https://www.qvc.com/c/beauty/philosophy/-/rhty-1z13dvt/c.html",
+   "qvc_products": 195,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Philosophy",
+    "philosophy"
+   ]
+  },
+  {
+   "name": "Elemis",
+   "slug": "elemis",
+   "qvc_url": "https://www.qvc.com/c/beauty/elemis/-/rhty-1z12uys/c.html",
+   "qvc_products": 168,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Elemis",
+    "ELEMIS"
+   ]
+  },
+  {
+   "name": "Tatcha",
+   "slug": "tatcha",
+   "qvc_url": "https://www.qvc.com/c/beauty/tatcha/-/rhty-1z13a89/c.html",
+   "qvc_products": 125,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Tatcha",
+    "TATCHA"
+   ]
+  },
+  {
+   "name": "Clinique",
+   "slug": "clinique",
+   "qvc_url": "https://www.qvc.com/c/beauty/clinique/-/rhty-1z1415m/c.html",
+   "qvc_products": 99,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Clinique"
+   ]
+  },
+  {
+   "name": "Bareminerals",
+   "slug": "bareminerals",
+   "qvc_url": "https://www.qvc.com/c/beauty/bareminerals/-/rhty-1z13bax/c.html",
+   "qvc_products": 74,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Bareminerals",
+    "bareMinerals"
+   ]
+  },
+  {
+   "name": "Strivectin",
+   "slug": "strivectin",
+   "qvc_url": "https://www.qvc.com/c/beauty/strivectin/-/rhty-1z13j0e/c.html",
+   "qvc_products": 63,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-22: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Strivectin",
+    "StriVectin"
+   ]
+  },
+  {
+   "name": "Laura Mercier",
+   "slug": "laura-mercier",
+   "qvc_url": "https://www.qvc.com/c/beauty/laura-mercier/-/rhty-1z14153/c.html",
+   "qvc_products": 61,
+   "status": "restricted",
+   "why": "Sephora monthly restriction check: 0 open, 0 approval, 288 restricted of 288 listings",
+   "keepa_brands": [
+    "Laura Mercier",
+    "Laura Mecier"
+   ]
+  },
+  {
+   "name": "Dermelect",
+   "slug": "dermelect",
+   "qvc_url": "https://www.qvc.com/c/beauty/dermelect/-/rhty-1z137q6/c.html",
+   "qvc_products": 47,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Dermelect"
+   ]
+  },
+  {
+   "name": "Too Faced",
+   "slug": "too-faced",
+   "qvc_url": "https://www.qvc.com/c/beauty/too-faced/-/rhty-1z13xi3/c.html",
+   "qvc_products": 46,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Too Faced"
+   ]
+  },
+  {
+   "name": "Violet and Brooks",
+   "slug": "violet-and-brooks",
+   "qvc_url": "https://www.qvc.com/c/beauty/violet-and-brooks/-/rhty-8zm2f7/c.html",
+   "qvc_products": 42,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Violet and Brooks",
+    "Violet & Brooks"
+   ]
+  },
+  {
+   "name": "Aveda",
+   "slug": "aveda",
+   "qvc_url": "https://www.qvc.com/c/beauty/aveda/-/rhty-1aqct1z/c.html",
+   "qvc_products": 39,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Aveda",
+    "AVEDA"
+   ]
+  },
+  {
+   "name": "Smashbox",
+   "slug": "smashbox",
+   "qvc_url": "https://www.qvc.com/c/beauty/smashbox/-/rhty-11zbip9/c.html",
+   "qvc_products": 38,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Smashbox"
+   ]
+  },
+  {
+   "name": "Versace",
+   "slug": "versace",
+   "qvc_url": "https://www.qvc.com/c/beauty/versace/-/rhty-1z13txa/c.html",
+   "qvc_products": 37,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Versace"
+   ]
+  },
+  {
+   "name": "Perricone Md",
+   "slug": "perricone-md",
+   "qvc_url": "https://www.qvc.com/c/beauty/perricone-md/-/rhty-1z13e9m/c.html",
+   "qvc_products": 36,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Perricone Md",
+    "Perricone MD"
+   ]
+  },
+  {
+   "name": "Amika",
+   "slug": "amika",
+   "qvc_url": "https://www.qvc.com/c/beauty/amika/-/rhty-1z12ob5/c.html",
+   "qvc_products": 35,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Amika"
+   ]
+  },
+  {
+   "name": "Guerlain",
+   "slug": "guerlain",
+   "qvc_url": "https://www.qvc.com/c/beauty/guerlain/-/rhty-1z13xaw/c.html",
+   "qvc_products": 35,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-12-06: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Guerlain"
+   ]
+  },
+  {
+   "name": "Pmd",
+   "slug": "pmd",
+   "qvc_url": "https://www.qvc.com/c/beauty/pmd/-/rhty-1z13ah4/c.html",
+   "qvc_products": 35,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 1/1 top ASINs",
+   "keepa_brands": [
+    "Pmd",
+    "PMD"
+   ]
+  },
+  {
+   "name": "T3",
+   "slug": "t3",
+   "qvc_url": "https://www.qvc.com/c/beauty/t3/-/rhty-1z14129/c.html",
+   "qvc_products": 34,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "T3"
+   ]
+  },
+  {
+   "name": "Burberry",
+   "slug": "burberry",
+   "qvc_url": "https://www.qvc.com/c/beauty/burberry/-/rhty-ep2dwl/c.html",
+   "qvc_products": 33,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-22: restricted (not eligible) on 4/5 top ASINs",
+   "keepa_brands": [
+    "Burberry",
+    "BURBERRY"
+   ]
+  },
+  {
+   "name": "Pop Sonic",
+   "slug": "pop-sonic",
+   "qvc_url": "https://www.qvc.com/c/beauty/pop-sonic/-/rhty-1z12sh9/c.html",
+   "qvc_products": 29,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Pop Sonic"
+   ]
+  },
+  {
+   "name": "June Jacobs",
+   "slug": "june-jacobs",
+   "qvc_url": "https://www.qvc.com/c/beauty/june-jacobs/-/rhty-1z13es3/c.html",
+   "qvc_products": 27,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "June Jacobs"
+   ]
+  },
+  {
+   "name": "Kevyn Aucoin Beauty",
+   "slug": "kevyn-aucoin-beauty",
+   "qvc_url": "https://www.qvc.com/c/beauty/kevyn-aucoin-beauty/-/rhty-e1bznhl4/c.html",
+   "qvc_products": 27,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Kevyn Aucoin Beauty",
+    "Kevyn Aucoin"
+   ]
+  },
+  {
+   "name": "Loccitane",
+   "slug": "loccitane",
+   "qvc_url": "https://www.qvc.com/c/beauty/loccitane/-/rhty-1z1415v/c.html",
+   "qvc_products": 27,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Loccitane",
+    "L'OCCITANE"
+   ]
+  },
+  {
+   "name": "Calvin Klein",
+   "slug": "calvin-klein",
+   "qvc_url": "https://www.qvc.com/c/beauty/calvin-klein/-/rhty-1z13xez/c.html",
+   "qvc_products": 25,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Calvin Klein"
+   ]
+  },
+  {
+   "name": "Borghese",
+   "slug": "borghese",
+   "qvc_url": "https://www.qvc.com/c/beauty/borghese/-/rhty-1z13v0z/c.html",
+   "qvc_products": 24,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Borghese"
+   ]
+  },
+  {
+   "name": "Butter London",
+   "slug": "butter-london",
+   "qvc_url": "https://www.qvc.com/c/beauty/butter-london/-/rhty-1z13az1/c.html",
+   "qvc_products": 24,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Butter London",
+    "butter LONDON"
+   ]
+  },
+  {
+   "name": "Jimmy Choo",
+   "slug": "jimmy-choo",
+   "qvc_url": "https://www.qvc.com/c/beauty/jimmy-choo/-/rhty-1z12lqp/c.html",
+   "qvc_products": 24,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Jimmy Choo",
+    "JIMMY CHOO"
+   ]
+  },
+  {
+   "name": "Juliette Has A Gun",
+   "slug": "juliette-has-a-gun",
+   "qvc_url": "https://www.qvc.com/c/beauty/juliette-has-a-gun/-/rhty-x130fa/c.html",
+   "qvc_products": 24,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Juliette Has A Gun"
+   ]
+  },
+  {
+   "name": "Lolita Lempicka",
+   "slug": "lolita-lempicka",
+   "qvc_url": "https://www.qvc.com/c/beauty/lolita-lempicka/-/rhty-bxl2sb/c.html",
+   "qvc_products": 23,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Lolita Lempicka"
+   ]
+  },
+  {
+   "name": "Coach",
+   "slug": "coach",
+   "qvc_url": "https://www.qvc.com/c/beauty/coach/-/rhty-1z13xls/c.html",
+   "qvc_products": 21,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Coach"
+   ]
+  },
+  {
+   "name": "Mdsolarsciences",
+   "slug": "mdsolarsciences",
+   "qvc_url": "https://www.qvc.com/c/beauty/mdsolarsciences/-/rhty-e1bzn9m9/c.html",
+   "qvc_products": 20,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Mdsolarsciences",
+    "MDSolarSciences"
+   ]
+  },
+  {
+   "name": "Origins",
+   "slug": "origins",
+   "qvc_url": "https://www.qvc.com/c/beauty/origins/-/rhty-1z1414m/c.html",
+   "qvc_products": 19,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Origins"
+   ]
+  },
+  {
+   "name": "K18",
+   "slug": "k18",
+   "qvc_url": "https://www.qvc.com/c/beauty/k18/-/rhty-e1bzlk81/c.html",
+   "qvc_products": 16,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "K18"
+   ]
+  },
+  {
+   "name": "Clarityrx",
+   "slug": "clarityrx",
+   "qvc_url": "https://www.qvc.com/c/beauty/clarityrx/-/rhty-9ryuee/c.html",
+   "qvc_products": 15,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Clarityrx",
+    "ClarityRx"
+   ]
+  },
+  {
+   "name": "Dolce and Gabbana",
+   "slug": "dolce-and-gabbana",
+   "qvc_url": "https://www.qvc.com/c/beauty/dolce-and-gabbana/-/rhty-1ttv3ce/c.html",
+   "qvc_products": 15,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Dolce and Gabbana",
+    "Dolce&Gabbana"
+   ]
+  },
+  {
+   "name": "Drybar",
+   "slug": "drybar",
+   "qvc_url": "https://www.qvc.com/c/beauty/drybar/-/rhty-1z13adn/c.html",
+   "qvc_products": 14,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Drybar"
+   ]
+  },
+  {
+   "name": "No Makeup Makeup",
+   "slug": "no-makeup-makeup",
+   "qvc_url": "https://www.qvc.com/c/beauty/no-makeup-makeup/-/rhty-xsh7y4/c.html",
+   "qvc_products": 14,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "No Makeup Makeup"
+   ]
+  },
+  {
+   "name": "Paco Rabanne",
+   "slug": "paco-rabanne",
+   "qvc_url": "https://www.qvc.com/c/beauty/paco-rabanne/-/rhty-1z13xr0/c.html",
+   "qvc_products": 13,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Paco Rabanne",
+    "paco rabanne"
+   ]
+  },
+  {
+   "name": "Red Carpet Manicure",
+   "slug": "red-carpet-manicure",
+   "qvc_url": "https://www.qvc.com/c/beauty/red-carpet-manicure/-/rhty-1eo1dwy/c.html",
+   "qvc_products": 13,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Red Carpet Manicure",
+    "RC Red Carpet Manicure"
+   ]
+  },
+  {
+   "name": "Creed",
+   "slug": "creed",
+   "qvc_url": "https://www.qvc.com/c/beauty/creed/-/rhty-do4b1n/c.html",
+   "qvc_products": 12,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Creed"
+   ]
+  },
+  {
+   "name": "Naturally Serious",
+   "slug": "naturally-serious",
+   "qvc_url": "https://www.qvc.com/c/beauty/naturally-serious/-/rhty-16d1bxw/c.html",
+   "qvc_products": 12,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Naturally Serious"
+   ]
+  },
+  {
+   "name": "Disney",
+   "slug": "disney",
+   "qvc_url": "https://www.qvc.com/c/beauty/disney/-/rhty-1z141bt/c.html",
+   "qvc_products": 11,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Disney"
+   ]
+  },
+  {
+   "name": "Be Free by Danielle Fishel",
+   "slug": "be-free-by-danielle-fishel",
+   "qvc_url": "https://www.qvc.com/c/beauty/be-free-by-danielle-fishel/-/rhty-pdrfpp/c.html",
+   "qvc_products": 10,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Be Free by Danielle Fishel"
+   ]
+  },
+  {
+   "name": "Carolina Herrera",
+   "slug": "carolina-herrera",
+   "qvc_url": "https://www.qvc.com/c/beauty/carolina-herrera/-/rhty-1z13ye6/c.html",
+   "qvc_products": 10,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Carolina Herrera"
+   ]
+  },
+  {
+   "name": "Mint",
+   "slug": "mint",
+   "qvc_url": "https://www.qvc.com/c/beauty/mint/-/rhty-1z13e2b/c.html",
+   "qvc_products": 10,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Mint",
+    "MINT"
+   ]
+  },
+  {
+   "name": "Polo",
+   "slug": "polo",
+   "qvc_url": "https://www.qvc.com/c/beauty/polo/-/rhty-1z139pi/c.html",
+   "qvc_products": 10,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Polo",
+    "RALPH LAUREN FRAGRANCES"
+   ]
+  },
+  {
+   "name": "Hugo Boss",
+   "slug": "hugo-boss",
+   "qvc_url": "https://www.qvc.com/c/beauty/hugo-boss/-/rhty-1z140t6/c.html",
+   "qvc_products": 9,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Hugo Boss"
+   ]
+  },
+  {
+   "name": "Maison Margiela",
+   "slug": "maison-margiela",
+   "qvc_url": "https://www.qvc.com/c/beauty/maison-margiela/-/rhty-fk6kwc/c.html",
+   "qvc_products": 9,
+   "status": "restricted",
+   "why": "Sephora monthly restriction check: 0 open, 0 approval, 32 restricted of 32 listings",
+   "keepa_brands": [
+    "Maison Margiela"
+   ]
+  },
+  {
+   "name": "Anastasia Beverly Hills",
+   "slug": "anastasia-beverly-hills",
+   "qvc_url": "https://www.qvc.com/c/beauty/anastasia-beverly-hills/-/rhty-1sn0drk/c.html",
+   "qvc_products": 8,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-22: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Anastasia Beverly Hills"
+   ]
+  },
+  {
+   "name": "Azzaro",
+   "slug": "azzaro",
+   "qvc_url": "https://www.qvc.com/c/beauty/azzaro/-/rhty-1ggzgoh/c.html",
+   "qvc_products": 8,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Azzaro"
+   ]
+  },
+  {
+   "name": "Dyson",
+   "slug": "dyson",
+   "qvc_url": "https://www.qvc.com/c/beauty/dyson/-/rhty-1z13ibw/c.html",
+   "qvc_products": 8,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-22: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Dyson"
+   ]
+  },
+  {
+   "name": "Thierry Mugler",
+   "slug": "thierry-mugler",
+   "qvc_url": "https://www.qvc.com/c/beauty/thierry-mugler/-/rhty-e1bznirt/c.html",
+   "qvc_products": 8,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 3/5 top ASINs",
+   "keepa_brands": [
+    "Thierry Mugler",
+    "Mugler"
+   ]
+  },
+  {
+   "name": "Bare It All",
+   "slug": "bare-it-all",
+   "qvc_url": "https://www.qvc.com/c/beauty/bare-it-all/-/rhty-e1bzlk87/c.html",
+   "qvc_products": 7,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Bare It All"
+   ]
+  },
+  {
+   "name": "Bio Ionic",
+   "slug": "bio-ionic",
+   "qvc_url": "https://www.qvc.com/c/beauty/bio-ionic/-/rhty-chr8ff/c.html",
+   "qvc_products": 7,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Bio Ionic",
+    "BIO IONIC"
+   ]
+  },
+  {
+   "name": "Davidoff",
+   "slug": "davidoff",
+   "qvc_url": "https://www.qvc.com/c/beauty/davidoff/-/rhty-14ly1hw/c.html",
+   "qvc_products": 7,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Davidoff"
+   ]
+  },
+  {
+   "name": "Gucci",
+   "slug": "gucci",
+   "qvc_url": "https://www.qvc.com/c/beauty/gucci/-/rhty-1z13xnq/c.html",
+   "qvc_products": 7,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Gucci"
+   ]
+  },
+  {
+   "name": "Bond No 9",
+   "slug": "bond-no-9",
+   "qvc_url": "https://www.qvc.com/c/beauty/bond-no-9/-/rhty-g21qsl/c.html",
+   "qvc_products": 6,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Bond No 9",
+    "Bond No. 9"
+   ]
+  },
+  {
+   "name": "Elizabeth Arden",
+   "slug": "elizabeth-arden",
+   "qvc_url": "https://www.qvc.com/c/beauty/elizabeth-arden/-/rhty-1z13xkq/c.html",
+   "qvc_products": 6,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Elizabeth Arden"
+   ]
+  },
+  {
+   "name": "Marc Jacobs",
+   "slug": "marc-jacobs",
+   "qvc_url": "https://www.qvc.com/c/beauty/marc-jacobs/-/rhty-1mx2wm7/c.html",
+   "qvc_products": 6,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-22: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Marc Jacobs"
+   ]
+  },
+  {
+   "name": "Minetan",
+   "slug": "minetan",
+   "qvc_url": "https://www.qvc.com/c/beauty/minetan/-/rhty-1z12ql7/c.html",
+   "qvc_products": 6,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Minetan",
+    "MINETAN BODY.SKIN"
+   ]
+  },
+  {
+   "name": "Ariana Grande",
+   "slug": "ariana-grande",
+   "qvc_url": "https://www.qvc.com/c/beauty/ariana-grande/-/rhty-p3l542/c.html",
+   "qvc_products": 5,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Ariana Grande"
+   ]
+  },
+  {
+   "name": "Dermaflash",
+   "slug": "dermaflash",
+   "qvc_url": "https://www.qvc.com/c/beauty/dermaflash/-/rhty-1z12vnu/c.html",
+   "qvc_products": 5,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Dermaflash",
+    "DERMAFLASH"
+   ]
+  },
+  {
+   "name": "Ralph Lauren",
+   "slug": "ralph-lauren",
+   "qvc_url": "https://www.qvc.com/c/beauty/ralph-lauren/-/rhty-1z13xa6/c.html",
+   "qvc_products": 5,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-29: restricted (not eligible) on 3/5 top ASINs",
+   "keepa_brands": [
+    "Ralph Lauren",
+    "RALPH LAUREN"
+   ]
+  },
+  {
+   "name": "Serge Normant",
+   "slug": "serge-normant",
+   "qvc_url": "https://www.qvc.com/c/beauty/serge-normant/-/rhty-e1bzlkao/c.html",
+   "qvc_products": 5,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 3/3 top ASINs",
+   "keepa_brands": [
+    "Serge Normant"
+   ]
+  },
+  {
+   "name": "Valentino",
+   "slug": "valentino",
+   "qvc_url": "https://www.qvc.com/c/beauty/valentino/-/rhty-1z13v1l/c.html",
+   "qvc_products": 5,
+   "status": "restricted",
+   "why": "Sephora monthly restriction check: 0 open, 0 approval, 10 restricted of 10 listings",
+   "keepa_brands": [
+    "Valentino"
+   ]
+  },
+  {
+   "name": "Juicy Couture",
+   "slug": "juicy-couture",
+   "qvc_url": "https://www.qvc.com/c/beauty/juicy-couture/-/rhty-1z13a0p/c.html",
+   "qvc_products": 4,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Juicy Couture"
+   ]
+  },
+  {
+   "name": "Moschino",
+   "slug": "moschino",
+   "qvc_url": "https://www.qvc.com/c/beauty/moschino/-/rhty-1z13r5f/c.html",
+   "qvc_products": 4,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 3/5 top ASINs",
+   "keepa_brands": [
+    "Moschino",
+    "MOSCHINO"
+   ]
+  },
+  {
+   "name": "Prada",
+   "slug": "prada",
+   "qvc_url": "https://www.qvc.com/c/beauty/prada/-/rhty-1jtkp7q/c.html",
+   "qvc_products": 4,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Prada"
+   ]
+  },
+  {
+   "name": "Vince Camuto",
+   "slug": "vince-camuto",
+   "qvc_url": "https://www.qvc.com/c/beauty/vince-camuto/-/rhty-1z13icy/c.html",
+   "qvc_products": 4,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Vince Camuto"
+   ]
+  },
+  {
+   "name": "Grande Cosmetics",
+   "slug": "grande-cosmetics",
+   "qvc_url": "https://www.qvc.com/c/beauty/grande-cosmetics/-/rhty-gooal6/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Grande Cosmetics"
+   ]
+  },
+  {
+   "name": "Jean Paul Gaultier",
+   "slug": "jean-paul-gaultier",
+   "qvc_url": "https://www.qvc.com/c/beauty/jean-paul-gaultier/-/rhty-zkb18z/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-12-06: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Jean Paul Gaultier"
+   ]
+  },
+  {
+   "name": "Lunaescent",
+   "slug": "lunaescent",
+   "qvc_url": "https://www.qvc.com/c/beauty/lunaescent/-/rhty-e1bzmqut/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 2/2 top ASINs",
+   "keepa_brands": [
+    "Lunaescent",
+    "LUNAESCENT"
+   ]
+  },
+  {
+   "name": "Pink Sugar",
+   "slug": "pink-sugar",
+   "qvc_url": "https://www.qvc.com/c/beauty/pink-sugar/-/rhty-1z141gl/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Pink Sugar"
+   ]
+  },
+  {
+   "name": "Salvatore Ferragamo",
+   "slug": "salvatore-ferragamo",
+   "qvc_url": "https://www.qvc.com/c/beauty/salvatore-ferragamo/-/rhty-1z13xb0/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 3/5 top ASINs",
+   "keepa_brands": [
+    "Salvatore Ferragamo"
+   ]
+  },
+  {
+   "name": "Tom Ford",
+   "slug": "tom-ford",
+   "qvc_url": "https://www.qvc.com/c/beauty/tom-ford/-/rhty-1lr1xyl/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Tom Ford"
+   ]
+  },
+  {
+   "name": "Yves Saint Laurent",
+   "slug": "yves-saint-laurent",
+   "qvc_url": "https://www.qvc.com/c/beauty/yves-saint-laurent/-/rhty-1z141r9/c.html",
+   "qvc_products": 3,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Yves Saint Laurent"
+   ]
+  },
+  {
+   "name": "Armani",
+   "slug": "armani",
+   "qvc_url": "https://www.qvc.com/c/beauty/armani/-/rhty-1z13xi5/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-15: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Armani",
+    "Armani Beauty"
+   ]
+  },
+  {
+   "name": "Cacharel",
+   "slug": "cacharel",
+   "qvc_url": "https://www.qvc.com/c/beauty/cacharel/-/rhty-1faiac5/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Cacharel"
+   ]
+  },
+  {
+   "name": "Diesel",
+   "slug": "diesel",
+   "qvc_url": "https://www.qvc.com/c/beauty/diesel/-/rhty-1l97r8p/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Diesel"
+   ]
+  },
+  {
+   "name": "Elie Saab",
+   "slug": "elie-saab",
+   "qvc_url": "https://www.qvc.com/c/beauty/elie-saab/-/rhty-l7zpei/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Elie Saab"
+   ]
+  },
+  {
+   "name": "Jack Black",
+   "slug": "jack-black",
+   "qvc_url": "https://www.qvc.com/c/beauty/jack-black/-/rhty-1z13frd/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Jack Black"
+   ]
+  },
+  {
+   "name": "Julep",
+   "slug": "julep",
+   "qvc_url": "https://www.qvc.com/c/beauty/julep/-/rhty-1z13b3k/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Julep"
+   ]
+  },
+  {
+   "name": "Lacoste",
+   "slug": "lacoste",
+   "qvc_url": "https://www.qvc.com/c/beauty/lacoste/-/rhty-1z13y60/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Lacoste"
+   ]
+  },
+  {
+   "name": "Murad",
+   "slug": "murad",
+   "qvc_url": "https://www.qvc.com/c/beauty/murad/-/rhty-1z1400i/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-12-06: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Murad"
+   ]
+  },
+  {
+   "name": "Nudestix",
+   "slug": "nudestix",
+   "qvc_url": "https://www.qvc.com/c/beauty/nudestix/-/rhty-1z12yw2/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-12-06: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Nudestix"
+   ]
+  },
+  {
+   "name": "Ordo",
+   "slug": "ordo",
+   "qvc_url": "https://www.qvc.com/c/beauty/ordo/-/rhty-1ho91o6/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 3/3 top ASINs",
+   "keepa_brands": [
+    "Ordo",
+    "Le Touche"
+   ]
+  },
+  {
+   "name": "Revlon",
+   "slug": "revlon",
+   "qvc_url": "https://www.qvc.com/c/beauty/revlon/-/rhty-1z13y2w/c.html",
+   "qvc_products": 2,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Revlon",
+    "REVLON"
+   ]
+  },
+  {
+   "name": "Al Haramain",
+   "slug": "al-haramain",
+   "qvc_url": "https://www.qvc.com/c/beauty/al-haramain/-/rhty-e1bznhvv/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Al Haramain"
+   ]
+  },
+  {
+   "name": "Blendsmart",
+   "slug": "blendsmart",
+   "qvc_url": "https://www.qvc.com/c/beauty/blendsmart/-/rhty-e1bzlk88/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Blendsmart",
+    "blendSMART"
+   ]
+  },
+  {
+   "name": "Boucheron",
+   "slug": "boucheron",
+   "qvc_url": "https://www.qvc.com/c/beauty/boucheron/-/rhty-1z13t6w/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Boucheron",
+    "BOUCHERON"
+   ]
+  },
+  {
+   "name": "Buxom",
+   "slug": "buxom",
+   "qvc_url": "https://www.qvc.com/c/beauty/buxom/-/rhty-nbcb70/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Buxom"
+   ]
+  },
+  {
+   "name": "Donna Karan",
+   "slug": "donna-karan",
+   "qvc_url": "https://www.qvc.com/c/beauty/donna-karan/-/rhty-1z13tzq/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "Nick can't sell this brand",
+   "keepa_brands": [
+    "Donna Karan"
+   ]
+  },
+  {
+   "name": "Dr Jart",
+   "slug": "dr-jart",
+   "qvc_url": "https://www.qvc.com/c/beauty/dr-jart/-/rhty-1z12qm9/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "Sephora brand screen 2026-11-22: restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "Dr Jart",
+    "Dr.Jart+"
+   ]
+  },
+  {
+   "name": "English Laundry",
+   "slug": "english-laundry",
+   "qvc_url": "https://www.qvc.com/c/beauty/english-laundry/-/rhty-1az5ynm/c.html",
+   "qvc_products": 1,
+   "status": "restricted",
+   "why": "restricted (not eligible) on 5/5 top ASINs",
+   "keepa_brands": [
+    "English Laundry"
+   ]
+  }
+ ]
+}
