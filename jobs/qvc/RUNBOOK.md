@@ -45,3 +45,12 @@ Pick the store at the top of the Lead DB page (the select shows once there are t
   (Westmore, Serious Skincare, Dr. Denese, Benefit, Josie Maran, Algenist, WEN, Lawless). The other open brands wait for
   Keepa budget.
 - No product page read yet, so every pair is held for S&H. 24 product pages are queued (pairs at 15%+ before S&H).
+
+## Sold out, gone and returning items (Nick, Dec 9, 2026, option 1)
+- A pair whose QVC item is sold out ("SOLD OUT / no longer available" page) or missing from its freshly read brand page
+  gets extra.qvc_gone_since. After 14 days the daily run sets it inactive with extra.qvc_retired (never deleted). If the
+  item is back on its brand page and not sold out, the pair is switched on again (extra.qvc_back).
+- QVC usually gives a returning product a new item number. `qvc_build.py --new-only` (daily) matches items the matcher
+  hasn't seen (state: $SEPH_DATA/qvc_cat/seen_items.json) and posts only pairs the Hub doesn't have. Nick's lead pairs
+  follow the product: when a lead's item is gone, the current item with the same product words (QVC link slug vs item
+  name, without duo / size / set words; Jaccard >= 0.75, clear best) gets the pair, reason "relinked from QVC item ...".
