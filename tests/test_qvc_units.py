@@ -76,7 +76,10 @@ def test_gate_keeps_right_pairs():
 
 
 def test_review_round2():
-    assert QM.gate("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil", "high")
-    assert QM.gate("Dr. Denese SPF 40 Tinted Defense Day Cream", "Dr. Denese Broad Spectrum SPF 40 Defense Day Cream 2 oz", "high")
+    # round 3: variant words lower confidence (the check decides), never block: Nick's lead pairs Tinted with B0BRQPPLPC
+    assert QM.variant_conflict("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil") == ["detailer", "microfine"]
+    assert QM.variant_conflict("Dr. Denese SPF 40 Tinted Defense Day Cream", "Dr. Denese Broad Spectrum SPF 40 Defense Day Cream 2 oz") == ["tinted"]
+    assert QM.gate("Lawless Forget The Filler Plumping Foundation with Brush", "Lawless Foundation Brush, 1 Count", "high")
+    assert QM.gate("Westmore 60-Second Eye Effects Gel", "Westmore Beauty 60 Second Eye Effects Gel & Fan - 0.33 fl oz", "high")
     assert qb.units_of("Benefit Precisely My Brow Pencil & 24hr Brow Setter") == (2, True)
     assert qb.units_of("WEN by Chaz Dean 8-oz Botanical Hair & Scalp Tonic") == (1, False)

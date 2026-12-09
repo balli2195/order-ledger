@@ -48,12 +48,12 @@ TYPES = {
     "tint": ["tint", "tinted"],
     "palette": ["palette"],
     "shadow": ["shadow", "eyeshadow"],
-    "brush": ["brush", "kabuki"],
+    "brush": ["brush", "kabuki", "fan", "spoolie", "sharpener", "bag", "pouch"],
     "mitt": ["mitt", "applicator", "sponge"],
     "perfume": ["perfume", "parfum", "toilette", "cologne", "fragrance"],
     "treatment": ["treatment"],
     "sunscreen": ["sunscreen", "spf"],
-    "tool": ["tool", "device", "dryer", "straightener", "curler", "iron", "sharpener", "tweezer"],
+    "tool": ["tool", "device", "dryer", "straightener", "curler", "iron", "tweezer"],
 }
 # line / variant words that must agree when either side names one (Lead DB review, Dec 9, 2026). Not "waterproof":
 # Amazon adds it to Goof Proof pencils QVC sells without the word.
@@ -143,12 +143,24 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
         for x in ("lip", "eye", "body"):
             if aa[x] and not aq[x] and not any(aq[y] for y in ("lip", "eye", "body", "face") if y != x):
                 return f"Amazon listing is a {x} product; the QVC item doesn't say {x}"
-        if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"}:
-            return f"QVC name has no product type; Amazon is a {'/'.join(sorted(ta))}"
-        wq, wa = set(words(q)), set(words(a))
-        for v in VARIANT:
-            if (v in wq) != (v in wa):
-                return f"'{v}' on one side only"
+        if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"} and confidence != "high":
+            return f"QVC name has no product type; Amazon is a {'/'.join(sorted(ta))}"   # high: variant_conflict lowers it
+        TOOL = r"(brush|sharpener|spoolie|bag|pouch|applicator)"
+        def tool_head(t):   # a tool word that isn't an add-on ("... with Brush", "& Sharpener")
+            return [m.group(1).lower() for m in re.finditer(r"\b" + TOOL + r"\b", t, re.I)
+                    if not re.search(r"(?:\bwith|\bw/|&|\+)\s*(?:\w+\s+){0,2}$", t[:m.start()], re.I)]
+        th = tool_head(a)
+        if th and not tool_head(q) and tq - {"brush", "tool", "mitt"}:
+            return f"Amazon listing is the tool alone ({th[0]}); the QVC item is a cosmetic"
+        wq = set(words(q + " " + qc))
+        for m in re.finditer(r"\s(?:&|\+|with|w/)\s+([A-Za-z]+)", a):
+            w = m.group(1).lower()
+            seg = re.split(r"[-,(|]", a[m.end() - len(m.group(1)):])[0]
+            if not types_of(seg) - types_of(q):   # "+ Vitamin E" is an ingredient, "& Fan" a piece (Dec 9, 2026)
+                continue
+            if w not in wq and w not in ("and", "the", "a") and not re.search(re.escape(m.group(0).strip()), q, re.I):
+                if not (set(words(a[:m.start()])) & {"shape", "hair"}):   # "Easy Shape & Fill", "Hair & Scalp": one product
+                    return f"Amazon listing adds a piece ('{m.group(0).strip()}') the QVC item doesn't name"
         st = amazon_set(a)
         if st and not qvc_mixed:
             return f"Amazon listing is a set ({st}); the QVC item is one product"
@@ -160,13 +172,8 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             want = as_[k][0] / max(int(pack_qty or 1), 1)
             if not any(abs(v - x) / max(v, x) <= 0.035 for x in qs[k] for v in (want, as_[k][0])):
                 return f"size differs: QVC {', '.join(f'{x:.2f}' for x in qs[k])} {k}, Amazon {as_[k][0]:.2f} {k}" + (f" (pack of {pack_qty})" if (pack_qty or 1) > 1 else "")
-    if not lead and not (qs["oz"] and as_["oz"]) and not (qs["g"] and as_["g"]):
-        bq, ba = bool(BIG.search(q)), bool(BIG.search(a))
-        sq, sa = bool(SMALL.search(q)), bool(SMALL.search(a))
-        if bq != ba:
-            return "super-size / mega-size on one side only"
-        if sq != sa:
-            return "mini / travel size on one side only"
+    # super-size / mini on one side only isn't a block (round 3: Nick's leads pair the Super-Size Eye Duo with 0.68 oz
+    # listings): variant_conflict lowers the pair, and the daily run holds it until the QVC size is read and agrees
     return None
 
 
@@ -181,3 +188,18 @@ def amazon_units(title):
     if re.search(r"\btrio\b", t):
         return 3
     return 1
+
+
+def variant_conflict(qvc_name, amazon_title):
+    """A line / variant word on one side only (Detailer, Tinted, Rich ...): not a block, it lowers the pair to medium
+    so the match check decides (Lead DB review round 3: Nick's lead pairs Tinted Day Defense Duo with B0BRQPPLPC)."""
+    wq, wa = set(words(qvc_name)), set(words(amazon_title))
+    out = [v for v in sorted(VARIANT) if (v in wq) != (v in wa)]
+    if bool(BIG.search(qvc_name or "")) != bool(BIG.search(amazon_title or "")):
+        out.append("super-size")
+    if bool(SMALL.search(qvc_name or "")) != bool(SMALL.search(amazon_title or "")):
+        out.append("mini")
+    tq, ta = types_of(qvc_name), types_of(amazon_title)
+    if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"}:
+        out.append("no QVC product type")
+    return out

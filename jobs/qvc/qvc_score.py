@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--write-gold", action="store_true", help="write the Hub doc match_gold/QVC")
     a = ap.parse_args()
     cfg = {b["slug"]: b for b in json.load(open(os.path.join(HERE, "brands.json")))["brands"]}
     item_brand, match, names = {}, {}, {}
@@ -103,15 +104,38 @@ def main():
     false_by_item = {}
     for item in {i for _, i in sample}:
         false_by_item[item] = sum(1 for (a_, i_), x in mine.items() if i_ == item and x.get("active", True) and a_ not in nick_by_item[item])
+    # gold doc (Hub match_gold/QVC): Nick's lead pairs = correct; pairs the Lead DB review named = wrong
+    wrong = json.load(open(os.path.join(HERE, "gold_wrong.json")))
+    gold = [{"asin": k[0], "product_id": "qvc:" + k[1], "label": "correct", "rule": "Nick bought it",
+             "source": "Nick lead", "date": str(v.get("date") or "")[:10]} for k, v in sorted(leads.items())]
+    gold += [{**w, "label": "wrong", "source": "Lead DB review"} for w in wrong]
+    if a.write_gold:
+        C.hub("PUT", "/api/engine/docs/match_gold/QVC", {"pairs": gold, "at": str(C.today())})
+    still_wrong = [w for w in wrong if (w["asin"], w["product_id"].split(":", 1)[1]) in mine
+                   and mine[(w["asin"], w["product_id"].split(":", 1)[1])].get("active", True)]
+    # lead pairs a gate rule blocks (sets of different pieces aside: their pieces can't match a set name)
+    exc = {(x["asin"], x["product_id"]): x["why"] for x in json.load(open(os.path.join(HERE, "lead_exceptions.json")))}
+    blocked = []
+    for r in built:
+        if not str(r.get("match_reason") or "").startswith("Nick lead") or (r.get("extra") or {}).get("qvc_set"):
+            continue
+        why = QM.gate(r["sephora_name"], r.get("amazon_title"), "high", False, None, (r.get("extra") or {}).get("pack_qty") or 1)
+        if why and r.get("amazon_title") and (r["asin"], r["product_id"]) not in exc:
+            blocked.append((r["asin"], r["product_id"], r["sephora_name"][:45], why))
     n = len(sample)
     L = [f"# QVC matcher vs Nick's leads ({C.today()}, seed {a.seed})", "",
          f"- QVC lead pairs: {len(leads)}; on a read page of a built brand: {len(pool)} ({len(by_brand)} brands); scored: {n}",
          f"- found by the matcher (incl. duo/trio copies): {found}/{n}; kept active after the gate: {kept}/{n}",
          f"- false ASINs on the sampled lead items: {sum(false_by_item.values())} over {len(false_by_item)} items "
          f"(max {max(false_by_item.values() or [0])})", ""]
+    L += [f"- gold doc: {len(gold)} pairs ({len(leads)} correct, {len(wrong)} wrong)" + (" (written)" if a.write_gold else ""),
+          f"- wrong pairs still active: {len(still_wrong)}" + "".join(f"\n  - {w['asin']} {w['product_id']} ({w['rule']})" for w in still_wrong),
+          f"- lead pairs a gate rule blocks: {len(blocked)}" + "".join(f"\n  - {b_[0]} {b_[1]} {b_[2]}: {b_[3]}" for b_ in blocked), ""]
     L += [f"- {'KEPT ' if k else 'found' if f else 'miss '} {b} https://www.amazon.com/dp/{asin} {item} {nm} {got}" for b, asin, item, f, k, nm, got in rows]
     open(os.path.join(QCAT, "lead_score.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
+    if blocked:
+        sys.exit(f"FAIL: a gate rule blocks {len(blocked)} lead pair(s); every rule must keep Nick's lead pairs passing")
 
 
 if __name__ == "__main__":

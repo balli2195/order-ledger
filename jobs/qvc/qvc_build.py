@@ -188,6 +188,12 @@ def build_brand(b, prods, sh_by_item):
             ex["pack_qty"] = au   # an Amazon duo / 2-pack takes that many QVC units
         why = QM.gate(row.get("sephora_name"), row.get("amazon_title"), row.get("confidence"), bool(mixed),
                       None, ex.get("pack_qty") or 1)
+        vc = QM.variant_conflict(row.get("sephora_name"), row.get("amazon_title"))
+        if vc and not why and mixed:
+            why = f"QVC set of different pieces and a variant word on one side only ({', '.join(vc)})"
+        if vc and not why:
+            row["confidence"] = "medium" if row.get("confidence") == "high" else row.get("confidence")
+            ex["variant_words"] = vc   # the match check decides
         if not why and row.get("confidence") == "low":
             why = "low confidence (Lead DB review, Dec 9, 2026: nearly all low QVC pairs were wrong)"
         if why:
@@ -360,6 +366,9 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
     return n
 
 
+PAGE_TEXT = {}   # QVC item -> product page contents + description (read pages only)
+
+
 def requalify(row, sh):
     """Add S&H to the cost and recompute ROI and watch price (build.py priced the item alone)."""
     if row["extra"].get("qvc_set") and not row["extra"].get("qvc_share"):
@@ -380,6 +389,20 @@ def requalify(row, sh):
     row["roi_now"] = C.roi(cost, rev, ref, fee)
     row["roi_avg90"] = C.roi(cost, row.get("bb_avg90"), ref, fee) if row.get("bb_avg90") else None
     row["watch_price"] = C.watch_price(cost_full, ref, fee) if cost_full else None
+    # QVC size not known yet (not in the name, product page not read or silent): no catalog ROI until it is (Lead DB
+    # review round 2/3, Dec 9, 2026: Westmore A647342 was priced on 6.8 and 7 oz ASINs). The daily run queues the read.
+    item = str(row.get("product_id") or "").split(":", 1)[-1]
+    am = QM.sizes(row.get("amazon_title") or "")
+    unit = "oz" if am["oz"] else "g" if am["g"] else None
+    q = QM.sizes(" ; ".join([row.get("sephora_name") or "", PAGE_TEXT.get(item, "")]))
+    ex = row["extra"]
+    ex.pop("qvc_size", None)
+    ex.pop("roi_if_size_ok", None)
+    if not unit or not q[unit]:
+        ex["qvc_size"] = ("Amazon size not in its title" if not unit else
+                          "QVC size not on its product page" if item in PAGE_TEXT else "QVC size unread")
+        ex["roi_if_size_ok"] = row["roi_now"]
+        row["roi_now"] = row["roi_avg90"] = row["watch_price"] = None
 
 
 def main():
@@ -420,6 +443,10 @@ def main():
             continue
         items = [p["skuId"] for p in prods]
         pr = qvc_reads(items)
+        for i_, v_ in pr.items():
+            d_ = v_.get("data") or {}
+            if not d_.get("blocked"):
+                PAGE_TEXT[i_] = " ; ".join(list(d_.get("contents") or []) + [d_.get("desc") or ""])
         sh = {i: pr[i]["data"].get("sh") if not pr[i]["data"].get("free_sh") else 0.0 for i in pr if pr[i]["data"].get("sh") is not None or pr[i]["data"].get("free_sh")}
         rows, r = build_brand(b, prods, sh)
         nx = expand_multiples(b, prods, rows, sh)
