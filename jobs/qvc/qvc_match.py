@@ -150,7 +150,8 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             return [m.group(1).lower() for m in re.finditer(r"\b" + TOOL + r"\b", t, re.I)
                     if not re.search(r"(?:\bwith|\bw/|&|\+)\s*(?:\w+\s+){0,2}$", t[:m.start()], re.I)]
         th = tool_head(a)
-        if th and not tool_head(q) and tq - {"brush", "tool", "mitt"}:
+        # Nick, Dec 9, 2026: a QVC set that includes the tool ("Foundation with Brush") may sell its tool alone
+        if th and not re.search(r"\b" + re.escape(th[0]), q, re.I) and tq - {"brush", "tool", "mitt"}:
             return f"Amazon listing is the tool alone ({th[0]}); the QVC item is a cosmetic"
         wq = set(words(q + " " + qc))
         for m in re.finditer(r"\s(?:&|\+|with|w/)\s+([A-Za-z]+)", a):

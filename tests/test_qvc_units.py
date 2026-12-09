@@ -79,7 +79,29 @@ def test_review_round2():
     # round 3: variant words lower confidence (the check decides), never block: Nick's lead pairs Tinted with B0BRQPPLPC
     assert QM.variant_conflict("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil") == ["detailer", "microfine"]
     assert QM.variant_conflict("Dr. Denese SPF 40 Tinted Defense Day Cream", "Dr. Denese Broad Spectrum SPF 40 Defense Day Cream 2 oz") == ["tinted"]
-    assert QM.gate("Lawless Forget The Filler Plumping Foundation with Brush", "Lawless Foundation Brush, 1 Count", "high")
+    assert QM.gate("Lawless Forget The Filler Plumping Foundation", "Lawless Foundation Brush, 1 Count", "high")
     assert QM.gate("Westmore 60-Second Eye Effects Gel", "Westmore Beauty 60 Second Eye Effects Gel & Fan - 0.33 fl oz", "high")
     assert qb.units_of("Benefit Precisely My Brow Pencil & 24hr Brow Setter") == (2, True)
     assert qb.units_of("WEN by Chaz Dean 8-oz Botanical Hair & Scalp Tonic") == (1, False)
+
+
+def test_set_split_a721753():
+    # Nick, Dec 9, 2026: "Foundation with Brush" (A721753) -> the Foundation Brush listing is okay; if the foundation is
+    # also on Amazon it's included. The set is one buy; each piece's cost share = its net / the pieces' total net.
+    assert QM.gate("Lawless Forget The Filler Plumping Foundation with Brush", "LAWLESS Women's Foundation Brush, 1 Count", "high", True) is None
+    assert QM.gate("Lawless Forget The Filler Plumping Foundation", "LAWLESS Women's Foundation Brush, 1 Count", "high")
+    def row(asin, title, bb):
+        return {"asin": asin, "product_id": "qvc:A721753", "amazon_title": title, "buybox": bb, "fba_fee": 5.0,
+                "referral_pct": 0.15, "active": True, "match_reason": "score", "extra": {"qvc_set": True}}
+    brush = row("B0CKY5144L", "LAWLESS Women's Foundation Brush, 1 Count", 30.0)
+    found = row("B0FOUND001", "Lawless Forget The Filler Lip Plumping Foundation, Light", 50.0)
+    found2 = row("B0FOUND002", "Lawless Forget The Filler Lip Plumping Foundation, Medium", 48.0)
+    rows = [brush, found, found2]
+    assert qb.share_sets(rows, "Lawless") == 3
+    nb, nf = 30 - 4.5 - 5, 50 - 7.5 - 5
+    assert abs(brush["extra"]["qvc_share"] - nb / (nb + nf)) < 1e-3
+    assert found2["extra"]["qvc_share"] == found["extra"]["qvc_share"]   # shades: the same piece, not added
+    assert len(brush["extra"]["set_pieces"]) == 2
+    lone = [row("B0CKY5144L", "LAWLESS Women's Foundation Brush, 1 Count", 30.0)]
+    qb.share_sets(lone, "Lawless")
+    assert lone[0]["extra"]["qvc_share"] == 1.0   # the only piece on Amazon carries the whole cost

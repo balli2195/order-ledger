@@ -271,6 +271,32 @@ def expand_multiples(b, prods, rows, sh_by_item):
     for p in prods:
         u, mixed = (p.get("qvc") or {}).get("units") or (1, False)
         if mixed:
+            # a set's pieces (Nick, Dec 9, 2026): each part of the name ("Foundation" / "Brush") gets the ASINs of the
+            # single QVC item it names; share_sets prices the set as one buy
+            parts = [x for x in re.split(r"\s(?:&|\+|with|w/)\s", p["name"], flags=re.I) if x.strip()]
+            if len(parts) < 2:
+                continue
+            for part in parts:
+                one = relink(part, b["name"], [x for x in prods if x["skuId"] != p["skuId"]
+                                               and not ((x.get("qvc") or {}).get("units") or (1, False))[1]])
+                if not one:
+                    continue
+                for src in by_item.get(one["skuId"], []):
+                    if not src.get("active", True) or (src["asin"], "qvc:" + p["skuId"]) in have:
+                        continue
+                    if QM.gate(part, src.get("amazon_title"), src.get("confidence"), True):
+                        continue
+                    row = json.loads(json.dumps(src))
+                    row.update({"product_id": "qvc:" + p["skuId"], "sku_id": p["skuId"], "sephora_name": p["name"],
+                                "sephora_url": p["url"], "price_lo": p["price_lo"], "price_hi": p["price_hi"],
+                                "sale_price": p.get("sale_price"), "on_sale": p.get("on_sale")})
+                    row["match_reason"] = f"piece '{part.strip()[:40]}' of the QVC set, as QVC item {one['skuId']}; " + str(src.get("match_reason") or "")
+                    ex = row["extra"]
+                    for k_ in ("qvc_carts", "qvc_badges", "sh", "sh_unknown", "qvc_gate", "qvc_share"):
+                        ex.pop(k_, None)
+                    ex.update({"qvc_item": p["skuId"], "qvc_units": u, "qvc_set": True, "piece_of_set": one["skuId"]})
+                    add.append(row)
+                    have.add((row["asin"], row["product_id"]))
             continue
         # duo / trio of one product, or another QVC listing of the same product (Auto-Delivery, TSV, a reworded name)
         one = relink(p["name"], b["name"], [x for x in singles if x["skuId"] != p["skuId"]])
@@ -303,6 +329,58 @@ def expand_multiples(b, prods, rows, sh_by_item):
             have.add((row["asin"], row["product_id"]))
     rows += add
     return len(add)
+
+
+def net_of(row):
+    """Amazon net proceeds of one unit: Buy Box (else lowest FBA) minus referral and FBA fees; None if unknown."""
+    rev = row.get("buybox") or row.get("fba_low")
+    fee = row.get("fba_fee")
+    if not rev or fee is None:
+        return None
+    return rev - rev * C.referral_frac(row.get("referral_pct"), rev) - fee
+
+
+def share_sets(rows, brand):
+    """Split pricing for QVC sets of different pieces (Nick, Dec 9, 2026: "this is okay because if the price is low
+    enough i can still make a profit. however if the other product in the set is also on amazon then we need to include
+    that one too."). Each matched piece is its own Amazon listing; the set is one buy: cost = QVC price + S&H, proceeds =
+    the sum of each piece's net. Cost is shared in proportion to each piece's net, so every piece's ROI equals the set's
+    ROI. ASINs that are the same piece (shades, sizes: same product words) are alternatives, not added. A lone matched
+    piece carries the whole cost. Nick's lead pairs keep their qvc_share (from his cost). Sets whose pieces have no
+    Amazon net yet stay unpriced. extra.set_pieces lists every piece for the Lead DB."""
+    by_item = collections.defaultdict(list)
+    for r in rows:
+        ex = r.get("extra") or {}
+        if ex.get("qvc_set") and r.get("active", True) and not str(r.get("match_reason") or "").startswith("Nick lead"):
+            by_item[r["product_id"]].append(r)
+    n = 0
+    for item, rs in by_item.items():
+        groups = []   # [[rows of one piece]]
+        for r in rs:
+            w = core_words(r.get("amazon_title") or "", brand)
+            for g in groups:
+                gw = core_words(g[0].get("amazon_title") or "", brand)
+                if w and gw and len(w & gw) / len(w | gw) >= 0.5:
+                    g.append(r)
+                    break
+            else:
+                groups.append([r])
+        nets = []
+        for g in groups:
+            vals = [x for x in (net_of(r) for r in g) if x is not None]
+            nets.append(max(vals) if vals else None)
+        if any(v is None for v in nets) or sum(nets) <= 0:
+            continue
+        pieces = [{"asin": max(g, key=lambda r: net_of(r) or -1e9)["asin"], "alternatives": [r["asin"] for r in g],
+                   "buybox": max(g, key=lambda r: net_of(r) or -1e9).get("buybox"), "net": round(v, 2)} for g, v in zip(groups, nets)]
+        total = sum(max(v, 0.0) for v in nets)
+        for g, v in zip(groups, nets):
+            for r in g:
+                r["extra"]["qvc_share"] = round(max(v, 0.0) / total, 4) if total else None
+                r["extra"]["set_split"] = True
+                r["extra"]["set_pieces"] = pieces
+                n += 1
+    return n
 
 
 def add_lead_pairs(b, prods, rows, leads, sh_by_item):
@@ -451,6 +529,10 @@ def main():
         rows, r = build_brand(b, prods, sh)
         nx = expand_multiples(b, prods, rows, sh)
         nl = add_lead_pairs(b, prods, rows, leads, sh)
+        ns = share_sets(rows, b["name"])
+        for x in rows:
+            if (x.get("extra") or {}).get("set_split"):
+                requalify(x, sh.get(x["product_id"].split(":", 1)[1]) or 0.0)
         if a.new_only:   # only pairs the Hub doesn't have: never overwrite a pair's checks, marks or sold-out state
             rows = [x for x in rows if (x["asin"], x["product_id"]) not in have_keys and x.get("active", True)]
             nl = sum(1 for x in rows if str(x.get("match_reason") or "").startswith("Nick lead"))
@@ -459,7 +541,7 @@ def main():
         conf = {}
         for x in rows:
             conf[x.get("confidence")] = conf.get(x.get("confidence"), 0) + 1
-        summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nx} duo/trio copies, {nl} from Nick's leads (Amazon: {src})"))
+        summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nx} duo/trio copies, {ns} set pieces split-priced, {nl} from Nick's leads (Amazon: {src})"))
         C.log(b["name"], summary[-1][1])
     C.save_json("qvc_build_rows.json", all_rows)
     if not a.dry_run:

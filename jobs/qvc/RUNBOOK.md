@@ -54,3 +54,17 @@ Pick the store at the top of the Lead DB page (the select shows once there are t
   hasn't seen (state: $SEPH_DATA/qvc_cat/seen_items.json) and posts only pairs the Hub doesn't have. Nick's lead pairs
   follow the product: when a lead's item is gone, the current item with the same product words (QVC link slug vs item
   name, without duo / size / set words; Jaccard >= 0.75, clear best) gets the pair, reason "relinked from QVC item ...".
+
+## QVC sets of different pieces: split pricing (Nick, Dec 9, 2026)
+Nick, on "Foundation with Brush" (A721753) paired with the Foundation Brush listing (B0CKY5144L): "this is okay because
+if the price is low enough i can still make a profit. however if the other product in the set is also on amazon then we
+need to include that one too."
+- Each piece of a QVC set ("with Brush", "&", 3Pc / 5-Piece regimens) is matched to its own Amazon listing.
+- The set is one buy: cost = QVC price + S&H; proceeds = the sum of each matched piece's net (Buy Box minus referral and
+  FBA fees). qvc_build.share_sets gives each piece a cost share = its net / the pieces' total net, so every piece's ROI
+  equals the set's ROI. ASINs of the same piece (shades, sizes) are alternatives, not added. Piece counts inside the set
+  aren't read yet (1 each).
+- Only one piece on Amazon: it carries the whole set cost (the other pieces are unsold extras).
+- A tool-only listing (brush) is fine for a QVC set that names that tool; it's wrong for the cosmetic alone.
+- Suggestions show every piece as https://www.amazon.com/dp/<ASIN> with its Buy Box (one suggestion per piece ASIN,
+  same set ROI). Nick's lead pairs keep the qvc_share from his cost.

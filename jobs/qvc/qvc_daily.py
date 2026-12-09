@@ -165,7 +165,10 @@ def main():
         lab = (f"QVC ${price:.2f}" + (f" (was ${was:.2f})" if was and was > price else "")
                + (f" + S&H ${sh:.2f}" if sh else " + free S&H")
                + (f", {share * 100:.0f}% share of the set" if share else f", 1 of {u}" if u > 1 else "")
-               + (f", x{pq} (Amazon {pq}-pack)" if pq > 1 else ""))
+               + (f", x{pq} (Amazon {pq}-pack)" if pq > 1 else "")
+               + ("; set of different pieces priced as one buy, pieces: " + ", ".join(
+                   f"https://www.amazon.com/dp/{x['asin']} (Buy Box ${x.get('buybox') or 0:.2f})" for x in ex["set_pieces"])
+                  if ex.get("set_split") and ex.get("set_pieces") else ""))
         return (round((price + sh) * frac * pq, 2), round((full + sh) * frac * pq, 2), lab, item), None
 
     # ---- 3. Amazon prices: Keepa recorder, then own Keepa pulls

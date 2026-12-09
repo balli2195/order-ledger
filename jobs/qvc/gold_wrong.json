@@ -1,18 +1,92 @@
 [
- {"asin": "B01JVDLNAM", "product_id": "qvc:A455165", "rule": "product type (scrub vs body butter)", "date": "2026-12-09"},
- {"asin": "B082VM429V", "product_id": "qvc:A647342", "rule": "body vs face", "date": "2026-12-09"},
- {"asin": "B0BMNBVLK4", "product_id": "qvc:A626191", "rule": "size 1 oz vs Ultra 1.7 oz", "date": "2026-12-09"},
- {"asin": "B07JHFFPLK", "product_id": "qvc:A653401", "rule": "Amazon set of two sizes", "date": "2026-12-09"},
- {"asin": "B07GFP9JCT", "product_id": "qvc:A756973", "rule": "mini vs full size and mini set", "date": "2026-12-09"},
- {"asin": "B0DFR3J34Y", "product_id": "qvc:A760886", "rule": "mini vs 2-piece set", "date": "2026-12-09"},
- {"asin": "B0DFS3NXGW", "product_id": "qvc:A762108", "rule": "Amazon set of different pieces", "date": "2026-12-09"},
- {"asin": "B0DDTHXHPT", "product_id": "qvc:A748159", "rule": "Amazon 4-piece set", "date": "2026-12-09"},
- {"asin": "B0HN95NS4D", "product_id": "qvc:A754080", "rule": "Amazon set of different pieces", "date": "2026-12-09"},
- {"asin": "B0HN92M2CH", "product_id": "qvc:A754082", "rule": "Amazon set of different pieces", "date": "2026-12-09"},
- {"asin": "B01I6JPOFM", "product_id": "qvc:A756725", "rule": "different product (Brow Setter vs Ka-brow)", "date": "2026-12-09"},
- {"asin": "B07VGBFKW1", "product_id": "qvc:A213203", "rule": "different product (cleansing conditioner vs treatment oil)", "date": "2026-12-09"},
- {"asin": "B0DFJ6KPRP", "product_id": "qvc:A758877", "rule": "variant: Detailer Microfine", "date": "2026-12-09"},
- {"asin": "B0DFJ6KPRP", "product_id": "qvc:A745923", "rule": "variant: Detailer Microfine; QVC 2-product set", "date": "2026-12-09"},
- {"asin": "B0CKY5144L", "product_id": "qvc:A721753", "rule": "Amazon tool alone (foundation brush)", "date": "2026-12-09"},
- {"asin": "B0CZ7HH821", "product_id": "qvc:A655381", "rule": "Amazon adds a piece (& Fan)", "date": "2026-12-09"}
+ {
+  "asin": "B01JVDLNAM",
+  "product_id": "qvc:A455165",
+  "rule": "product type (scrub vs body butter)",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B082VM429V",
+  "product_id": "qvc:A647342",
+  "rule": "body vs face",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0BMNBVLK4",
+  "product_id": "qvc:A626191",
+  "rule": "size 1 oz vs Ultra 1.7 oz",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B07JHFFPLK",
+  "product_id": "qvc:A653401",
+  "rule": "Amazon set of two sizes",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B07GFP9JCT",
+  "product_id": "qvc:A756973",
+  "rule": "mini vs full size and mini set",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0DFR3J34Y",
+  "product_id": "qvc:A760886",
+  "rule": "mini vs 2-piece set",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0DFS3NXGW",
+  "product_id": "qvc:A762108",
+  "rule": "Amazon set of different pieces",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0DDTHXHPT",
+  "product_id": "qvc:A748159",
+  "rule": "Amazon 4-piece set",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0HN95NS4D",
+  "product_id": "qvc:A754080",
+  "rule": "Amazon set of different pieces",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0HN92M2CH",
+  "product_id": "qvc:A754082",
+  "rule": "Amazon set of different pieces",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B01I6JPOFM",
+  "product_id": "qvc:A756725",
+  "rule": "different product (Brow Setter vs Ka-brow)",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B07VGBFKW1",
+  "product_id": "qvc:A213203",
+  "rule": "different product (cleansing conditioner vs treatment oil)",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0DFJ6KPRP",
+  "product_id": "qvc:A758877",
+  "rule": "variant: Detailer Microfine",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0DFJ6KPRP",
+  "product_id": "qvc:A745923",
+  "rule": "variant: Detailer Microfine; QVC 2-product set",
+  "date": "2026-12-09"
+ },
+ {
+  "asin": "B0CZ7HH821",
+  "product_id": "qvc:A655381",
+  "rule": "Amazon adds a piece (& Fan)",
+  "date": "2026-12-09"
+ }
 ]
