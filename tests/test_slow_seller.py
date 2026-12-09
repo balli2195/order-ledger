@@ -119,3 +119,10 @@ def test_new_single():
     assert S.new_reason(_new(250_000, bb_days=3), T) is None
     assert S.new_reason(_new(250_000, age=500), T) is None
     assert S.new_reason({**_new(250_000), "monthlySold": 50}, T) is None
+
+
+def test_new_recent_stock_keeps():
+    p = _new(250_000)
+    steps = [x for d, s in ((11, 9), (9, 7), (6, 5), (4, 4), (2, 2), (0, 1)) for x in (S._km(T) - d * S.DAY, s)]
+    p["offers"] = [{"isFBA": True, "stockCSV": steps}]
+    assert S.new_reason(p, T) is None

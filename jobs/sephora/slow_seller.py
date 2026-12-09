@@ -18,7 +18,8 @@ tab, "Slow: newer". Newer = Keepa has tracked it under a year. Slow = all of the
   - rank per variation over the limit: best 30-day average rank x number of variations (they share one rank, so each sells
     only part of it) over 300,000; a listing without variations, over 200,000;
   - one without variations held a Buy Box 7 days in a row (a new listing has no old rank to recover from);
-  - FBA stock doesn't show 10+ units sold in any 30 days (same step-wise drops as above).
+  - FBA stock doesn't show 10+ units sold in any 30 days, or 5+ units on 4+ days in the last 30 days (recent sales count
+    more: Nick, Dec 9, 2026, B0HM9CWTTG sold 8 units on 5 days Nov 28-Dec 8). Same step-wise drops as above.
 """
 from __future__ import annotations
 
@@ -100,8 +101,8 @@ def step_drops(stock: list) -> list:
     return out
 
 
-def stock_sells(offers: list, today: dt.date, units: int = STOCK_UNITS) -> bool:
-    since = _km(today) - YEAR * DAY
+def stock_sells(offers: list, today: dt.date, units: int = STOCK_UNITS, days: int = YEAR) -> bool:
+    since = _km(today) - days * DAY
     ev = sorted(x for o in offers or [] if o.get("isFBA") and o.get("stockCSV")
                 for x in step_drops(o["stockCSV"]) if x[0] > since)
     for i, (t, _) in enumerate(ev):
@@ -142,7 +143,7 @@ def new_reason(p: dict, today: dt.date):
             top = max(top, run)
         if top < NEW_RUN:
             return None
-    if stock_sells(p.get("offers"), today, NEW_UNITS):
+    if stock_sells(p.get("offers"), today, NEW_UNITS) or stock_sells(p.get("offers"), today, STOCK_UNITS, WIN):
         return None
     if n > 1:
         return (f"{NEW_TAG} ({age} days): best 30-day average rank {best:,.0f}, shared by {n} variations "
