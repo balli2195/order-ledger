@@ -39,6 +39,7 @@ import slow_seller  # noqa: E402
 from daily_watch import rank_rule, flags_of, COLLECTOR_MAX_HOURS, COLLECTOR_HOURS  # noqa: E402
 
 PREFILTER, CAND_MIN, DECIDED_DAYS, READ_MAX_DAYS = 0.15, 0.10, 21, 2
+GONE_DAYS = 14   # Nick, Dec 9, 2026 (option 1): sold out or off its brand page this long -> pair set inactive, never deleted
 STORE = "QVC"
 
 
@@ -87,7 +88,7 @@ def main():
     open_cands = C.hub("GET", "/api/engine/sephora/candidates", params={"status": "new", "store": STORE}).get("candidates") or []
 
     # ---- 2. QVC prices (brand reads) and S&H (product reads)
-    slugs = sorted({(brands_cfg.get(r["brand"]) or {}).get("slug") for r in pairs} - {None})
+    slugs = sorted({(brands_cfg.get(r["brand"]) or {}).get("slug") for r in cat} - {None})   # all pairs: retired ones may come back
     breads = qvc_reads(["brand:" + s for s in slugs])
     today_px, stale_brands = {}, []
     for s in slugs:
@@ -99,7 +100,7 @@ def main():
             today_px[it["item"]] = it
     if stale_brands:
         problems.append(f"{len(stale_brands)} brand pages not read in {READ_MAX_DAYS} days (their pairs aren't priced): {', '.join(stale_brands[:10])}")
-    items = sorted({r["product_id"].split(":", 1)[1] for r in pairs})
+    items = sorted({r["product_id"].split(":", 1)[1] for r in cat})
     preads = qvc_reads(items)
 
     def sh_of(item):
@@ -338,6 +339,39 @@ def main():
                      "link": f"https://www.amazon.com/dp/{r['asin']}"})
     counts["posted"] = len(cands)
 
+    # ---- 7b. sold out / gone (Nick, Dec 9, 2026, option 1): a pair whose QVC item is sold out or missing from its
+    # (freshly read) brand page is checked for GONE_DAYS days, then set inactive with extra.qvc_retired. It stays in the
+    # Lead DB. A retired pair whose item is back on its brand page and not sold out is switched on again. A product that
+    # comes back under a new item number is matched as a new item by qvc_build.py --new-only (Nick's lead pairs relink).
+    fresh_brand = {s_ for s_ in slugs if s_ not in stale_brands and ("brand:" + s_) in breads}
+    life = []
+    for r in cat:
+        slug = (brands_cfg.get(r["brand"]) or {}).get("slug")
+        if slug not in fresh_brand:
+            continue   # no fresh read of its brand page: can't tell
+        item = r["product_id"].split(":", 1)[1]
+        oos = bool((preads.get(item) or {}).get("data", {}).get("oos"))
+        gone_why = "sold out at QVC" if oos else ("not on its QVC brand page" if item not in today_px else None)
+        ex = dict(r.get("extra") or {})
+        if r["active"] and gone_why:
+            since = ex.get("qvc_gone_since") or day.isoformat()
+            if (day - dt.date.fromisoformat(since)).days >= GONE_DAYS:
+                ex["qvc_retired"] = {"date": day.isoformat(), "why": f"{gone_why} since {since}"}
+                life.append({"asin": r["asin"], "product_id": r["product_id"], "active": False, "extra": ex})
+            elif not ex.get("qvc_gone_since"):
+                ex["qvc_gone_since"] = since
+                life.append({"asin": r["asin"], "product_id": r["product_id"], "active": True, "extra": ex})
+        elif r["active"] and not gone_why and ex.get("qvc_gone_since"):
+            ex.pop("qvc_gone_since", None)
+            life.append({"asin": r["asin"], "product_id": r["product_id"], "active": True, "extra": ex})
+        elif not r["active"] and ex.get("qvc_retired") and not gone_why:
+            ex.pop("qvc_retired", None); ex.pop("qvc_gone_since", None)
+            ex["qvc_back"] = day.isoformat()
+            life.append({"asin": r["asin"], "product_id": r["product_id"], "active": True, "extra": ex})
+    counts["gone_marked"] = sum(1 for x in life if x["active"] and x["extra"].get("qvc_gone_since"))
+    counts["retired"] = sum(1 for x in life if not x["active"])
+    counts["back"] = sum(1 for x in life if x["extra"].get("qvc_back") == day.isoformat())
+
     # ---- 8. open QVC candidates: re-price or expire
     by_key = {(r["asin"], r["product_id"]): r for r in cat}
     posted = {c["asin"] for c in cands}
@@ -389,7 +423,13 @@ def main():
     C.save_json(f"{out}/candidates.json", view)
     C.save_json(f"{out}/check_queue.json", queue)
     C.save_json(f"{out}/product_todo.json", reread)
+    C.save_json(f"{out}/pair_life.json", life)
     if not a.dry_run:
+        try:
+            if life:
+                C.log("sold out / gone:", C.hub_upsert_catalog(life))
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"sold-out marks not saved: {e!r}"[:300])
         try:
             if cands:
                 C.log("candidates:", C.hub("POST", "/api/engine/sephora/candidates", {"rows": cands}, timeout=300))
@@ -408,6 +448,7 @@ def main():
          f"- ROI >= 15% after live offers and restrictions: {len(passed)} ASINs ({counts['gated_today']} gated today)",
          f"- Not posted: rank rule {len(held_rank)}, match check not done {len(held_check)}, check says another product {len(held_check_wrong)}, decided recently {len(skipped)}",
          f"- Posted: {len(cands)} ({sum(1 for c in cands if c['slow_reason'])} to Slow sellers); open ones re-priced {len(recheck) - counts['recheck_expired']}, expired {counts['recheck_expired']}",
+         f"- Sold out or off the brand page: {counts['gone_marked']} pairs newly marked; {counts['retired']} set inactive after {GONE_DAYS} days; {counts['back']} back on QVC and switched on",
          f"- Keepa tokens: {tokens}{' (' + kstop + ')' if kstop else ''}; product pages queued for the reader: {len(reread)} ({counts['sh_worth_reading']} unread S&H on pairs at 15%+ before S&H)", ""]
     for c in view[:40]:
         L.append(f"- [{c['asin']}]({c['link']}) {c['brand']}: {c['qvc_name'][:60]} — cost ${c['cost']:.2f}, ROI {C.pct(c['roi_now'])}")

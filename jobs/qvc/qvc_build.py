@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import urllib.parse
 import sys
 import time
 
@@ -200,10 +201,36 @@ def nick_qvc_leads():
         if not m:
             continue
         k = (l["asin"], m.group(1).upper())
-        d = str(l.get("lead_date") or "")[:10]
+        d = str(l.get("date") or l.get("lead_date") or "")[:10]
+        link = urllib.parse.unquote(str(l.get("store_link") or "")).lower()
+        sm = re.search(r"qvc\.com/(?:p/)?([a-z0-9%&+.,'-]+?)(?:/a\d{6}|\.product\.a\d{6})", link)
         if k not in res or d > res[k]["date"]:
-            res[k] = {"date": d, "cost": C.fnum(l.get("cost")), "name": l.get("product_name")}
+            res[k] = {"date": d, "cost": C.fnum(l.get("cost")), "name": l.get("product_name"), "slug": sm.group(1) if sm else ""}
     return res
+
+
+NOISE = set("""duo trio set kit super size supersize mega jumbo mini travel twinpack twin pack piece pc pcs with w the and of
+auto delivery holiday box gift collection value exclusive edition limited by""".split())
+
+
+def core_words(text, brand):
+    t = re.sub(r"[^a-z0-9 ]", " ", (text or "").lower().replace("-", " "))
+    bw = set(re.sub(r"[^a-z0-9 ]", " ", (brand or "").lower()).split())
+    return {w for w in t.split() if w not in NOISE and w not in bw and not re.search(r"\d", w) and len(w) > 1}
+
+
+def relink(old_slug, brand, prods):
+    """A lead's QVC item that's gone from the brand page -> the one current item with the same product words (Dec 9, 2026:
+    QVC gives a returning product a new item number). Words: the old link's slug vs each item name, without duo / size /
+    set words and the brand. Needs a Jaccard overlap >= 0.75 over >= 2 words and a clear best."""
+    a = core_words(old_slug, brand)
+    if len(a) < 2:
+        return None
+    sc = sorted(((len(a & core_words(p["name"], brand)) / len(a | core_words(p["name"], brand)), p) for p in prods
+                 if core_words(p["name"], brand)), key=lambda x: -x[0])
+    if not sc or sc[0][0] < 0.75 or (len(sc) > 1 and sc[1][0] == sc[0][0]):
+        return None
+    return sc[0][1]
 
 
 def add_lead_pairs(b, prods, rows, leads, sh_by_item):
@@ -214,10 +241,19 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
     byitem = {p["skuId"]: p for p in prods}
     have = {(r["asin"], r["product_id"]): r for r in rows}
     n = 0
+    brand_items = {it for it in byitem}
     for (asin, item), v in leads.items():
         p = byitem.get(item)
+        relinked = None
         if not p:
-            continue
+            # the lead's item is gone from this brand's page: follow the product to its new item number, if it's this brand's
+            if not v.get("slug") or not core_words(v["slug"], b["name"]) or re.sub(r"[^a-z0-9]", "", b["name"].lower().split()[0]) not in v["slug"]:
+                continue
+            p = relink(v["slug"], b["name"], prods)
+            if not p or p["skuId"] in brand_items and (asin, "qvc:" + p["skuId"]) in have and \
+                    str(have[(asin, "qvc:" + p["skuId"])].get("match_reason") or "").startswith("Nick lead"):
+                continue
+            relinked, item = item, p["skuId"]
         key = (asin, "qvc:" + item)
         row = have.get(key)
         if row is None:
@@ -232,9 +268,11 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
             rows.append(row)
             have[key] = row
         row["confidence"] = "high"
-        row["match_reason"] = f"Nick lead {v['date']}"
+        row["match_reason"] = f"Nick lead {v['date']}" + (f", relinked from QVC item {relinked} (gone from the brand page)" if relinked else "")
         ex = row["extra"]
         ex["source"], ex["lead_cost"], ex["qvc_item"] = "nick_lead", v["cost"], item
+        if relinked:
+            ex["relinked_from"] = relinked
         u, mixed = (p.get("qvc") or {}).get("units") or (1, False)
         ex["qvc_units"] = u
         sh = sh_by_item.get(item)
@@ -278,15 +316,17 @@ def main():
     ap.add_argument("--brands", default="", help="slugs (comma-separated); default: open brands, Nick's first")
     ap.add_argument("--max-tokens", type=int, default=3000)
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--new-only", action="store_true", help="only open brands with no QVC pairs in the Hub yet (the daily routine)")
+    ap.add_argument("--new-only", action="store_true", help="daily routine: open brands whose page shows items the matcher hasn't seen; posts only pairs the Hub doesn't have")
     a = ap.parse_args()
     C.need_env("ENGINE_KEY", "KEEPA_KEY", "SPAPI_CLIENT_ID", "SPAPI_CLIENT_SECRET", "SPAPI_REFRESH_TOKEN")
     cfg = json.load(open(os.path.join(HERE, "brands.json")))
     want = [s for s in a.brands.split(",") if s]
     brands = [b for b in cfg["brands"] if (b["slug"] in want if want else b["status"] == "open")]
-    if a.new_only and not want:
-        built = {r["brand"] for r in C.hub_catalog_store("QVC")}
-        brands = [b for b in brands if b["name"] not in built]
+    have_keys = set()
+    seen_path = os.path.join(QCAT, "seen_items.json")
+    seen = json.load(open(seen_path)) if os.path.exists(seen_path) else {}
+    if a.new_only:
+        have_keys = {(r["asin"], r["product_id"]) for r in C.hub_catalog_store("QVC")}
     brands.sort(key=lambda b: -(b.get("nick_qvc") or {}).get("spend", 0))
     reads = qvc_reads(["brand:" + b["slug"] for b in brands])
     used, summary, all_rows = 0, [], []
@@ -297,6 +337,10 @@ def main():
             summary.append((b["name"], "brand page not read yet"))
             continue
         rd["brand"] = b["name"]
+        now_items = {it["item"] for it in rd["data"]["items"]}
+        if a.new_only and now_items <= set(seen.get(b["slug"], [])):
+            summary.append((b["name"], "no new QVC items"))
+            continue
         prods = products_file(b["slug"], rd)
         src, t = keepa_for(b, a.max_tokens - used)
         used += t
@@ -308,6 +352,10 @@ def main():
         sh = {i: pr[i]["data"].get("sh") if not pr[i]["data"].get("free_sh") else 0.0 for i in pr if pr[i]["data"].get("sh") is not None or pr[i]["data"].get("free_sh")}
         rows, r = build_brand(b, prods, sh)
         nl = add_lead_pairs(b, prods, rows, leads, sh)
+        if a.new_only:   # only pairs the Hub doesn't have: never overwrite a pair's checks, marks or sold-out state
+            rows = [x for x in rows if (x["asin"], x["product_id"]) not in have_keys]
+            nl = sum(1 for x in rows if str(x.get("match_reason") or "").startswith("Nick lead"))
+        seen[b["slug"]] = sorted(now_items | set(seen.get(b["slug"], [])))
         all_rows += rows
         conf = {}
         for x in rows:
@@ -315,8 +363,11 @@ def main():
         summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nl} from Nick's leads (Amazon: {src})"))
         C.log(b["name"], summary[-1][1])
     C.save_json("qvc_build_rows.json", all_rows)
-    if all_rows and not a.dry_run:
-        C.log("Hub:", C.hub_upsert_catalog(all_rows))
+    if not a.dry_run:
+        if all_rows:
+            C.log("Hub:", C.hub_upsert_catalog(all_rows))
+        os.makedirs(QCAT, exist_ok=True)
+        json.dump(seen, open(seen_path, "w"))
     L = [f"# QVC catalog build ({C.today()})", "", f"- Keepa tokens used: {used}; pairs: {len(all_rows)}" + (" (dry run, nothing posted)" if a.dry_run else ""), ""]
     L += [f"- {n}: {s}" for n, s in summary]
     os.makedirs(QCAT, exist_ok=True)

@@ -35,3 +35,18 @@ def test_mixed_set_without_share_has_no_roi():
     row = {"price_hi": 90.0, "roi_now": 1.0, "roi_avg90": 1.0, "watch_price": 10.0, "extra": {"qvc_set": True, "qvc_units": 3}}
     qb.requalify(row, 5.0)
     assert row["roi_now"] is None and row["watch_price"] is None
+
+
+def _p(item, name):
+    return {"skuId": item, "name": name}
+
+
+def test_relink_follows_product_to_new_item():
+    prods = [_p("A800001", "SERIOUS SKINCARE Reverse Lift Serum Super-Size Duo"), _p("A800002", "SERIOUS SKINCARE Lash Bath Twinpack")]
+    got = qb.relink("serious-skincare-reverse-lift-serum-duo", "Serious Skincare", prods)
+    assert got and got["skuId"] == "A800001"
+
+
+def test_relink_needs_a_clear_match():
+    prods = [_p("A800003", "SERIOUS SKINCARE Reverse Lift Cream In-Tense Duo"), _p("A800004", "SERIOUS SKINCARE C Serum Duo")]
+    assert qb.relink("serious-skincare-reverse-lift-serum-duo", "Serious Skincare", prods) is None
