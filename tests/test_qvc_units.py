@@ -1,0 +1,37 @@
+"""QVC duos / trios / sets: how many Amazon units one QVC item gives (Dec 9, 2026)."""
+import importlib.util
+import os
+
+_p = os.path.join(os.path.dirname(__file__), "..", "jobs", "qvc", "qvc_build.py")
+_s = importlib.util.spec_from_file_location("qvc_build", _p)
+qb = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(qb)
+
+
+def test_same_item_multiples():
+    assert qb.units_of("Westmore Beauty Super-Size 60 Second Eye Duo") == (2, False)
+    assert qb.units_of("SERIOUS SKINCARE Lash Bath Twinpack") == (2, False)
+    assert qb.units_of("SERIOUS SKINCARE C3 C-Cream SPF Duo") == (2, False)
+
+
+def test_single():
+    assert qb.units_of("SERIOUS SKINCARE Insta-Tox Facial Serum") == (1, False)
+
+
+def test_mixed_sets_are_held():
+    assert qb.units_of("SERIOUS SKINCARE Reverse Lift & Firming Trio") == (3, True)
+    assert qb.units_of("SERIOUS SKINCARE C3 Vitamin C 5-Piece Set") == (5, True)
+    assert qb.units_of("Westmore Beauty 60 Second Blush Effects Set")[1] is True
+
+
+def test_requalify_divides_by_units_and_adds_sh():
+    row = {"price_hi": 54.0, "price_lo": 54.0, "on_sale": False, "sale_price": None, "buybox": 40.0, "fba_low": None,
+           "bb_avg90": None, "referral_pct": 0.15, "fba_fee": 5.0, "extra": {"pack_qty": 1, "qvc_units": 2}}
+    qb.requalify(row, 6.0)
+    assert row["extra"]["cost"] == 30.0   # (54 + 6) / 2
+
+
+def test_mixed_set_without_share_has_no_roi():
+    row = {"price_hi": 90.0, "roi_now": 1.0, "roi_avg90": 1.0, "watch_price": 10.0, "extra": {"qvc_set": True, "qvc_units": 3}}
+    qb.requalify(row, 5.0)
+    assert row["roi_now"] is None and row["watch_price"] is None

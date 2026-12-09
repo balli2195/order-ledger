@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""QVC catalog build: match QVC beauty products to Amazon ASINs and put the pairs in the Lead DB (store = QVC).
+
+QVC's own pages can't be read by scripts (HTTP 418), so this works from what the Chrome reader stored in the Hub
+(qvc_reader.js -> GET /api/engine/qvc-pages): the brand pages (every product with price, was price, badges) and the
+product pages (S&H, contents). The Amazon side and the matching are the Sephora pipeline, unchanged
+(jobs/sephora/catalog: keepa_pull -> match -> sp_restrictions -> sp_offers -> build), run on a QVC data folder
+(.data/qvc_cat) so nothing mixes with the Sephora files.
+
+Per brand (brands.json status open; Nick's QVC brands first):
+1. The brand's latest page read -> raw/sephora/<slug>.json in the matcher's product format:
+   productId 'qvc:<item>', skuId = QVC item number, price = QVC's regular price ('was' when on sale, else price),
+   sale_price = today's price when it's below 'was'.
+2. Amazon listings of the brand: a Sephora Keepa pull of the same brand under 30 days old is reused (no tokens), else
+   keepa_pull.pull_brand (about 3 tokens per ASIN), within --max-tokens.
+3. match.py, Listing Restrictions, live offers, sibling fees, build.py, then common.hub_row.
+4. QVC economics: cost = price + S&H (Nick, Dec 9, 2026: QVC charges shipping, so it belongs in the cost). S&H comes from
+   the product page read; until it's read the pair is built with extra.sh_unknown and the daily run reads it first.
+5. POST /api/engine/sephora/catalog with store 'QVC' (unless --dry-run).
+
+Usage: ENGINE_KEY=.. KEEPA_KEY=.. SPAPI_*=.. python3 -I qvc_build.py [--brands a,b] [--max-tokens 3000] [--dry-run]
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEPH = os.path.join(HERE, "..", "sephora")
+SEPH_DATA = os.environ.get("SEPH_DATA") or os.path.join(SEPH, ".data")
+QCAT = os.path.join(SEPH_DATA, "qvc_cat")
+os.environ["SEPH_DATA"] = QCAT          # the Sephora catalog modules read/write their raw files here
+os.environ.setdefault("SEPH_STATE", "local")
+sys.path[:0] = [SEPH, os.path.join(SEPH, "catalog")]
+import common as C  # noqa: E402
+
+QVC = "https://www.qvc.com"
+KEEPA_MAX_AGE_DAYS = 30
+
+
+def norm(x):
+    return re.sub(r"[^a-z0-9]", "", (x or "").lower())
+
+
+def qvc_reads(ids):
+    out = {}
+    for i in range(0, len(ids), 50):
+        d = C.hub("GET", "/api/engine/qvc-pages", params={"ids": ",".join(ids[i:i + 50])})
+        out.update({r["id"]: r for r in d["rows"]})
+    return out
+
+
+UNITS = [(re.compile(r"\b(duo|twin ?pack|2[ -]?pc|2[ -]?piece|2[ -]?pack|set of 2|double)\b", re.I), 2),
+         (re.compile(r"\b(trio|triple ?pack|3[ -]?pc|3[ -]?piece|3[ -]?pack|set of 3)\b", re.I), 3),
+         (re.compile(r"\b(4[ -]?pc|4[ -]?piece|4[ -]?pack|quad)\b", re.I), 4),
+         (re.compile(r"\b(5[ -]?pc|5[ -]?piece|5[ -]?pack)\b", re.I), 5),
+         (re.compile(r"\b(6[ -]?pc|6[ -]?piece|6[ -]?pack)\b", re.I), 6)]
+MIXED = re.compile(r"(&|\+|\band\b|\bwith\b|\bset\b|\bkit\b|\bregimen\b|\bcollection\b|\bsystem\b|\bpc\b|\bpiece\b|\bbox\b)", re.I)
+
+
+def units_of(name):
+    """How many Amazon units one QVC item gives (Nick buys QVC duos / trios and sells the pieces; Dec 9, 2026).
+    -> (units, mixed). units = pieces in the item (1 for a single). mixed = the pieces may be different products (a set,
+    'X & Y Duo', a 3pc regimen): then the price share of one piece isn't known and the pair is held until it's set
+    (extra.qvc_share, or Nick marks it). A plain 'Duo' / 'Trio' / 'Twinpack' of one product is the same item n times."""
+    n = re.sub(r"\s+", " ", name or "")
+    for rx, k in UNITS:
+        m = rx.search(n)
+        if m:
+            rest = n[:m.start()] + n[m.end():]
+            return k, bool(MIXED.search(rest)) or bool(re.search(r"\d[ -]?(pc|piece)", m.group(0), re.I))
+    return 1, bool(re.search(r"\b(set|kit|regimen|collection|system)\b", n, re.I))
+
+
+def products_file(slug, brand_read):
+    """The matcher's Sephora-format product list from a QVC brand page read."""
+    prods = []
+    for it in brand_read["data"]["items"]:
+        price, was = it.get("price"), it.get("was")
+        if not price:
+            continue
+        regular = was if was and was > price else price
+        on_sale = bool(was and was > price)
+        prods.append({"productId": "qvc:" + it["item"], "skuId": it["item"], "name": it.get("name") or "",
+                      "url": (it.get("url") if str(it.get("url") or "").startswith("http") else QVC + (it.get("url") or f"/p/-/{it['item']}")), "price_lo": regular, "price_hi": regular,
+                      "sale_price": price if on_sale else None, "on_sale": on_sale, "brandName": brand_read.get("brand"),
+                      "qvc": {"badges": it.get("badges") or [], "carts": it.get("carts"), "colors": it.get("colors"),
+                              "units": units_of(it.get("name"))}})
+    os.makedirs(os.path.join(QCAT, "raw", "sephora"), exist_ok=True)
+    json.dump({"brand": slug, "read_at": brand_read["read_at"], "pulled_at": brand_read["read_at"], "products": prods},
+              open(os.path.join(QCAT, "raw", "sephora", slug + ".json"), "w"), indent=1)
+    return prods
+
+
+def keepa_for(b, budget_left):
+    """raw/keepa/<slug>.json: reuse a fresh Sephora pull of the same brand, else pull (tokens)."""
+    import keepa_pull as kp
+    dst = os.path.join(QCAT, "raw", "keepa", b["slug"] + ".json")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    fresh = lambda p: os.path.exists(p) and time.time() - os.path.getmtime(p) < KEEPA_MAX_AGE_DAYS * 86400
+    if fresh(dst):
+        return "cached", 0
+    sdir = os.path.join(SEPH_DATA, "raw", "keepa")
+    names = {norm(x) for x in [b["name"]] + b.get("keepa_brands", [])}
+    if os.path.isdir(sdir):
+        for f in os.listdir(sdir):
+            p = os.path.join(sdir, f)
+            if f.endswith(".json") and not f.startswith("_") and fresh(p):
+                try:
+                    if norm(json.load(open(p)).get("brand")) in names:
+                        shutil.copy(p, dst)
+                        return "sephora pull " + f, 0
+                except Exception:  # noqa: BLE001
+                    continue
+    if budget_left < 150:
+        return None, 0
+    kp.OUT = os.path.dirname(dst)
+    kp.RESERVE = C.KEEPA_RESERVE
+    before = kp.state["used"]
+    kp.pull_brand(b, max_asins=min(420, max(30, (budget_left - 20) // 3)))
+    return "keepa", kp.state["used"] - before
+
+
+def build_brand(b, prods, sh_by_item):
+    import match as M
+    import build as B
+    import sp_restrictions as spr
+    import sp_offers
+    r = M.match_brand(b["slug"], b)
+    os.makedirs(os.path.join(QCAT, "raw", "match"), exist_ok=True)
+    json.dump(r, open(os.path.join(QCAT, "raw", "match", b["slug"] + ".json"), "w"), indent=1)
+    asins = [m["asin"] for m in r["matches"]]
+    restr = spr.run(asins) if asins else {}
+    offers = sp_offers.offers(asins) if asins else {}
+    r2 = B.fill_family_fees(b["slug"])
+    json.dump(r2, open(os.path.join(QCAT, "raw", "match", b["slug"] + ".json"), "w"), indent=1)
+    out = B.build(b["slug"], b, restr, set(), offers)
+    byid = {p["productId"]: p for p in prods}
+    rows = []
+    for m in out["matches"]:
+        row = C.hub_row(m, b["name"], byid.get(m["productId"]))
+        row["store"] = "QVC"
+        item = m["productId"].split(":", 1)[1]
+        p = byid.get(m["productId"]) or {}
+        ex = row["extra"]
+        ex["qvc_item"] = item
+        if p.get("qvc", {}).get("carts"):
+            ex["qvc_carts"] = int(p["qvc"]["carts"])
+        if p.get("qvc", {}).get("badges"):
+            ex["qvc_badges"] = p["qvc"]["badges"]
+        u, mixed = (p.get("qvc") or {}).get("units") or (1, False)
+        ex["qvc_units"] = u
+        if mixed:
+            ex["qvc_set"] = True   # pieces may differ: held by the daily run until a price share is set
+        sh = sh_by_item.get(item)
+        if sh is None:
+            ex["sh_unknown"] = True   # catalog ROI without S&H until the product page is read; the daily run holds it
+        else:
+            ex["sh"] = sh
+        requalify(row, sh or 0.0)
+        rows.append(row)
+    return rows, r
+
+
+ITEM_RE = re.compile(r"\b(A\d{6})\b", re.I)
+
+
+def nick_qvc_leads():
+    """{(asin, item): {date, cost, name}} from Nick's QVC leads (latest lead per pair)."""
+    out, off, res = [], 0, {}
+    while True:
+        d = C.hub("GET", "/api/engine/leads", params={"limit": 5000, "offset": off})
+        out += d["leads"]
+        if not d.get("next_offset") or not d["leads"]:
+            break
+        off = d["next_offset"]
+    for l in out:
+        if not l.get("asin") or not any("qvc" in (s or "").lower() for s in l.get("stores") or []):
+            continue
+        m = ITEM_RE.search(str(l.get("store_link") or ""))
+        if not m:
+            continue
+        k = (l["asin"], m.group(1).upper())
+        d = str(l.get("lead_date") or "")[:10]
+        if k not in res or d > res[k]["date"]:
+            res[k] = {"date": d, "cost": C.fnum(l.get("cost")), "name": l.get("product_name")}
+    return res
+
+
+def add_lead_pairs(b, prods, rows, leads, sh_by_item):
+    """Nick's own QVC leads for this brand's items become trusted pairs (match_reason 'Nick lead <date>'), like the
+    Sephora seed_from_leads.py. A lead on a set of different pieces keeps Nick's split: qvc_share = his lead cost over
+    the item's regular price + S&H (the part of the set this listing took)."""
+    import sp_restrictions as spr
+    byitem = {p["skuId"]: p for p in prods}
+    have = {(r["asin"], r["product_id"]): r for r in rows}
+    n = 0
+    for (asin, item), v in leads.items():
+        p = byitem.get(item)
+        if not p:
+            continue
+        key = (asin, "qvc:" + item)
+        row = have.get(key)
+        if row is None:
+            tmpl = next((r for r in rows if r["asin"] == asin), None)
+            row = json.loads(json.dumps(tmpl)) if tmpl else {
+                "asin": asin, "brand": b["name"], "amazon_title": v.get("name"), "active": True, "extra": {"pack_qty": 1},
+                "sellable": spr.check(asin).get("status")}
+            row.update({"product_id": "qvc:" + item, "sku_id": item, "sephora_name": p["name"], "sephora_url": p["url"],
+                        "price_lo": p["price_lo"], "price_hi": p["price_hi"], "sale_price": p.get("sale_price"),
+                        "on_sale": p.get("on_sale"), "store": "QVC", "shade": None, "size_guess": None, "needs_size": False})
+            row["extra"] = {k: v_ for k, v_ in (row.get("extra") or {}).items() if k not in ("qvc_carts", "qvc_badges", "sh", "sh_unknown", "qvc_share")}
+            rows.append(row)
+            have[key] = row
+        row["confidence"] = "high"
+        row["match_reason"] = f"Nick lead {v['date']}"
+        ex = row["extra"]
+        ex["source"], ex["lead_cost"], ex["qvc_item"] = "nick_lead", v["cost"], item
+        u, mixed = (p.get("qvc") or {}).get("units") or (1, False)
+        ex["qvc_units"] = u
+        sh = sh_by_item.get(item)
+        if mixed:
+            ex["qvc_set"] = True
+            if v["cost"] and p["price_hi"]:
+                ex["qvc_share"] = round(min(1.0, max(0.05, v["cost"] / (p["price_hi"] + (sh or 0)))), 3)
+        if sh is None:
+            ex["sh_unknown"] = True
+        else:
+            ex["sh"] = sh
+        requalify(row, sh or 0.0)
+        n += 1
+    return n
+
+
+def requalify(row, sh):
+    """Add S&H to the cost and recompute ROI and watch price (build.py priced the item alone)."""
+    if row["extra"].get("qvc_set") and not row["extra"].get("qvc_share"):
+        row["roi_now"] = row["roi_avg90"] = row["watch_price"] = None   # one piece's share of a mixed set isn't known
+        return
+    pq = row["extra"].get("pack_qty") or 1
+    full = row.get("price_hi") or row.get("price_lo")
+    price = row["sale_price"] if row.get("on_sale") and row.get("sale_price") else full
+    if not price:
+        return
+    frac = row["extra"].get("qvc_share") or 1 / (row["extra"].get("qvc_units") or 1)
+    cost = round((price + sh) * frac * pq, 2)
+    cost_full = round((full + sh) * frac * pq, 2) if full else None
+    ref = C.referral_frac(row.get("referral_pct"), row.get("buybox") or row.get("fba_low"))
+    fee = row.get("fba_fee")
+    rev = row.get("buybox") or row.get("fba_low")
+    row["extra"]["cost"] = cost
+    row["roi_now"] = C.roi(cost, rev, ref, fee)
+    row["roi_avg90"] = C.roi(cost, row.get("bb_avg90"), ref, fee) if row.get("bb_avg90") else None
+    row["watch_price"] = C.watch_price(cost_full, ref, fee) if cost_full else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--brands", default="", help="slugs (comma-separated); default: open brands, Nick's first")
+    ap.add_argument("--max-tokens", type=int, default=3000)
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    C.need_env("ENGINE_KEY", "KEEPA_KEY", "SPAPI_CLIENT_ID", "SPAPI_CLIENT_SECRET", "SPAPI_REFRESH_TOKEN")
+    cfg = json.load(open(os.path.join(HERE, "brands.json")))
+    want = [s for s in a.brands.split(",") if s]
+    brands = [b for b in cfg["brands"] if (b["slug"] in want if want else b["status"] == "open")]
+    brands.sort(key=lambda b: -(b.get("nick_qvc") or {}).get("spend", 0))
+    reads = qvc_reads(["brand:" + b["slug"] for b in brands])
+    used, summary, all_rows = 0, [], []
+    leads = nick_qvc_leads()
+    for b in brands:
+        rd = reads.get("brand:" + b["slug"])
+        if not rd or not rd["data"].get("items"):
+            summary.append((b["name"], "brand page not read yet"))
+            continue
+        rd["brand"] = b["name"]
+        prods = products_file(b["slug"], rd)
+        src, t = keepa_for(b, a.max_tokens - used)
+        used += t
+        if not src:
+            summary.append((b["name"], "Keepa budget used up; next run"))
+            continue
+        items = [p["skuId"] for p in prods]
+        pr = qvc_reads(items)
+        sh = {i: pr[i]["data"].get("sh") if not pr[i]["data"].get("free_sh") else 0.0 for i in pr if pr[i]["data"].get("sh") is not None or pr[i]["data"].get("free_sh")}
+        rows, r = build_brand(b, prods, sh)
+        nl = add_lead_pairs(b, prods, rows, leads, sh)
+        all_rows += rows
+        conf = {}
+        for x in rows:
+            conf[x.get("confidence")] = conf.get(x.get("confidence"), 0) + 1
+        summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nl} from Nick's leads (Amazon: {src})"))
+        C.log(b["name"], summary[-1][1])
+    C.save_json("qvc_build_rows.json", all_rows)
+    if all_rows and not a.dry_run:
+        C.log("Hub:", C.hub_upsert_catalog(all_rows))
+    L = [f"# QVC catalog build ({C.today()})", "", f"- Keepa tokens used: {used}; pairs: {len(all_rows)}" + (" (dry run, nothing posted)" if a.dry_run else ""), ""]
+    L += [f"- {n}: {s}" for n, s in summary]
+    os.makedirs(QCAT, exist_ok=True)
+    open(os.path.join(QCAT, "build_summary.md"), "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()

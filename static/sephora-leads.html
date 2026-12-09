@@ -375,7 +375,8 @@
     const rows = src.filter((c) => matches(c, q)
       && (QF.sale === '' || (QF.sale === '1') === isSale(c))
       && (QF.sell === '' || (QF.sell === 'other' ? c.sellable !== 'open' : c.sellable === QF.sell))
-      && (QF.conf === '' || c.confidence === QF.conf) && predOk(c));
+      && (QF.conf === '' || c.confidence === QF.conf) && predOk(c)
+      && (!$('#fStore').value || (c.store || 'Sephora') === $('#fStore').value));
     const [sk, sd] = QF.sort ? QF.sort.split(':') : ['found', 'desc'];
     rows.sort((a, b) => { const x = QSORT[sk](a), y = QSORT[sk](b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * (sd === 'asc' ? 1 : -1); });
     const arrow = (k) => sk === k && QF.sort ? (sd === 'asc' ? ' ▲' : ' ▼') : '';
@@ -530,14 +531,21 @@
     const r = await api('GET', '/api/sephora/catalog?' + catParams(more ? S.cat.rows.length : 0));
     S.cat = { rows: more ? S.cat.rows.concat(r.rows) : r.rows, total: r.total, brands: r.brands };
     S.stores = r.stores || [];
-    const fs = $('#fStore'), keep = fs.value;   // store filter shows once Lead DB holds more than one store
-    fs.innerHTML = '<option value="">All stores</option>' + S.stores.map((x) => `<option value="${esc(x.store)}">${esc(x.store)} (${num(x.n)})</option>`).join('');
-    fs.value = keep; fs.hidden = !multiStore();
+    storeOptions();   // store filter shows once Lead DB holds more than one store
     renderCatalog();
   }
 
   // ---------------------------------------------------------------- loading
   async function loadOverview() { S.ov = await api('GET', '/api/sephora/overview'); renderOverview(); }
+  // store filter (Sephora / QVC / all; Dec 9, 2026): the same select filters To review, Slow sellers and Decided
+  function storeOptions() {
+    const fs = $('#fStore'), keep = fs.value, n = {};
+    (S.stores || []).forEach((x) => { n[x.store] = x.n; });
+    (S.cands || []).concat(S.decided || []).forEach((c) => { const k = c.store || 'Sephora'; if (!(k in n)) n[k] = null; });
+    const ks = Object.keys(n).sort();
+    fs.innerHTML = '<option value="">All stores</option>' + ks.map((k) => `<option value="${esc(k)}">${esc(k)}${n[k] != null && S.view === 'catalog' ? ` (${num(n[k])})` : ''}</option>`).join('');
+    fs.value = ks.includes(keep) ? keep : ''; fs.hidden = ks.length < 2;
+  }
   async function loadQueue() {
     S.cands = (await api('GET', '/api/sephora/candidates?status=new')).candidates || [];
     if (S.view === 'decided') {
@@ -548,7 +556,7 @@
   async function refresh() {
     try {
       await loadOverview();
-      if (S.view === 'catalog') await loadCatalog(); else { await loadQueue(); renderQueue(); }
+      if (S.view === 'catalog') await loadCatalog(); else { await loadQueue(); storeOptions(); renderQueue(); }
     } catch (e) { fail(e); }
   }
   function setView(v) {
@@ -711,7 +719,7 @@
   $('#thMatch').addEventListener('click', (e) => colPick(e.currentTarget, [['', 'Wrong matches hidden'], ['unchecked', 'Not checked'], ['ok', 'Match OK'], ['wrong', 'Wrong match only'], ['all', 'Everything, incl. wrong']], 'match'));
   $('#thSale').addEventListener('click', (e) => colPick(e.currentTarget, [['', 'On sale or not'], ['1', 'On sale at Sephora'], ['0', 'Not on sale']], 'sale'));
   $('#thBrand').addEventListener('click', () => document.querySelector('.brand-pop') ? document.querySelector('.brand-pop').remove() : openBrandPop());
-  ['#fStore'].forEach((id) => $(id).addEventListener('change', () => loadCatalog().catch(fail)));
+  $('#fStore').addEventListener('change', () => (S.view === 'catalog' ? loadCatalog().catch(fail) : renderQueue()));
   // Sort by clicking a column title (Nick, Nov 20 2026; replaces the Sort dropdown): high first, then low first, then brand.
   const sortMarks = () => $$('#catTable th[data-sort]').forEach((th) => {
     const k = th.dataset.sort; th.dataset.label = th.dataset.label || th.textContent;
