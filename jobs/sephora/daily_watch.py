@@ -733,7 +733,7 @@ def main():
         p_ = full[asin]
         if not p_:
             return False, was_slow.get(asin)
-        p_ = full[asin] = {k_: p_.get(k_) for k_ in ("csv", "offers", "monthlySold", "trackingSince", "variations")}
+        p_ = full[asin] = {k_: p_.get(k_) for k_ in ("csv", "offers", "monthlySold", "monthlySoldHistory", "trackingSince", "variations")}
         return True, slow_seller.reason(p_, roi, day)
 
     cands, cand_view = [], []

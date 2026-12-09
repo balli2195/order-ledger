@@ -143,3 +143,12 @@ def test_new_shared_rank_with_own_sales_keeps():
     steps = [x for d, s in ((11, 9), (9, 7), (6, 5), (4, 4), (2, 2), (0, 1)) for x in (S._km(T) - d * S.DAY, s)]
     p["offers"] = [{"isFBA": True, "stockCSV": steps}]
     assert S.new_reason(p, T) is None
+
+
+def test_recent_estimate_keeps():
+    p = _new(94_000, 5)
+    assert S.new_reason(p, T)
+    p["monthlySoldHistory"] = [S._km(T) - 40 * S.DAY, 50, S._km(T) - 20 * S.DAY, 0]
+    assert S.new_reason(p, T) is None                      # an estimate 40 days ago, gone now: still not slow
+    p["monthlySoldHistory"] = [S._km(T) - 200 * S.DAY, 50, S._km(T) - 150 * S.DAY, 0]
+    assert S.new_reason(p, T)                              # only long ago: doesn't count

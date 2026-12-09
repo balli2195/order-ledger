@@ -118,6 +118,16 @@ def stock_sells(offers: list, today: dt.date, units: int = STOCK_UNITS, days: in
     return False
 
 
+def has_estimate(p: dict, today: dt.date) -> bool:
+    """Amazon showed a monthly sales estimate now or at any time in the last 90 days. Such a listing is never slow
+    (Nick, Dec 9, 2026: B0HQ4N29VZ got its first estimate, 50/mo, after he bought it; estimates come and go)."""
+    if (p.get("monthlySold") or 0) > 0:
+        return True
+    h, since = p.get("monthlySoldHistory") or [], _km(today) - 90 * DAY
+    return any(h[i] >= since and (h[i + 1] or 0) > 0 for i in range(0, len(h) - 1, 2)) or \
+        any(h[i] < since and (h[i + 1] or 0) > 0 and (i + 2 >= len(h) or h[i + 2] >= since) for i in range(0, len(h) - 1, 2))
+
+
 def worth_checking(m: dict) -> bool:
     """Cheap test on the daily run's numbers, so only possible slow sellers need the full history. rank_avg30 is Keepa's
     own average, a little off from ours, hence the margin. 30,000: a new listing's rank is split over its variations."""
@@ -128,7 +138,7 @@ def new_reason(p: dict, today: dt.date):
     """Why a newer listing looks slow, or None."""
     since = p.get("trackingSince") or 0
     age = (_km(today) - since) // DAY
-    if (p.get("monthlySold") or 0) > 0 or since <= 0 or age > NEW_DAYS:
+    if has_estimate(p, today) or since <= 0 or age > NEW_DAYS:
         return None
     cs = p.get("csv") or []
     rank = daily(cs[3] if len(cs) > 3 else None, 2, today)
@@ -170,7 +180,7 @@ def reason(p: dict, roi, today: dt.date):
 
 def slow_reason(p: dict, roi, today: dt.date):
     """Why the listing is a slow seller, or None. p = the full Keepa product."""
-    if (p.get("monthlySold") or 0) > 0 or roi is None:
+    if has_estimate(p, today) or roi is None:
         return None
     cs = p.get("csv") or []
     rank = daily(cs[3] if len(cs) > 3 else None, 2, today)
