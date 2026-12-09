@@ -131,3 +131,8 @@ def test_round5_review():
     assert g("Dr. Denese - SPF 40 Tinted Defense Day Cream", "Dr. Denese Advanced SPF 30 Defense Day Cream | 2oz", "medium")
     assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Women's x LoveShackFancy Forget The Filler Lip Plumping Gloss, Happy Thoughts", "high")
     assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Forget the Filler Lip Plumping Line Smoothing Gloss - Glazed", "high") is None
+
+
+def test_essence_is_its_own_product():
+    assert QM.gate("Algenist GENIUS Liquid Collagen", "Algenist GENIUS Liquid Collagen Essence", "high")
+    assert QM.gate("Algenist GENIUS Liquid Collagen", "Algenist GENIUS Liquid Collagen Serum - Firming and Hydrating Face Serum with Collagen + Vitamin E (30ml)", "high") is None

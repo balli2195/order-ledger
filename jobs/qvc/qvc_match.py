@@ -22,7 +22,8 @@ TYPES = {
     "balm": ["balm"],
     "cream": ["cream", "creme", "crème", "moisturizer", "moisturiser"],
     "lotion": ["lotion"],
-    "serum": ["serum", "ampoule", "essence", "concentrate"],
+    "serum": ["serum", "ampoule", "concentrate"],
+    "essence": ["essence"],
     "cleanser": ["cleanser", "cleansing", "wash", "cleanse"],
     "mask": ["mask", "masque"],
     "primer": ["primer"],
@@ -147,6 +148,10 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
         for x in ("lip", "eye", "body"):
             if aa[x] and not aq[x] and not any(aq[y] for y in ("lip", "eye", "body", "face") if y != x):
                 return f"Amazon listing is a {x} product; the QVC item doesn't say {x}"
+        first = next((WORD2TYPE[w] for w in words(a) if w in WORD2TYPE and w not in SOFT), None)   # the title's head form
+        if not tq and first in {"essence", "toner", "mist"}:
+            # a distinct form (Liquid Collagen Essence vs Liquid Collagen): blocks even at high (Lead DB, Dec 9, 2026)
+            return f"QVC name has no product type; Amazon is a {'/'.join(sorted(ta))}, a separate product form"
         if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"} and confidence != "high":
             return f"QVC name has no product type; Amazon is a {'/'.join(sorted(ta))}"   # high: variant_conflict lowers it
         TOOL = r"(brush|sharpener|spoolie|bag|pouch|applicator)"
