@@ -92,6 +92,9 @@ def units_of(name):
         if m:
             rest = n[:m.start()] + n[m.end():]
             return k, bool(MIXED.search(rest)) or bool(re.search(r"\d[ -]?(pc|piece)", m.group(0), re.I))
+    parts = [x for x in re.split(r"\s(?:&|\+|with|and)\s", n, flags=re.I) if QM.types_of(x)]
+    if len(parts) >= 2:   # "Brow Pencil & 24hr Brow Setter": two products in one item (Lead DB review, Dec 9, 2026)
+        return len(parts), True
     return 1, bool(re.search(r"\b(set|kit|regimen|collection|system)\b", n, re.I))
 
 

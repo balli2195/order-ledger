@@ -73,3 +73,10 @@ def test_gate_keeps_right_pairs():
     assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Forget the Filler Lip Plumping Line Smoothing Gloss - Glazed", "high") is None
     assert g("Benefit Cosmetics Goof Proof Easy Shape & Fill Brow Pencil", "Benefit Goof Proof Brow Pencil, Medium, 0.01 Ounce", "high") is None
     assert QM.amazon_units("Benefit Badgal Bang! Mascara Duo Set (2×0.3 oz)") == 2
+
+
+def test_review_round2():
+    assert QM.gate("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil", "high")
+    assert QM.gate("Dr. Denese SPF 40 Tinted Defense Day Cream", "Dr. Denese Broad Spectrum SPF 40 Defense Day Cream 2 oz", "high")
+    assert qb.units_of("Benefit Precisely My Brow Pencil & 24hr Brow Setter") == (2, True)
+    assert qb.units_of("WEN by Chaz Dean 8-oz Botanical Hair & Scalp Tonic") == (1, False)

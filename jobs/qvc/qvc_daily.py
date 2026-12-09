@@ -37,6 +37,8 @@ sys.path[:0] = [SEPH, os.path.join(SEPH, "catalog")]
 import common as C  # noqa: E402
 import slow_seller  # noqa: E402
 from daily_watch import rank_rule, flags_of, COLLECTOR_MAX_HOURS, COLLECTOR_HOURS  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qvc_match as QM  # noqa: E402
 
 PREFILTER, CAND_MIN, DECIDED_DAYS, READ_MAX_DAYS = 0.15, 0.10, 21, 2
 GONE_DAYS = 14   # Nick, Dec 9, 2026 (option 1): sold out or off its brand page this long -> pair set inactive, never deleted
@@ -110,7 +112,26 @@ def main():
         d = p["data"]
         return 0.0 if d.get("free_sh") else d.get("sh")
 
-    def qvc_price(r, sh_default=None):
+    def size_why(r):
+        """None when the QVC size agrees with the Amazon size; else why the pair is held (Lead DB review, Dec 9, 2026:
+        a QVC name without a size skipped the size check). QVC sizes: the item name, then the product page read
+        (contents, description); reads are kept in the Hub, so an item is read once."""
+        item = r["product_id"].split(":", 1)[1]
+        pr = (preads.get(item) or {}).get("data") or {}
+        q = QM.sizes(" ; ".join([r.get("sephora_name") or ""] + list(pr.get("contents") or []) + [pr.get("desc") or ""]))
+        am = QM.sizes(r.get("amazon_title") or "")
+        unit = "oz" if am["oz"] else "g" if am["g"] else None
+        if not unit:
+            return "Amazon size not in its title"
+        if not q[unit]:
+            return "QVC size not on its product page" if pr else "QVC size unread"
+        pq = int(C.fnum((r.get("extra") or {}).get("pack_qty")) or 1)
+        a0 = am[unit][0]
+        if any(abs(v - x) / max(v, x) <= 0.035 for x in q[unit] for v in (a0, a0 / pq)):
+            return None
+        return f"size differs: QVC {', '.join(f'{x:.2f}' for x in q[unit])} {unit}, Amazon {a0:.2f} {unit}"
+
+    def qvc_price(r, sh_default=None, skip_size=False):
         """(cost, full, label, item) for one Amazon unit, or (None, why). sh_default prices a pair whose S&H isn't read
         (0 = the best case, to tell whether its product page is worth reading)."""
         item = r["product_id"].split(":", 1)[1]
@@ -126,6 +147,10 @@ def main():
             if sh_default is None:
                 return None, "S&H not read yet"
             sh = sh_default
+        if not skip_size:
+            zw = size_why(r)
+            if zw:
+                return None, zw
         ex = r.get("extra") or {}
         pq = int(C.fnum(ex.get("pack_qty")) or 1)
         price, was = it["price"], it.get("was")
@@ -197,12 +222,13 @@ def main():
                 "q": now if now is not None else avg}
 
     # ---- 4. prefilter, live offers, live restrictions
-    held = {"not_priced": [], "no_sh": [], "oos": [], "set": []}
+    held = {"not_priced": [], "no_sh": [], "oos": [], "set": [], "size": []}
     pre = []
     for r in pairs:
         p, why = qvc_price(r)
         if not p:
-            held["no_sh" if why.startswith("S&H") else "oos" if "sold out" in why else "set" if "set of" in why else "not_priced"].append((r, why))
+            held["no_sh" if why.startswith("S&H") else "oos" if "sold out" in why else "set" if "set of" in why
+                 else "size" if "size" in why else "not_priced"].append((r, why))
             continue
         e = econ(r, p)
         if e["q"] is not None and e["q"] >= PREFILTER:
@@ -404,7 +430,7 @@ def main():
     # an unread pair is worth a product page only if it reaches 15% ROI with free S&H (S&H can only lower it)
     worth = []
     for r, why in held["no_sh"]:
-        p0, _ = qvc_price(r, sh_default=0.0)
+        p0, _ = qvc_price(r, sh_default=0.0, skip_size=True)
         if p0:
             e0 = econ(r, p0)
             if e0["q"] is not None and e0["q"] >= PREFILTER:
@@ -413,6 +439,21 @@ def main():
         it = today_px.get(item)
         reread.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
     counts["sh_worth_reading"] = len({i for _, i in worth})
+    # then pairs held only because the QVC size isn't read, best ROI first, if they can reach 15% (Lead DB, Dec 9, 2026)
+    sworth = []
+    for r, why in held["size"]:
+        if why != "QVC size unread":
+            continue
+        p0, _ = qvc_price(r, sh_default=0.0, skip_size=True)
+        if p0:
+            e0 = econ(r, p0)
+            if e0["q"] is not None and e0["q"] >= PREFILTER:
+                sworth.append((e0["q"], p0[3]))
+    for q0, item in sorted(sworth, reverse=True):
+        it = today_px.get(item)
+        reread.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
+    counts["size_unread"] = sum(1 for _, w in held["size"] if w == "QVC size unread")
+    counts["size_worth_reading"] = len({i for _, i in sworth})
     for c in cands + open_cands:
         item = c["product_id"].split(":", 1)[1]
         it = today_px.get(item)
@@ -444,7 +485,8 @@ def main():
     L = [f"# QVC daily ({day.isoformat()})" + (" — dry run, nothing posted" if a.dry_run else ""), "",
          f"- Pairs watched: {len(pairs)}; priced today: {len(pairs) - sum(len(v) for v in held.values())}",
          f"- Held: S&H not read {len(held['no_sh'])}, not on the brand page {len(held['not_priced'])}, sold out {len(held['oos'])}, "
-         f"sets of different pieces without a price share {len(held['set'])}",
+         f"sets of different pieces without a price share {len(held['set'])}, size not confirmed {len(held['size'])} "
+         f"({counts.get('size_unread', 0)} QVC size unread; {counts.get('size_worth_reading', 0)} items queued for a product read)",
          f"- ROI >= 15% after live offers and restrictions: {len(passed)} ASINs ({counts['gated_today']} gated today)",
          f"- Not posted: rank rule {len(held_rank)}, match check not done {len(held_check)}, check says another product {len(held_check_wrong)}, decided recently {len(skipped)}",
          f"- Posted: {len(cands)} ({sum(1 for c in cands if c['slow_reason'])} to Slow sellers); open ones re-priced {len(recheck) - counts['recheck_expired']}, expired {counts['recheck_expired']}",

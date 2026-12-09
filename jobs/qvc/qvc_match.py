@@ -27,7 +27,7 @@ TYPES = {
     "mask": ["mask", "masque"],
     "primer": ["primer"],
     "mascara": ["mascara"],
-    "gel": ["gel"],
+    "gel": ["gel", "setter"],
     "pencil": ["pencil", "pen"],
     "liner": ["liner", "eyeliner", "lipliner"],
     "lipstick": ["lipstick"],
@@ -55,6 +55,9 @@ TYPES = {
     "sunscreen": ["sunscreen", "spf"],
     "tool": ["tool", "device", "dryer", "straightener", "curler", "iron", "sharpener", "tweezer"],
 }
+# line / variant words that must agree when either side names one (Lead DB review, Dec 9, 2026). Not "waterproof":
+# Amazon adds it to Goof Proof pencils QVC sells without the word.
+VARIANT = {"detailer", "microfine", "tinted", "rich", "ultra", "sheer", "matte", "shimmer"}
 WORD2TYPE = {w: t for t, ws in TYPES.items() for w in ws}
 # words that look like a type but are an ingredient / use in front of another type ("argan oil body butter")
 SOFT = {"oil", "tint", "cleansing", "conditioning", "spf", "treatment", "gel", "pen"}
@@ -142,6 +145,10 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
                 return f"Amazon listing is a {x} product; the QVC item doesn't say {x}"
         if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"}:
             return f"QVC name has no product type; Amazon is a {'/'.join(sorted(ta))}"
+        wq, wa = set(words(q)), set(words(a))
+        for v in VARIANT:
+            if (v in wq) != (v in wa):
+                return f"'{v}' on one side only"
         st = amazon_set(a)
         if st and not qvc_mixed:
             return f"Amazon listing is a set ({st}); the QVC item is one product"
