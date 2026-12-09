@@ -1,0 +1,176 @@
+"""QVC match gate (Dec 9, 2026): checks the Sephora matcher's QVC pairs before they're stored or priced.
+
+The Sephora matcher compares names; on QVC's names (duos, kits, super-sizes, few shade names) it paired one QVC item with
+many unrelated listings (Lead DB session review, Dec 9, 2026: 30 of 47 pairs at 15%+ wrong or doubtful). A pair passes
+only when nothing below says the Amazon unit is another product:
+  1. product type: both sides name a type (scrub, butter, serum, mascara ...) and none is shared -> different;
+     body vs face and lip vs eye on the two sides -> different.
+  2. size: both sides state oz / ml (or g) -> they must agree within 3.5% (QVC sizes: the item name, plus the product
+     page contents when read). Mini / super-size / mega-size / jumbo / travel on one side only -> different.
+  3. sets: an Amazon set (set, kit, N-piece, two sizes or two products joined by & / +) matches only a QVC set of
+     different pieces; a QVC duo of one product can fill a single listing.
+  4. one side with no type word: kept only at the matcher's high confidence.
+gate(...) -> None when it passes, else the reason (one short sentence).
+"""
+from __future__ import annotations
+
+import re
+
+TYPES = {
+    "scrub": ["scrub", "exfoliator", "exfoliant", "polish", "gommage"],
+    "butter": ["butter"],
+    "balm": ["balm"],
+    "cream": ["cream", "creme", "crème", "moisturizer", "moisturiser"],
+    "lotion": ["lotion"],
+    "serum": ["serum", "ampoule", "essence", "concentrate"],
+    "cleanser": ["cleanser", "cleansing", "wash", "cleanse"],
+    "mask": ["mask", "masque"],
+    "primer": ["primer"],
+    "mascara": ["mascara"],
+    "gel": ["gel"],
+    "pencil": ["pencil", "pen"],
+    "liner": ["liner", "eyeliner", "lipliner"],
+    "lipstick": ["lipstick"],
+    "gloss": ["gloss", "lacquer"],
+    "oil": ["oil"],
+    "mist": ["mist", "spray"],
+    "foundation": ["foundation"],
+    "concealer": ["concealer", "corrector"],
+    "powder": ["powder"],
+    "blush": ["blush", "cheek"],
+    "bronzer": ["bronzer"],
+    "highlighter": ["highlighter", "illuminator"],
+    "shampoo": ["shampoo"],
+    "conditioner": ["conditioner", "conditioning"],
+    "toner": ["toner", "tonic"],
+    "pads": ["pads", "pad", "wipes", "discs"],
+    "peel": ["peel"],
+    "tint": ["tint", "tinted"],
+    "palette": ["palette"],
+    "shadow": ["shadow", "eyeshadow"],
+    "brush": ["brush", "kabuki"],
+    "mitt": ["mitt", "applicator", "sponge"],
+    "perfume": ["perfume", "parfum", "toilette", "cologne", "fragrance"],
+    "treatment": ["treatment"],
+    "sunscreen": ["sunscreen", "spf"],
+    "tool": ["tool", "device", "dryer", "straightener", "curler", "iron", "sharpener", "tweezer"],
+}
+WORD2TYPE = {w: t for t, ws in TYPES.items() for w in ws}
+# words that look like a type but are an ingredient / use in front of another type ("argan oil body butter")
+SOFT = {"oil", "tint", "cleansing", "conditioning", "spf", "treatment", "gel", "pen"}
+BIG = re.compile(r"\b(queen[- ]?size[d]?|super[- ]?size[d]?|mega[- ]?size[d]?|mega|jumbo|supersize|value[- ]size|xl)\b", re.I)
+SMALL = re.compile(r"\b(mini|minis|travel[- ]?size[d]?|deluxe sample|sample)\b", re.I)
+SET = re.compile(r"\b(set|kit|collection|regimen|system|bundle|\d+[- ]?(piece|pc|pcs)|trio|quad)\b", re.I)
+SAME_PACK = re.compile(r"\b(\d+[- ]?pack|pack of \d+|twin ?pack|duo|2[- ]?count|set of \d+)\b", re.I)
+SIZE = re.compile(r"(\d+(?:\.\d+)?|\.\d+)\s*-?\s*(fl\.?\s*oz|fluid ounces?|ounces?|oz|ml|milliliters?|g|grams?)\b", re.I)
+
+
+def words(t):
+    return re.findall(r"[a-zà-ÿ]+", (t or "").lower())
+
+
+def types_of(t):
+    """Canonical product types named in a title. Soft words (oil, tint, gel ...) count only when no other type is named,
+    so 'Argan Oil Body Butter' is a butter, 'Cleansing Balm' a balm."""
+    ws = words(t)
+    found = [WORD2TYPE[w] for w in ws if w in WORD2TYPE]
+    hard = {x for w, x in ((w, WORD2TYPE.get(w)) for w in ws) if x and w not in SOFT}
+    return hard or set(found)
+
+
+def area(t):
+    ws = set(words(t))
+    return {"body": bool(ws & {"body", "leg", "legs"}), "face": bool(ws & {"face", "facial"}),
+            "lip": any(w.startswith("lip") for w in ws) or bool(ws & {"gloss"}),
+            "eye": bool(ws & {"eye", "eyes", "undereye", "lash", "lashes", "brow", "brows", "eyebrow", "mascara", "eyeliner"})}
+
+
+def sizes(t):
+    """Distinct sizes in fl oz (ml converted) and grams: {'oz': [...], 'g': [...]}."""
+    out = {"oz": [], "g": []}
+    for n, u in SIZE.findall(t or ""):
+        v, u = float(n), u.lower()
+        if u.startswith("m"):
+            out["oz"].append(v / 29.5735)
+        elif u.startswith("g"):
+            out["g"].append(v)
+        else:
+            out["oz"].append(v)
+    for k in out:
+        d = []
+        for v in sorted(out[k]):
+            if v > 0 and not any(abs(v - x) / max(v, x) <= 0.035 for x in d):
+                d.append(v)
+        out[k] = d
+    return out
+
+
+def amazon_set(title):
+    """Why an Amazon title reads as a set of different pieces, or None."""
+    t = title or ""
+    if re.search(r"\bfull[- ]size\b.*\bmini\b|\bmini\b.*\bfull[- ]size\b", t, re.I):
+        return "full size and mini together"
+    m = SET.search(t)
+    if m and not SAME_PACK.search(t):
+        return f"'{m.group(0)}'"
+    parts = [p for p in re.split(r"\s(?:&|\+|and)\s", t) if types_of(p)]
+    if len(parts) >= 2 and len({frozenset(types_of(p)) for p in parts}) >= 2:
+        return "two products joined by & / +"
+    s = sizes(t)["oz"]
+    if len(s) >= 2 and re.search(r"\d\s*(?:fl\.?\s*)?(?:oz|ml)\.?\s*(?:&|\+|and)\s*\d", t, re.I):
+        return "two sizes joined by & / +"
+    return None
+
+
+def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None, pack_qty=1, lead=False):
+    """None = the pair passes; else the reason it's another product. lead=True (Nick's own QVC lead): only the hard
+    size rule applies when the product page contents are known (Nick bought it; the lead decides the match)."""
+    q, a = qvc_name or "", amazon_title or ""
+    if not a:
+        return None if lead else "no Amazon title"
+    qc = " ; ".join(contents or [])
+    if not lead:
+        tq, ta = types_of(q), types_of(a)
+        if tq and ta and not (tq & ta):
+            return f"product type differs: QVC {'/'.join(sorted(tq))}, Amazon {'/'.join(sorted(ta))}"
+        aq, aa = area(q), area(a)
+        for x, y in (("body", "face"), ("lip", "eye")):
+            if (aq[x] and not aq[y] and aa[y] and not aa[x]) or (aq[y] and not aq[x] and aa[x] and not aa[y]):
+                return f"{x} vs {y} product"
+        for x in ("lip", "eye", "body"):
+            if aa[x] and not aq[x] and not any(aq[y] for y in ("lip", "eye", "body", "face") if y != x):
+                return f"Amazon listing is a {x} product; the QVC item doesn't say {x}"
+        if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"}:
+            return f"QVC name has no product type; Amazon is a {'/'.join(sorted(ta))}"
+        st = amazon_set(a)
+        if st and not qvc_mixed:
+            return f"Amazon listing is a set ({st}); the QVC item is one product"
+        if (not tq or not ta) and confidence != "high":
+            return "no product type on one side and the match isn't high confidence"
+    qs, as_ = sizes(q + " ; " + qc), sizes(a)
+    for k in ("oz", "g"):
+        if qs[k] and len(as_[k]) == 1:
+            want = as_[k][0] / max(int(pack_qty or 1), 1)
+            if not any(abs(v - x) / max(v, x) <= 0.035 for x in qs[k] for v in (want, as_[k][0])):
+                return f"size differs: QVC {', '.join(f'{x:.2f}' for x in qs[k])} {k}, Amazon {as_[k][0]:.2f} {k}" + (f" (pack of {pack_qty})" if (pack_qty or 1) > 1 else "")
+    if not lead and not (qs["oz"] and as_["oz"]) and not (qs["g"] and as_["g"]):
+        bq, ba = bool(BIG.search(q)), bool(BIG.search(a))
+        sq, sa = bool(SMALL.search(q)), bool(SMALL.search(a))
+        if bq != ba:
+            return "super-size / mega-size on one side only"
+        if sq != sa:
+            return "mini / travel size on one side only"
+    return None
+
+
+def amazon_units(title):
+    """Units of the same product in one Amazon listing (duo, 2x, pack of 2 ...); 1 when not stated."""
+    t = (title or "").lower()
+    m = re.search(r"pack of (\d+)|(\d+)[- ]?pack\b|set of (\d+)|\((\d+)\s*[x×]\s*\d", t)
+    if m:
+        return int(next(g for g in m.groups() if g))
+    if re.search(r"\b(duo|twin ?pack|2[- ]?count)\b", t):
+        return 2
+    if re.search(r"\btrio\b", t):
+        return 3
+    return 1

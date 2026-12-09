@@ -50,3 +50,26 @@ def test_relink_follows_product_to_new_item():
 def test_relink_needs_a_clear_match():
     prods = [_p("A800003", "SERIOUS SKINCARE Reverse Lift Cream In-Tense Duo"), _p("A800004", "SERIOUS SKINCARE C Serum Duo")]
     assert qb.relink("serious-skincare-reverse-lift-serum-duo", "Serious Skincare", prods) is None
+
+
+import importlib.util as _iu, os as _os
+_s = _iu.spec_from_file_location("qvc_match", _os.path.join(_os.path.dirname(__file__), "..", "jobs", "qvc", "qvc_match.py"))
+QM = _iu.module_from_spec(_s); _s.loader.exec_module(QM)
+
+
+def test_gate_catches_review_cases():
+    g = QM.gate
+    assert g("Josie Maran Mega-Size 24oz Argan Sugar Balm Body Scrub", "Josie Maran Whipped Argan Oil Body Butter 8 oz", "high")
+    assert g("Westmore Beauty Body Coverage Perfector", "Westmore Beauty Face Coverage Perfector", "high")
+    assert g("Dr. Denese HydroShield Face Serum 1 oz", "Dr. Denese HydroShield Ultra Face Serum 1.7 oz", "high")
+    assert g("Benefit They're Real! Mascara Mini", "Benefit They're Real Mascara Full Size and Mini", "high")
+    assert g("Benefit Porefessional Primer Duo", "Benefit Prime & Set Pore Pack Primer Set", "high")
+    assert g("Algenist GENIUS Liquid Collagen", "Algenist GENIUS Liquid Collagen Lip Serum", "high")
+    assert g("Lawless Forget The Filler Lip Plumping Gloss", "Lawless Forget The Filler Tinted Lip Balm", "high")
+
+
+def test_gate_keeps_right_pairs():
+    g = QM.gate
+    assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Forget the Filler Lip Plumping Line Smoothing Gloss - Glazed", "high") is None
+    assert g("Benefit Cosmetics Goof Proof Easy Shape & Fill Brow Pencil", "Benefit Goof Proof Brow Pencil, Medium, 0.01 Ounce", "high") is None
+    assert QM.amazon_units("Benefit Badgal Bang! Mascara Duo Set (2×0.3 oz)") == 2

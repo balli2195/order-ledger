@@ -40,6 +40,8 @@ os.environ["SEPH_DATA"] = QCAT          # the Sephora catalog modules read/write
 os.environ.setdefault("SEPH_STATE", "local")
 sys.path[:0] = [SEPH, os.path.join(SEPH, "catalog")]
 import common as C  # noqa: E402
+sys.path.insert(0, HERE)
+import qvc_match as QM  # noqa: E402
 
 QVC = "https://www.qvc.com"
 KEEPA_MAX_AGE_DAYS = 30
@@ -177,6 +179,16 @@ def build_brand(b, prods, sh_by_item):
             ex["sh_unknown"] = True   # catalog ROI without S&H until the product page is read; the daily run holds it
         else:
             ex["sh"] = sh
+        au = QM.amazon_units(row.get("amazon_title"))
+        if au > (ex.get("pack_qty") or 1):
+            ex["pack_qty"] = au   # an Amazon duo / 2-pack takes that many QVC units
+        why = QM.gate(row.get("sephora_name"), row.get("amazon_title"), row.get("confidence"), bool(mixed),
+                      None, ex.get("pack_qty") or 1)
+        if not why and row.get("confidence") == "low":
+            why = "low confidence (Lead DB review, Dec 9, 2026: nearly all low QVC pairs were wrong)"
+        if why:
+            row["active"] = False   # kept off: never priced, posted or queued for the match check
+            ex["qvc_gate"] = why
         requalify(row, sh or 0.0)
         rows.append(row)
     return rows, r
@@ -268,6 +280,8 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
             rows.append(row)
             have[key] = row
         row["confidence"] = "high"
+        row["active"] = True
+        row["extra"].pop("qvc_gate", None)
         row["match_reason"] = f"Nick lead {v['date']}" + (f", relinked from QVC item {relinked} (gone from the brand page)" if relinked else "")
         ex = row["extra"]
         ex["source"], ex["lead_cost"], ex["qvc_item"] = "nick_lead", v["cost"], item
@@ -353,7 +367,7 @@ def main():
         rows, r = build_brand(b, prods, sh)
         nl = add_lead_pairs(b, prods, rows, leads, sh)
         if a.new_only:   # only pairs the Hub doesn't have: never overwrite a pair's checks, marks or sold-out state
-            rows = [x for x in rows if (x["asin"], x["product_id"]) not in have_keys]
+            rows = [x for x in rows if (x["asin"], x["product_id"]) not in have_keys and x.get("active", True)]
             nl = sum(1 for x in rows if str(x.get("match_reason") or "").startswith("Nick lead"))
         seen[b["slug"]] = sorted(now_items | set(seen.get(b["slug"], [])))
         all_rows += rows
