@@ -19,6 +19,9 @@ tab, "Slow: newer". Newer = Keepa has tracked it under a year. Slow = all of the
     them, so a strong launch can't hide that it stopped selling while in stock: Nick, Dec 9, 2026, B0GXWZF7G4; else of the
     past year) x number of variations (they share one rank, so each sells
     only part of it) over 300,000; a listing without variations, over 200,000;
+  - a variation whose shared rank passes needs its own sign of sales (the FBA stock rule below): the shared rank may be
+    another shade's sales (Nick, Dec 9, 2026: B0HQFRTCXC's 39k rank is shared with an older shade; no Buy Box since
+    Nov 14, no FBA sellers);
   - one without variations held a Buy Box 7 days in a row (a new listing has no old rank to recover from);
   - FBA stock doesn't show 10+ units sold in any 30 days, or 5+ units on 4+ days in the last 30 days (recent sales count
     more: Nick, Dec 9, 2026, B0HM9CWTTG sold 8 units on 5 days Nov 28-Dec 8). Same step-wise drops as above.
@@ -139,7 +142,11 @@ def new_reason(p: dict, today: dt.date):
         best = sum(last) / len(last)
     n = max(len(p.get("variations") or []), 1)
     limit = LIMIT if n > 1 else NEW_LIMIT
+    sells = stock_sells(p.get("offers"), today, NEW_UNITS) or stock_sells(p.get("offers"), today, STOCK_UNITS, WIN)
     if best * n <= limit:
+        if n > 1 and not sells:
+            return (f"{NEW_TAG} ({age} days): rank {best:,.0f} is shared by {n} variations, and nothing shows this one "
+                    f"sells (no sales estimate, no FBA stock drops)")
         return None
     if n == 1:
         run = top = 0
@@ -148,7 +155,7 @@ def new_reason(p: dict, today: dt.date):
             top = max(top, run)
         if top < NEW_RUN:
             return None
-    if stock_sells(p.get("offers"), today, NEW_UNITS) or stock_sells(p.get("offers"), today, STOCK_UNITS, WIN):
+    if sells:
         return None
     if n > 1:
         return (f"{NEW_TAG} ({age} days): best 30-day average rank {best:,.0f}, shared by {n} variations "

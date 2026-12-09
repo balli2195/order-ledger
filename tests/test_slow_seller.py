@@ -109,7 +109,7 @@ def _new(rank, variations=0, bb_days=30, age=40):
 
 def test_new_shared_rank():
     assert "5 variations" in S.new_reason(_new(94_000, 5), T)
-    assert S.new_reason(_new(39_000, 5), T) is None
+    assert "nothing shows this one sells" in S.new_reason(_new(39_000, 5), T)   # shared rank, no own sales
     assert S.reason(_new(94_000, 5), 0.5, T).startswith(S.NEW_TAG)
 
 
@@ -135,3 +135,10 @@ def test_new_recent_months_when_stocked():
     assert S.new_reason(p, T) is None                       # no offer data: the strong launch month counts
     p["csv"][11] = [t0, 3]
     assert "last 90 days" in S.new_reason(p, T)             # sellers all along: judged on the last 90 days
+
+
+def test_new_shared_rank_with_own_sales_keeps():
+    p = _new(39_000, 5)
+    steps = [x for d, s in ((11, 9), (9, 7), (6, 5), (4, 4), (2, 2), (0, 1)) for x in (S._km(T) - d * S.DAY, s)]
+    p["offers"] = [{"isFBA": True, "stockCSV": steps}]
+    assert S.new_reason(p, T) is None
