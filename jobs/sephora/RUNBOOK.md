@@ -315,3 +315,7 @@ or `extra.screened`, not already on his To review list) gets the same check as t
 5. `pairs.py summary $W` → Nick's message.
 Writes: Lead DB pairs (catalog upsert / mark), Hub docs `reader/amazon_todo`, `sephora_jobs/verify_for_nick`,
 `sephora_jobs/verify_labels`, `sephora_jobs/check_pairs_undo/*`. Nothing else.
+
+## 13. QVC (Dec 9, 2026)
+QVC runs on the same Lead DB tables, with store QVC. Its runbook is `jobs/qvc/RUNBOOK.md`. The Sephora jobs read store
+Sephora only (engine catalog and candidates routes default to `store=Sephora`).
