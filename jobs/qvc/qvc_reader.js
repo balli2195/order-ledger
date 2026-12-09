@@ -59,7 +59,15 @@
     const desc = (body.match(/Description\s+(.*?)\s+Print this Page/) || [])[1] || '';
     const contents = [...d.querySelectorAll('li')].map(txt)
       .filter((t) => t.length < 160 && /\b(\d+(\.\d+)?\s*-?\s*(fl\.?\s*)?(oz|ml|g|pc|piece|count|ct)\b|\boz\b)/i.test(t)).slice(0, 20);
-    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000),
+    // shade / color options sold on this item (Lead DB round 4, Dec 9, 2026). Best effort, not yet checked on a live
+    // QVC page: swatch / color option labels; an empty list means "not read", never "no shades".
+    let shades = [];
+    try {
+      const els = d.querySelectorAll('[class*="olor"] [aria-label], [class*="watch"] [aria-label], [class*="olor"] option, [class*="watch"] [title], [data-color], [data-colorname]');
+      shades = [...new Set([...els].map((e) => (e.getAttribute('data-colorname') || e.getAttribute('data-color') || e.getAttribute('aria-label') || e.getAttribute('title') || txt(e) || '').trim())
+        .filter((t) => t && t.length <= 40 && !/select|choose|color$/i.test(t)))].slice(0, 80);
+    } catch (e) { shades = []; }
+    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000), shades,
       oos: /\b(Sold Out|Currently unavailable|Waitlist|no longer available)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
   }
 

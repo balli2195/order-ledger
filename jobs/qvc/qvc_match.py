@@ -57,12 +57,16 @@ TYPES = {
 }
 # line / variant words that must agree when either side names one (Lead DB review, Dec 9, 2026). Not "waterproof":
 # Amazon adds it to Goof Proof pencils QVC sells without the word.
-VARIANT = {"detailer", "microfine", "tinted", "rich", "ultra", "sheer", "matte", "shimmer"}
+VARIANT = {"detailer", "microfine", "tinted", "rich", "ultra", "sheer", "matte", "shimmer",
+           "glow", "hydrate", "advanced", "intense", "plus", "pro"}
+# hard: on one side only = another product. Checked against Nick's 329 QVC lead pairs (Dec 9, 2026): pearl, lite and max
+# never differ in a pair he bought; glow, hydrate, advanced, intense, plus, pro and light do, so those stay soft.
+HARD_VARIANT = {"pearl", "lite", "max"}
 WORD2TYPE = {w: t for t, ws in TYPES.items() for w in ws}
 # words that look like a type but are an ingredient / use in front of another type ("argan oil body butter")
 SOFT = {"oil", "tint", "cleansing", "conditioning", "spf", "treatment", "gel", "pen"}
 BIG = re.compile(r"\b(queen[- ]?size[d]?|super[- ]?size[d]?|mega[- ]?size[d]?|mega|jumbo|supersize|value[- ]size|xl)\b", re.I)
-SMALL = re.compile(r"\b(mini|minis|travel[- ]?size[d]?|deluxe sample|sample)\b", re.I)
+SMALL = re.compile(r"\b(mini|minis|travel[- ]?size[d]?|deluxe|dlx|trial[- ]?size|trial|sample)\b", re.I)
 SET = re.compile(r"\b(set|kit|collection|regimen|system|bundle|\d+[- ]?(piece|pc|pcs)|trio|quad)\b", re.I)
 SAME_PACK = re.compile(r"\b(\d+[- ]?pack|pack of \d+|twin ?pack|duo|2[- ]?count|set of \d+)\b", re.I)
 SIZE = re.compile(r"(\d+(?:\.\d+)?|\.\d+)\s*-?\s*(fl\.?\s*oz|fluid ounces?|ounces?|oz|ml|milliliters?|g|grams?)\b", re.I)
@@ -159,9 +163,14 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             seg = re.split(r"[-,(|]", a[m.end() - len(m.group(1)):])[0]
             if not types_of(seg) - types_of(q):   # "+ Vitamin E" is an ingredient, "& Fan" a piece (Dec 9, 2026)
                 continue
+            if types_of(seg) <= types_of(a[:m.start()]):   # "Serum, Firming & Hydrating Face Serum": one product described
+                continue
             if w not in wq and w not in ("and", "the", "a") and not re.search(re.escape(m.group(0).strip()), q, re.I):
                 if not (set(words(a[:m.start()])) & {"shape", "hair"}):   # "Easy Shape & Fill", "Hair & Scalp": one product
                     return f"Amazon listing adds a piece ('{m.group(0).strip()}') the QVC item doesn't name"
+        hv = [v for v in sorted(HARD_VARIANT) if (v in set(words(q))) != (v in set(words(a)))]
+        if hv:
+            return f"'{hv[0]}' on one side only (another product line)"
         st = amazon_set(a)
         if st and not qvc_mixed:
             return f"Amazon listing is a set ({st}); the QVC item is one product"
@@ -173,6 +182,12 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             want = as_[k][0] / max(int(pack_qty or 1), 1)
             if not any(abs(v - x) / max(v, x) <= 0.035 for x in qs[k] for v in (want, as_[k][0])):
                 return f"size differs: QVC {', '.join(f'{x:.2f}' for x in qs[k])} {k}, Amazon {as_[k][0]:.2f} {k}" + (f" (pack of {pack_qty})" if (pack_qty or 1) > 1 else "")
+    # mini / trial / travel / deluxe on one side only: a block unless both sizes are stated and agree (round 4 review:
+    # They're Real Mini -> full 0.3 oz). Nick's leads bypass the gate (10 of his 329 QVC pairs differ on "mini").
+    if not lead and bool(SMALL.search(q)) != bool(SMALL.search(a)):
+        unit = "oz" if as_["oz"] else "g" if as_["g"] else None
+        if not (unit and qs[unit]):
+            return "mini / travel / trial size on one side only"
     # super-size / mini on one side only isn't a block (round 3: Nick's leads pair the Super-Size Eye Duo with 0.68 oz
     # listings): variant_conflict lowers the pair, and the daily run holds it until the QVC size is read and agrees
     return None
@@ -198,8 +213,6 @@ def variant_conflict(qvc_name, amazon_title):
     out = [v for v in sorted(VARIANT) if (v in wq) != (v in wa)]
     if bool(BIG.search(qvc_name or "")) != bool(BIG.search(amazon_title or "")):
         out.append("super-size")
-    if bool(SMALL.search(qvc_name or "")) != bool(SMALL.search(amazon_title or "")):
-        out.append("mini")
     tq, ta = types_of(qvc_name), types_of(amazon_title)
     if not tq and ta and not ta <= {"serum", "treatment", "oil", "gel"}:
         out.append("no QVC product type")

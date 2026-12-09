@@ -392,6 +392,9 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
     have = {(r["asin"], r["product_id"]): r for r in rows}
     n = 0
     brand_items = {it for it in byitem}
+    # the brand's Keepa pull has titles for lead ASINs the matcher didn't pair (round 4: 13 lead pairs had no title)
+    kpath = os.path.join(QCAT, "raw", "keepa", b["slug"] + ".json")
+    pulled = {x["asin"]: x for x in (json.load(open(kpath)).get("asins") or []) if isinstance(x, dict)} if os.path.exists(kpath) else {}
     for (asin, item), v in leads.items():
         p = byitem.get(item)
         relinked = None
@@ -410,8 +413,8 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
         if row is None:
             tmpl = next((r for r in rows if r["asin"] == asin), None)
             row = json.loads(json.dumps(tmpl)) if tmpl else {
-                "asin": asin, "brand": b["name"], "amazon_title": v.get("name"), "active": True, "extra": {"pack_qty": 1},
-                "sellable": spr.check(asin).get("status")}
+                "asin": asin, "brand": b["name"], "amazon_title": v.get("name") or pulled.get(asin, {}).get("title"),
+                "active": True, "extra": {"pack_qty": 1}, "sellable": spr.check(asin).get("status")}
             row.update({"product_id": "qvc:" + item, "sku_id": item, "sephora_name": p["name"], "sephora_url": p["url"],
                         "price_lo": p["price_lo"], "price_hi": p["price_hi"], "sale_price": p.get("sale_price"),
                         "on_sale": p.get("on_sale"), "store": "QVC", "shade": None, "size_guess": None, "needs_size": False})
@@ -543,6 +546,18 @@ def main():
             conf[x.get("confidence")] = conf.get(x.get("confidence"), 0) + 1
         summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nx} duo/trio copies, {ns} set pieces split-priced, {nl} from Nick's leads (Amazon: {src})"))
         C.log(b["name"], summary[-1][1])
+    empty = sorted({r["asin"] for r in all_rows if not r.get("amazon_title")})
+    if empty:   # titles the brand pull lacks: the Keepa recorder (no tokens)
+        try:
+            got = {}
+            for i in range(0, len(empty), 50):
+                got.update(C.hub("POST", "/api/engine/keepa/latest", {"asins": empty[i:i + 50], "max_age_hours": 24 * 180},
+                                 timeout=300).get("products") or {})
+            for r in all_rows:
+                if not r.get("amazon_title") and (got.get(r["asin"]) or {}).get("title"):
+                    r["amazon_title"] = got[r["asin"]]["title"]
+        except Exception as e:  # noqa: BLE001
+            C.log("titles from the Keepa recorder failed:", repr(e)[:200])
     C.save_json("qvc_build_rows.json", all_rows)
     if not a.dry_run:
         if all_rows:

@@ -28,6 +28,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 
@@ -151,6 +152,12 @@ def main():
             zw = size_why(r)
             if zw:
                 return None, zw
+            shades = [x for x in (((preads.get(item) or {}).get("data") or {}).get("shades") or []) if x]
+            if shades and len(shades) > 1:
+                # the item's shade list is read: an Amazon listing must name one of its shades (Lead DB round 4)
+                t = (r.get("amazon_title") or "").lower()
+                if not any(re.search(r"\b" + re.escape(x.lower()) + r"\b", t) for x in shades):
+                    return None, "shade not sold at QVC"
         ex = r.get("extra") or {}
         pq = int(C.fnum(ex.get("pack_qty")) or 1)
         price, was = it["price"], it.get("was")
@@ -225,13 +232,13 @@ def main():
                 "q": now if now is not None else avg}
 
     # ---- 4. prefilter, live offers, live restrictions
-    held = {"not_priced": [], "no_sh": [], "oos": [], "set": [], "size": []}
+    held = {"not_priced": [], "no_sh": [], "oos": [], "set": [], "size": [], "shade": []}
     pre = []
     for r in pairs:
         p, why = qvc_price(r)
         if not p:
             held["no_sh" if why.startswith("S&H") else "oos" if "sold out" in why else "set" if "set of" in why
-                 else "size" if "size" in why else "not_priced"].append((r, why))
+                 else "shade" if "shade" in why else "size" if "size" in why else "not_priced"].append((r, why))
             continue
         e = econ(r, p)
         if e["q"] is not None and e["q"] >= PREFILTER:
@@ -488,7 +495,7 @@ def main():
     L = [f"# QVC daily ({day.isoformat()})" + (" — dry run, nothing posted" if a.dry_run else ""), "",
          f"- Pairs watched: {len(pairs)}; priced today: {len(pairs) - sum(len(v) for v in held.values())}",
          f"- Held: S&H not read {len(held['no_sh'])}, not on the brand page {len(held['not_priced'])}, sold out {len(held['oos'])}, "
-         f"sets of different pieces without a price share {len(held['set'])}, size not confirmed {len(held['size'])} "
+         f"sets of different pieces without a price share {len(held['set'])}, size not confirmed {len(held['size'])}, shade not sold at QVC {len(held['shade'])} "
          f"({counts.get('size_unread', 0)} QVC size unread; {counts.get('size_worth_reading', 0)} items queued for a product read)",
          f"- ROI >= 15% after live offers and restrictions: {len(passed)} ASINs ({counts['gated_today']} gated today)",
          f"- Not posted: rank rule {len(held_rank)}, match check not done {len(held_check)}, check says another product {len(held_check_wrong)}, decided recently {len(skipped)}",
