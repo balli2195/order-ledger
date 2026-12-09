@@ -15,7 +15,9 @@ Slow = all of these are true:
 Newer listings (new_reason; Nick, Dec 8, 2026: newer leads on To review still looked slow) get a tighter check and their own
 tab, "Slow: newer". Newer = Keepa has tracked it under a year. Slow = all of these are true:
   - no monthly sales estimate;
-  - rank per variation over the limit: best 30-day average rank x number of variations (they share one rank, so each sells
+  - rank per variation over the limit: best 30-day average rank (of the last 90 days when sellers had offers up on 60+ of
+    them, so a strong launch can't hide that it stopped selling while in stock: Nick, Dec 9, 2026, B0GXWZF7G4; else of the
+    past year) x number of variations (they share one rank, so each sells
     only part of it) over 300,000; a listing without variations, over 200,000;
   - one without variations held a Buy Box 7 days in a row (a new listing has no old rank to recover from);
   - FBA stock doesn't show 10+ units sold in any 30 days, or 5+ units on 4+ days in the last 30 days (recent sales count
@@ -31,6 +33,7 @@ YEAR, WIN, WARM, MIN_RANKED = 365, 30, 14, 24
 RUN_DAYS = WIN + WARM
 LIMIT, LIMIT_HIGH, HIGH_ROI = 300_000, 400_000, 1.0
 NEW_DAYS, NEW_LIMIT, NEW_RUN, NEW_UNITS, NEW_RANKED = 365, 200_000, 7, 10, 14
+RECENT, RECENT_STOCKED = 90, 60
 NEW_TAG = "New listing"   # the page puts reasons that start with this on the "Slow: newer" tab
 STEP_MAX, STEP_GAP, GIVE_BACK, STOCK_UNITS, STOCK_DAYS = 2, 30, 7, 5, 4
 
@@ -126,7 +129,9 @@ def new_reason(p: dict, today: dt.date):
         return None
     cs = p.get("csv") or []
     rank = daily(cs[3] if len(cs) > 3 else None, 2, today)
-    best = best_window(rank)
+    offers = daily(cs[11] if len(cs) > 11 else None, 2, today)   # new offer count
+    stocked = sum(1 for x in offers[-RECENT:] if x) >= RECENT_STOCKED
+    best = best_window(rank[-RECENT:] if stocked else rank)
     if best is None:
         last = [x for x in rank[-WIN:] if x]
         if len(last) < NEW_RANKED:
@@ -147,7 +152,7 @@ def new_reason(p: dict, today: dt.date):
         return None
     if n > 1:
         return (f"{NEW_TAG} ({age} days): best 30-day average rank {best:,.0f}, shared by {n} variations "
-                f"= about {best * n:,.0f} each (slow over {limit:,})")
+                f"= about {best * n:,.0f} each (slow over {limit:,})" + (" in the last 90 days, with sellers" if stocked else ""))
     return f"{NEW_TAG} ({age} days): best 30-day average rank {best:,.0f} (slow over {limit:,})"
 
 

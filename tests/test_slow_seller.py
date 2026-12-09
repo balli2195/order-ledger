@@ -126,3 +126,12 @@ def test_new_recent_stock_keeps():
     steps = [x for d, s in ((11, 9), (9, 7), (6, 5), (4, 4), (2, 2), (0, 1)) for x in (S._km(T) - d * S.DAY, s)]
     p["offers"] = [{"isFBA": True, "stockCSV": steps}]
     assert S.new_reason(p, T) is None
+
+
+def test_new_recent_months_when_stocked():
+    p = _new(50_000, 5, age=200)
+    t0 = S._km(T) - 200 * S.DAY
+    p["csv"][3] = [t0, 50_000, S._km(T) - 100 * S.DAY, 280_000]
+    assert S.new_reason(p, T) is None                       # no offer data: the strong launch month counts
+    p["csv"][11] = [t0, 3]
+    assert "last 90 days" in S.new_reason(p, T)             # sellers all along: judged on the last 90 days
