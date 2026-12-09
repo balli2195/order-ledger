@@ -311,7 +311,7 @@
       <td class="found-d">${esc(fmtDate(c.found_on))}</td>
       <td>${esc(c.brand || '—')}${multiStore() || (c.store && c.store !== 'Sephora') ? `<div class="muted" style="font-size:11px">${esc(c.store)}</div>` : ''}</td>
       <td class="prod">${link(storeUrl(c), c.sephora_name || c.product_id) || esc(c.sephora_name || c.product_id)}${c.shade ? ` <span class="muted">· ${esc(c.shade)}</span>` : ''}${c.slow_reason && c.status === 'new' ? `<div class="sl-why">${esc(c.slow_reason)}</div>` : ''}${leadsLine(c)}${purchaseLine(c)}</td>
-      <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><button type="button" class="btn small" data-copy="${esc(c.asin)}" title="Copy this ASIN" style="padding:0 6px;font-size:11px;margin-left:4px">Copy</button><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
+      <td><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><button type="button" class="copy-btn" data-copy="${esc(c.asin)}" title="Copy ASIN" aria-label="Copy ASIN ${esc(c.asin)}" style="margin-left:2px;vertical-align:-4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
       <td class="num"><b>${money(c.cost)}</b></td>
       <td class="num">${sephora}</td>
       <td>${isSale(c) ? '<span class="sl-tag reason">On sale</span>' : '<span class="muted">—</span>'}</td>
@@ -476,7 +476,7 @@
       return `<tr>
         <td>${esc(r.brand || '')}${multiStore() ? `<div class="muted" style="font-size:11px">${esc(r.store || '')}</div>` : ''}</td>
         <td class="prod">${link(storeUrl(r), r.sephora_name || r.product_id) || esc(r.sephora_name || r.product_id)}</td>
-        <td><a href="${amzUrl(r.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(r.amazon_title || '')}">${esc(r.asin)}</a><button type="button" class="btn small" data-copy="${esc(r.asin)}" title="Copy this ASIN" style="padding:0 6px;font-size:11px;margin-left:4px">Copy</button><br><a href="${keepaUrl(r.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
+        <td><a href="${amzUrl(r.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(r.amazon_title || '')}">${esc(r.asin)}</a><button type="button" class="copy-btn" data-copy="${esc(r.asin)}" title="Copy ASIN" aria-label="Copy ASIN ${esc(r.asin)}" style="margin-left:2px;vertical-align:-4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><br><a href="${keepaUrl(r.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
         <td class="num">${r.on_sale && r.sale_price != null ? `<span class="sl-strike">${list}</span>${money(r.sale_price)}` : list}</td>
         <td>${r.on_sale ? '<span class="sl-tag reason">On sale</span>' : '<span class="muted">—</span>'}</td>
         <td class="num">${money(r.buybox)}</td>
@@ -547,7 +547,7 @@
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button[data-copy]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    try { await navigator.clipboard.writeText(b.dataset.copy); toast(`Copied ${b.dataset.copy}`); }
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast(`Copied ${b.dataset.copy}`); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1200); }
     catch (err) { toast("Couldn't copy: your browser blocked the clipboard"); }
   }, true);
   // ---------------------------------------------------------------- actions
