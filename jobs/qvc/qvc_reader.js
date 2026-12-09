@@ -60,7 +60,7 @@
     const contents = [...d.querySelectorAll('li')].map(txt)
       .filter((t) => t.length < 160 && /\b(\d+(\.\d+)?\s*-?\s*(fl\.?\s*)?(oz|ml|g|pc|piece|count|ct)\b|\boz\b)/i.test(t)).slice(0, 20);
     return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000),
-      oos: /\b(Sold Out|Currently unavailable|Waitlist)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
+      oos: /\b(Sold Out|Currently unavailable|Waitlist|no longer available)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
   }
 
   async function upload(payload) {

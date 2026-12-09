@@ -116,13 +116,15 @@ def main():
         it = today_px.get(item)
         if not it or not it.get("price"):
             return None, "not on its QVC brand page today"
+        if (preads.get(item) or {}).get("data", {}).get("oos"):
+            # QVC's "SOLD OUT / We're sorry, the item is no longer available" page (no S&H on it): checked first, so a
+            # sold-out item isn't held as "S&H not read" and re-queued every day (Nick, Dec 9, 2026, A455165)
+            return None, "sold out at QVC"
         sh = sh_of(item)
         if sh is None:
             if sh_default is None:
                 return None, "S&H not read yet"
             sh = sh_default
-        if (preads.get(item) or {}).get("data", {}).get("oos"):
-            return None, "sold out at QVC"
         ex = r.get("extra") or {}
         pq = int(C.fnum(ex.get("pack_qty")) or 1)
         price, was = it["price"], it.get("was")
