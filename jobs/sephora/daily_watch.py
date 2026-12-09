@@ -714,7 +714,7 @@ def main():
     if len(want) > room:
         problems.append(f"Lead Score: {len(want) - room} rows not scored yet" + (" (--post-only)" if a.post_only else " (--max-score cap)"))
 
-    # Slow-seller rule (Nick, Dec 8, 2026; slow_seller.py): slow ones are posted too, to the Slow sellers / Slow: newer tabs
+    # Slow-seller rule (Nick, Dec 8, 2026; slow_seller.py): slow ones are posted too, to the Slow sellers tab
     was_slow = {o["asin"]: o.get("slow_reason") for o in open_cands}
     full, full_fail = {}, []
 
@@ -1082,7 +1082,7 @@ def main():
              f"{len(refreshed) - from_collector} pulled by this job with {tokens} tokens; {kstop or 'all done'})",
              f"- ROI >= 15% after live check: {len(passed)}; skipped (Nick decided in the last {DECIDED_DAYS} days): {len(skipped_decided)}; "
              f"scored: {counts['scored']}; suggestions posted to To review: {len(cands) - posted_slow}; "
-             f"on the Slow sellers and Slow: newer tabs: {counts['slow_sellers']} ({posted_slow} posted today)",
+             f"on the Slow sellers tab: {counts['slow_sellers']} ({posted_slow} posted today)",
              f"- Not posted (they stay in the Lead DB, checked again tomorrow): size check {len(size_check)}; out of stock at Sephora {len(held_oos)}; "
              f"rank rule (needs a rank or sales estimate; under {RANK_RULE_ROI * 100:.0f}% ROI needs 30-day avg rank under {RANK30_MAX:,}) {len(held_rank)}; "
              f"match check not done yet {len(held_check)} (queued); match check says another product {len(held_wrong)} (for Nick)",

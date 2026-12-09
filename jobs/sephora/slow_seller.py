@@ -13,7 +13,7 @@ Slow = all of these are true:
     transfer), a drop given back within 7 days doesn't count; 5+ units on 4+ days inside any 30 days keeps the listing.
 
 Newer listings (new_reason; Nick, Dec 8, 2026: newer leads on To review still looked slow) get a tighter check and their own
-tab, "Slow: newer". Newer = Keepa has tracked it under a year. Slow = all of these are true:
+reason starting "New listing" (same Slow sellers tab since Dec 9, 2026). Newer = Keepa has tracked it under a year. Slow = all of these are true:
   - no monthly sales estimate;
   - rank per variation over the limit: best 30-day average rank (of the last 90 days when sellers had offers up on 60+ of
     them, so a strong launch can't hide that it stopped selling while in stock: Nick, Dec 9, 2026, B0GXWZF7G4; else of the
@@ -37,7 +37,7 @@ RUN_DAYS = WIN + WARM
 LIMIT, LIMIT_HIGH, HIGH_ROI = 300_000, 400_000, 1.0
 NEW_DAYS, NEW_LIMIT, NEW_RUN, NEW_UNITS, NEW_RANKED = 365, 200_000, 7, 10, 14
 RECENT, RECENT_STOCKED = 90, 60
-NEW_TAG = "New listing"   # the page puts reasons that start with this on the "Slow: newer" tab
+NEW_TAG = "New listing"   # reasons from the newer-listing rule start with this
 STEP_MAX, STEP_GAP, GIVE_BACK, STOCK_UNITS, STOCK_DAYS = 2, 30, 7, 5, 4
 
 
