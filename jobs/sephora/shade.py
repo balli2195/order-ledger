@@ -284,7 +284,7 @@ def same_label(a: dict, b: dict) -> bool:
     return f(a) == f(b) and bool(f(a))
 
 
-def _size_pick(k: dict, F: dict, skus: list) -> dict | None:
+def _size_pick(k: dict, F: dict, skus: list, product_name: str | None = None) -> dict | None:
     # the title, then the listing's own variation value. Never Keepa's size field alone: it is often another
     # variation's (3.4 oz on a 10 ml travel spray; Dec 1, 2026: B0HKTJSVVR's "0.34 fl oz" put the 50 mL Peach Aura
     # bottle on Sephora's 10 mL item). Nick: go by the title, image, bullets, variation selector or description.
@@ -308,6 +308,18 @@ def _size_pick(k: dict, F: dict, skus: list) -> dict | None:
     if best and best[0] <= 0.12:
         # two SKUs of the same size (Kayali sells two 10 ml bottles, $29 and $32): Nick takes either (Nov 19, 2026), so
         # the cheaper one is the store size and the others are alternates (the stock check accepts any of them)
+        if re.search(r"refillable", (product_name or "").lower()):
+            # a refillable product's same-size items are the container and its refill, and Sephora's labels often don't
+            # say which is which (B0F1DDFK7J: '1.69 oz / 50 ml' $24 jar, '50 ml/1.69 oz' $20 refill). The cheaper is the
+            # refill: take it only when the Amazon title says refill (Nick, Dec 9, 2026)
+            twins = [s for s in skus if not re.search(r"\d\s*x\s*\d|,", s.get("size") or s.get("value") or "")
+                     and abs((oz_amounts(s.get("size") or s.get("value") or "") or [0])[0] - best[2]) <= best[2] * 0.03]
+            twins.sort(key=lambda s: s.get("price") or 9e9)
+            if len(twins) > 1 and (twins[0].get("price") or 0) != (twins[-1].get("price") or 0):
+                pick = twins[0] if refill else twins[-1]
+                return {"sku_id": pick["sku_id"], "how": f"size {a:.2f} oz = Sephora {pick.get('size') or pick.get('value')}"
+                        f" ({'cheaper' if refill else 'dearer'} of two same-size items of a refillable product: "
+                        f"{'the refill' if refill else 'the container, not the refill'})", "score": 20, "margin": 20, "alts": []}
         same = [s for s in skus if same_label(s, best[1])]
         same.sort(key=lambda s: s.get("price") or 9e9)
         if same:   # an alternate costing much more is something else (a bundle, a bigger supply): not interchangeable
@@ -372,7 +384,7 @@ def _resolve_text(k: dict, skus: list, vt: str | None = None, asin: str | None =
         F["color"] = ""
     shade_like = "color" in (vt or "").lower() or "scent" in (vt or "").lower() or not vt
     if not shade_like and "size" in (vt or "").lower():
-        p = _size_pick(k, F, skus)
+        p = _size_pick(k, F, skus, product_name)
         if p:
             return p
         if all(oz_amounts(x.get("value") or x.get("size") or "") for x in skus):
@@ -562,7 +574,7 @@ def _resolve_text(k: dict, skus: list, vt: str | None = None, asin: str | None =
         group = [s for s in skus if key[s["sku_id"]] == key[top[1]]]
         pick, how, alts = top[1], top[2], []
         if len(group) > 1:
-            p = _size_pick(k, F, group)
+            p = _size_pick(k, F, group, product_name)
             if p:
                 pick, how = p["sku_id"], how + "; " + p["how"]
                 alts = p.get("alts") or []
@@ -606,7 +618,7 @@ def _resolve_text(k: dict, skus: list, vt: str | None = None, asin: str | None =
                 "bundle": bool(re.search(r"\b(set|duo|trio|kit|bundle|[2-9] ?(pc|pcs|piece|pieces|count|pack)|pack of [2-9])\b",
                                          norm((k.get("title") or "") + " " + str(k.get("size") or ""))))}
     if "size" in (vt or "").lower():
-        p = _size_pick(k, F, skus)
+        p = _size_pick(k, F, skus, product_name)
         if p:
             return p
     return {"sku_id": None, "score": top[0], "margin": round(top[0] - second, 2), "how": "text can't decide", "ranked": ranked[:5]}
