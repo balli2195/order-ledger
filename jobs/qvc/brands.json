@@ -635,32 +635,34 @@
    "slug": "toni-brattin",
    "qvc_url": "https://www.qvc.com/c/beauty/toni-brattin/-/rhty-1z12otv/c.html",
    "qvc_products": 94,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0BRQWGVSF)",
    "keepa_brands": [
     "Toni Brattin",
     "Toni Brattin Tan Secret"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Lwya by Kim Gravel",
    "slug": "lwya-by-kim-gravel",
    "qvc_url": "https://www.qvc.com/c/beauty/lwya-by-kim-gravel/-/rhty-17zprjc/c.html",
    "qvc_products": 60,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0FNLNS97X)",
    "keepa_brands": [
     "Lwya by Kim Gravel",
     "LWYA"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Luseta Beauty",
    "slug": "luseta-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/luseta-beauty/-/rhty-88exry/c.html",
    "qvc_products": 55,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0CZLBTML6); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Luseta Beauty",
     "L LUSETA"
@@ -671,8 +673,8 @@
    "slug": "tweezerman",
    "qvc_url": "https://www.qvc.com/c/beauty/tweezerman/-/rhty-1z13efm/c.html",
    "qvc_products": 54,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B06Y5LBR3D); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Tweezerman"
    ]
@@ -682,8 +684,8 @@
    "slug": "sorbus",
    "qvc_url": "https://www.qvc.com/c/beauty/sorbus/-/rhty-1z12s17/c.html",
    "qvc_products": 50,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B07FTY2LBL); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Sorbus"
    ]
@@ -693,20 +695,21 @@
    "slug": "eve-pearl",
    "qvc_url": "https://www.qvc.com/c/beauty/eve-pearl/-/rhty-1z138yg/c.html",
    "qvc_products": 49,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B07FV8T82K)",
    "keepa_brands": [
     "Eve Pearl",
     "EVE PEARL"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Whish",
    "slug": "whish",
    "qvc_url": "https://www.qvc.com/c/beauty/whish/-/rhty-1z13hhd/c.html",
    "qvc_products": 49,
-   "status": "for_nick",
-   "why": "approval required on 4/5 top ASINs (open 1): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs Transparency (Dec 9, 2026 click on B002E4ZPVO); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Whish"
    ]
@@ -716,54 +719,58 @@
    "slug": "calista",
    "qvc_url": "https://www.qvc.com/c/beauty/calista/-/rhty-1z12uyu/c.html",
    "qvc_products": 48,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B09TTW7BV3)",
    "keepa_brands": [
     "Calista"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Sigma Beauty",
    "slug": "sigma-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/sigma-beauty/-/rhty-1z12r4c/c.html",
    "qvc_products": 46,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B008BU9I5E)",
    "keepa_brands": [
     "Sigma Beauty",
     "SIGMA BEAUTY"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Clientele",
    "slug": "clientele",
    "qvc_url": "https://www.qvc.com/c/beauty/clientele/-/rhty-1z141g2/c.html",
    "qvc_products": 45,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B002YJI29G)",
    "keepa_brands": [
     "Clientele"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Pur",
    "slug": "pur",
    "qvc_url": "https://www.qvc.com/c/beauty/pur/-/rhty-1z13ugn/c.html",
    "qvc_products": 41,
-   "status": "for_nick",
-   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B00KEE9F30)",
    "keepa_brands": [
     "Pur",
     "PUR"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Gatineau",
    "slug": "gatineau",
    "qvc_url": "https://www.qvc.com/c/beauty/gatineau/-/rhty-1z13unc/c.html",
    "qvc_products": 37,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Gatineau, GATINEAU or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Gatineau"
    ]
@@ -773,8 +780,8 @@
    "slug": "yensa",
    "qvc_url": "https://www.qvc.com/c/beauty/yensa/-/rhty-17hw4t/c.html",
    "qvc_products": 36,
-   "status": "for_nick",
-   "why": "Nick's QVC lead ASINs (2026-12-09): 0 open, 3 approval, 0 restricted of 3",
+   "status": "skipped",
+   "why": "approval needs Transparency (Dec 9, 2026 click on B0BZX26WB7); Nick wants auto-approved brands only",
    "keepa_brands": [
     "YENSA"
    ],
@@ -790,8 +797,8 @@
    "slug": "beekman-1802",
    "qvc_url": "https://www.qvc.com/c/beauty/beekman-1802/-/rhty-17021rk/c.html",
    "qvc_products": 35,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0D5K1GX4C); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Beekman 1802"
    ]
@@ -801,44 +808,47 @@
    "slug": "kaplan-md",
    "qvc_url": "https://www.qvc.com/c/beauty/kaplan-md/-/rhty-yst34q/c.html",
    "qvc_products": 33,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B07GTDNSRY)",
    "keepa_brands": [
     "Kaplan Md",
     "KAPLAN MD"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Smileactives",
    "slug": "smileactives",
    "qvc_url": "https://www.qvc.com/c/beauty/smileactives/-/rhty-1z13efy/c.html",
    "qvc_products": 31,
-   "status": "for_nick",
-   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0GP2MRFN7)",
    "keepa_brands": [
     "Smileactives",
     "smileactives"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Osmosis",
    "slug": "osmosis",
    "qvc_url": "https://www.qvc.com/c/beauty/osmosis/-/rhty-e1bzlkcl/c.html",
    "qvc_products": 30,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0CGF592XY)",
    "keepa_brands": [
     "Osmosis",
     "OSMOSIS"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Beautyblender",
    "slug": "beautyblender",
    "qvc_url": "https://www.qvc.com/c/beauty/beautyblender/-/rhty-an3lrm/c.html",
    "qvc_products": 27,
-   "status": "for_nick",
-   "why": "Sephora brand screen 2026-12-06: approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Beautyblender",
     "beautyblender"
@@ -849,8 +859,8 @@
    "slug": "hey-honey",
    "qvc_url": "https://www.qvc.com/c/beauty/hey-honey/-/rhty-1z12q1e/c.html",
    "qvc_products": 26,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0082BROLC); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Hey Honey"
    ]
@@ -860,20 +870,21 @@
    "slug": "jenny-patinkin",
    "qvc_url": "https://www.qvc.com/c/beauty/jenny-patinkin/-/rhty-b5qd5c/c.html",
    "qvc_products": 24,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0GF9FW2WP)",
    "keepa_brands": [
     "Jenny Patinkin",
     "JENNY PATINKIN"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "True Botanicals",
    "slug": "true-botanicals",
    "qvc_url": "https://www.qvc.com/c/beauty/true-botanicals/-/rhty-1qwfp2v/c.html",
    "qvc_products": 24,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0DJ1NNLDQ); Nick wants auto-approved brands only",
    "keepa_brands": [
     "True Botanicals"
    ]
@@ -883,8 +894,8 @@
    "slug": "formulary-55",
    "qvc_url": "https://www.qvc.com/c/beauty/formulary-55/-/rhty-e1bzn5v6/c.html",
    "qvc_products": 21,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Formulary 55, FORMULARY 55 or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Formulary 55"
    ]
@@ -894,88 +905,95 @@
    "slug": "zadro",
    "qvc_url": "https://www.qvc.com/c/beauty/zadro/-/rhty-1z13zjb/c.html",
    "qvc_products": 21,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HNLNZNR4)",
    "keepa_brands": [
     "Zadro"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Billion Dollar Beauty",
    "slug": "billion-dollar-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/billion-dollar-beauty/-/rhty-zf08g3/c.html",
    "qvc_products": 20,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0GCPQYFD8)",
    "keepa_brands": [
     "Billion Dollar Beauty"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Hairdo",
    "slug": "hairdo",
    "qvc_url": "https://www.qvc.com/c/beauty/hairdo/-/rhty-1z13j4d/c.html",
    "qvc_products": 20,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B00QF7PAVG)",
    "keepa_brands": [
     "Hairdo",
     "HairDo"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Klee Naturals",
    "slug": "klee-naturals",
    "qvc_url": "https://www.qvc.com/c/beauty/klee-naturals/-/rhty-5ic2j1/c.html",
    "qvc_products": 19,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0FK89N95M)",
    "keepa_brands": [
     "Klee Naturals"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Lash Star",
    "slug": "lash-star",
    "qvc_url": "https://www.qvc.com/c/beauty/lash-star/-/rhty-1z12twc/c.html",
    "qvc_products": 19,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B07J9VL54H)",
    "keepa_brands": [
     "Lash Star",
     "lash star"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Ettika",
    "slug": "ettika",
    "qvc_url": "https://www.qvc.com/c/beauty/ettika/-/rhty-1f4i8ro/c.html",
    "qvc_products": 18,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0CZJW9Q61)",
    "keepa_brands": [
     "Ettika"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Aria Beauty",
    "slug": "aria-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/aria-beauty/-/rhty-1z12tq3/c.html",
    "qvc_products": 17,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0B48LWDYQ)",
    "keepa_brands": [
     "Aria Beauty",
     "Aria"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Dphue",
    "slug": "dphue",
    "qvc_url": "https://www.qvc.com/c/beauty/dphue/-/rhty-yw2mf7/c.html",
    "qvc_products": 16,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs Transparency (Dec 9, 2026 click on B07YDBHSDZ); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Dphue",
     "dpHUE"
@@ -986,8 +1004,8 @@
    "slug": "kanzen-skincare",
    "qvc_url": "https://www.qvc.com/c/beauty/kanzen-skincare/-/rhty-e1bzmt2t/c.html",
    "qvc_products": 16,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs Transparency (Dec 9, 2026 click on B0F4F4FXNL); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Kanzen Skincare"
    ]
@@ -997,65 +1015,70 @@
    "slug": "perfect-formula",
    "qvc_url": "https://www.qvc.com/c/beauty/perfect-formula/-/rhty-1z141rd/c.html",
    "qvc_products": 16,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B01K19SI12)",
    "keepa_brands": [
     "Perfect Formula"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Blushly",
    "slug": "blushly",
    "qvc_url": "https://www.qvc.com/c/beauty/blushly/-/rhty-1r6gwvm/c.html",
    "qvc_products": 15,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0B61ZJXRL)",
    "keepa_brands": [
     "Blushly",
     "BLUSHLY"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Goldfaden Md",
    "slug": "goldfaden-md",
    "qvc_url": "https://www.qvc.com/c/beauty/goldfaden-md/-/rhty-14r8ngc/c.html",
    "qvc_products": 15,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0BGMM3HGH)",
    "keepa_brands": [
     "Goldfaden Md",
     "GOLDFADEN MD"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Villa Floriani",
    "slug": "villa-floriani",
    "qvc_url": "https://www.qvc.com/c/beauty/villa-floriani/-/rhty-1p6iyls/c.html",
    "qvc_products": 15,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B07DGF7MZH)",
    "keepa_brands": [
     "Villa Floriani"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Damone Roberts",
    "slug": "damone-roberts",
    "qvc_url": "https://www.qvc.com/c/beauty/damone-roberts/-/rhty-fi44yj/c.html",
    "qvc_products": 13,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0GTSKVX9K)",
    "keepa_brands": [
     "Damone Roberts"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Nuface",
    "slug": "nuface",
    "qvc_url": "https://www.qvc.com/c/beauty/nuface/-/rhty-1z12oin/c.html",
    "qvc_products": 13,
-   "status": "for_nick",
-   "why": "Sephora brand screen 2026-11-22: approval required on 5/5 top ASINs (open 0)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Nuface",
     "NuFACE"
@@ -1066,65 +1089,70 @@
    "slug": "razor-md",
    "qvc_url": "https://www.qvc.com/c/beauty/razor-md/-/rhty-1hmz5ov/c.html",
    "qvc_products": 12,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0785QW9YK)",
    "keepa_brands": [
     "Razor Md",
     "Razor MD"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Dopp",
    "slug": "dopp",
    "qvc_url": "https://www.qvc.com/c/beauty/dopp/-/rhty-6wds1x/c.html",
    "qvc_products": 11,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B09X2RRJGY)",
    "keepa_brands": [
     "Dopp"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Hairmax",
    "slug": "hairmax",
    "qvc_url": "https://www.qvc.com/c/beauty/hairmax/-/rhty-e1bzm6p5/c.html",
    "qvc_products": 11,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0D8RJ3VTF)",
    "keepa_brands": [
     "Hairmax"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Kora Organics",
    "slug": "kora-organics",
    "qvc_url": "https://www.qvc.com/c/beauty/kora-organics/-/rhty-1vh7j00/c.html",
    "qvc_products": 11,
-   "status": "for_nick",
-   "why": "approval required on 3/5 top ASINs (open 2): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0FDD5MRQ6)",
    "keepa_brands": [
     "Kora Organics",
     "KORA Organics"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Lug",
    "slug": "lug",
    "qvc_url": "https://www.qvc.com/c/beauty/lug/-/rhty-1z13909/c.html",
    "qvc_products": 11,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0C51KG64H)",
    "keepa_brands": [
     "Lug"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Project Plump",
    "slug": "project-plump",
    "qvc_url": "https://www.qvc.com/c/beauty/project-plump/-/rhty-e1bzlk6z/c.html",
    "qvc_products": 10,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Project Plump, PROJECT PLUMP; title search for 'Project Plump' found only other brands",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Project Plump"
    ]
@@ -1134,8 +1162,8 @@
    "slug": "surgeons-skin-secret",
    "qvc_url": "https://www.qvc.com/c/beauty/surgeons-skin-secret/-/rhty-1z140ud/c.html",
    "qvc_products": 10,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Surgeons Skin Secret, SURGEONS SKIN SECRET or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Surgeons Skin Secret"
    ]
@@ -1145,31 +1173,33 @@
    "slug": "goodjanes",
    "qvc_url": "https://www.qvc.com/c/beauty/goodjanes/-/rhty-mkt9pd/c.html",
    "qvc_products": 9,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B09R71738P)",
    "keepa_brands": [
     "Goodjanes",
     "GOODJANES"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Headbands of Hope",
    "slug": "headbands-of-hope",
    "qvc_url": "https://www.qvc.com/c/beauty/headbands-of-hope/-/rhty-1jlabnl/c.html",
    "qvc_products": 9,
-   "status": "for_nick",
-   "why": "approval required on 2/2 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B08DQS57KQ)",
    "keepa_brands": [
     "Headbands of Hope"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Youzey",
    "slug": "youzey",
    "qvc_url": "https://www.qvc.com/c/beauty/youzey/-/rhty-uhkenh/c.html",
    "qvc_products": 9,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Youzey, YOUZEY or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Youzey"
    ]
@@ -1179,19 +1209,20 @@
    "slug": "antevorta",
    "qvc_url": "https://www.qvc.com/c/beauty/antevorta/-/rhty-1o12riv/c.html",
    "qvc_products": 8,
-   "status": "for_nick",
-   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HJSVMBNT)",
    "keepa_brands": [
     "Antevorta"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Caboodles",
    "slug": "caboodles",
    "qvc_url": "https://www.qvc.com/c/beauty/caboodles/-/rhty-19n60rb/c.html",
    "qvc_products": 8,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B07XL4RC82); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Caboodles"
    ]
@@ -1201,76 +1232,82 @@
    "slug": "joya-mia",
    "qvc_url": "https://www.qvc.com/c/beauty/joya-mia/-/rhty-15r7si/c.html",
    "qvc_products": 8,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B097CJD9H2)",
    "keepa_brands": [
     "Joya Mia",
     "JOYA MIA"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Scrubzz",
    "slug": "scrubzz",
    "qvc_url": "https://www.qvc.com/c/beauty/scrubzz/-/rhty-1z12mls/c.html",
    "qvc_products": 8,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0CQ9T3L64)",
    "keepa_brands": [
     "Scrubzz"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Crybaby Wax",
    "slug": "crybaby-wax",
    "qvc_url": "https://www.qvc.com/c/beauty/crybaby-wax/-/rhty-ob5ek9/c.html",
    "qvc_products": 7,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0G45C9TR5)",
    "keepa_brands": [
     "Crybaby Wax"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Dermadoctor",
    "slug": "dermadoctor",
    "qvc_url": "https://www.qvc.com/c/beauty/dermadoctor/-/rhty-1z13izt/c.html",
    "qvc_products": 7,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HCDH2ZZ2)",
    "keepa_brands": [
     "Dermadoctor",
     "DERMAdoctor"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Mama Sol",
    "slug": "mama-sol",
    "qvc_url": "https://www.qvc.com/c/beauty/mama-sol/-/rhty-e1bzmnic/c.html",
    "qvc_products": 7,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0H6SR63XG)",
    "keepa_brands": [
     "Mama Sol"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Spectrum",
    "slug": "spectrum",
    "qvc_url": "https://www.qvc.com/c/beauty/spectrum/-/rhty-1z13b2x/c.html",
    "qvc_products": 7,
-   "status": "for_nick",
-   "why": "approval required on 4/4 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B01BFQ42JM)",
    "keepa_brands": [
     "Spectrum"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Stetson",
    "slug": "stetson",
    "qvc_url": "https://www.qvc.com/c/beauty/stetson/-/rhty-e1bznjc4/c.html",
    "qvc_products": 7,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B000XE63SG); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Stetson"
    ]
@@ -1280,8 +1317,8 @@
    "slug": "buttah-by-dorion-renaud",
    "qvc_url": "https://www.qvc.com/c/beauty/buttah-by-dorion-renaud/-/rhty-dr2bh8/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B07KGHRN82); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Buttah by Dorion Renaud",
     "buttah. by Dorion Renaud"
@@ -1292,8 +1329,8 @@
    "slug": "bvlgari",
    "qvc_url": "https://www.qvc.com/c/beauty/bvlgari/-/rhty-e1bznirq/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B000C1UBFQ); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Bvlgari",
     "BVLGARI"
@@ -1304,8 +1341,8 @@
    "slug": "derma-e",
    "qvc_url": "https://www.qvc.com/c/beauty/derma-e/-/rhty-kbe5as/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0GZWZBR4W); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Derma E"
    ]
@@ -1315,8 +1352,8 @@
    "slug": "henne-organics",
    "qvc_url": "https://www.qvc.com/c/beauty/henne-organics/-/rhty-1oyp9er/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Henne Organics, HENNE ORGANICS or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Henne Organics"
    ]
@@ -1326,8 +1363,8 @@
    "slug": "izod",
    "qvc_url": "https://www.qvc.com/c/beauty/izod/-/rhty-1z140ou/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0DQ8MF389); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Izod",
     "IZOD"
@@ -1338,8 +1375,8 @@
    "slug": "laifen",
    "qvc_url": "https://www.qvc.com/c/beauty/laifen/-/rhty-lbsh8m/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs Transparency (Dec 9, 2026 click on B0GW3JLJWW); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Laifen"
    ]
@@ -1349,8 +1386,8 @@
    "slug": "make-it-real",
    "qvc_url": "https://www.qvc.com/c/beauty/make-it-real/-/rhty-18typ4v/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0GFDJZZFB); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Make It Real"
    ]
@@ -1360,30 +1397,32 @@
    "slug": "piggy-paint",
    "qvc_url": "https://www.qvc.com/c/beauty/piggy-paint/-/rhty-367xxm/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B073WHPYKM)",
    "keepa_brands": [
     "Piggy Paint"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Prostrong",
    "slug": "prostrong",
    "qvc_url": "https://www.qvc.com/c/beauty/prostrong/-/rhty-1z14164/c.html",
    "qvc_products": 6,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0F2XF42J5)",
    "keepa_brands": [
     "Prostrong"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Abronztail",
    "slug": "abronztail",
    "qvc_url": "https://www.qvc.com/c/beauty/abronztail/-/rhty-1d1iq6y/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Abronztail, ABRONZTAIL or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Abronztail"
    ]
@@ -1393,8 +1432,8 @@
    "slug": "chloe",
    "qvc_url": "https://www.qvc.com/c/beauty/chloe/-/rhty-1z13ix4/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "approval required on 4/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B00DZPGRCW); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Chloe"
    ]
@@ -1404,8 +1443,8 @@
    "slug": "courtside-market",
    "qvc_url": "https://www.qvc.com/c/beauty/courtside-market/-/rhty-1heaji7/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Courtside Market, COURTSIDE MARKET or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Courtside Market"
    ]
@@ -1415,8 +1454,8 @@
    "slug": "fancii",
    "qvc_url": "https://www.qvc.com/c/beauty/fancii/-/rhty-1rp2t86/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0B8C42JK3); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Fancii"
    ]
@@ -1426,20 +1465,21 @@
    "slug": "genie",
    "qvc_url": "https://www.qvc.com/c/beauty/genie/-/rhty-1z1409t/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B09GJ38ZQ5)",
    "keepa_brands": [
     "Genie",
     "GENIE"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Guess",
    "slug": "guess",
    "qvc_url": "https://www.qvc.com/c/beauty/guess/-/rhty-1z13y2a/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B08HTJ9KB2); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Guess",
     "GUESS"
@@ -1450,8 +1490,8 @@
    "slug": "ihkwip",
    "qvc_url": "https://www.qvc.com/c/beauty/ihkwip/-/rhty-i6dfar/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Ihkwip, IHKWIP or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Ihkwip"
    ]
@@ -1461,19 +1501,20 @@
    "slug": "percy-nobleman",
    "qvc_url": "https://www.qvc.com/c/beauty/percy-nobleman/-/rhty-14xzxog/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0BJ74T9LH)",
    "keepa_brands": [
     "Percy Nobleman"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Sahajan",
    "slug": "sahajan",
    "qvc_url": "https://www.qvc.com/c/beauty/sahajan/-/rhty-e1bzlk82/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0FMKQXGFX); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Sahajan"
    ]
@@ -1483,8 +1524,8 @@
    "slug": "spartina-449",
    "qvc_url": "https://www.qvc.com/c/beauty/spartina-449/-/rhty-s0r5mh/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Spartina 449, SPARTINA 449 or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Spartina 449"
    ]
@@ -1494,8 +1535,8 @@
    "slug": "trioral",
    "qvc_url": "https://www.qvc.com/c/beauty/trioral/-/rhty-1z140lw/c.html",
    "qvc_products": 5,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Trioral, TRIORAL or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Trioral"
    ]
@@ -1505,8 +1546,8 @@
    "slug": "cannuka",
    "qvc_url": "https://www.qvc.com/c/beauty/cannuka/-/rhty-3gydle/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Cannuka, CANNUKA or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Cannuka"
    ]
@@ -1516,8 +1557,8 @@
    "slug": "chella",
    "qvc_url": "https://www.qvc.com/c/beauty/chella/-/rhty-117d2ru/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B01HBV2F1C); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Chella"
    ]
@@ -1527,8 +1568,8 @@
    "slug": "homedics",
    "qvc_url": "https://www.qvc.com/c/beauty/homedics/-/rhty-1z12ol4/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B000TK8RCO); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Homedics"
    ]
@@ -1538,8 +1579,8 @@
    "slug": "lipstick-queen",
    "qvc_url": "https://www.qvc.com/c/beauty/lipstick-queen/-/rhty-1z13j07/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B07BFKDCD3); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Lipstick Queen",
     "LIPSTICK QUEEN"
@@ -1550,8 +1591,8 @@
    "slug": "nautica",
    "qvc_url": "https://www.qvc.com/c/beauty/nautica/-/rhty-1z13xhu/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B084MVMCQ1); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Nautica"
    ]
@@ -1561,8 +1602,8 @@
    "slug": "volo-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/volo-beauty/-/rhty-3xcuyd/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0FY7QPHMJ); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Volo Beauty",
     "VOLO"
@@ -1573,43 +1614,46 @@
    "slug": "wakse",
    "qvc_url": "https://www.qvc.com/c/beauty/wakse/-/rhty-18ip51b/c.html",
    "qvc_products": 4,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HCRK6BMZ)",
    "keepa_brands": [
     "Wakse",
     "wakse"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Andrew Lessman",
    "slug": "andrew-lessman",
    "qvc_url": "https://www.qvc.com/c/beauty/andrew-lessman/-/rhty-474uvf/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HNXL3RS4)",
    "keepa_brands": [
     "Andrew Lessman",
     "ANDREW LESSMAN"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Impressions",
    "slug": "impressions",
    "qvc_url": "https://www.qvc.com/c/beauty/impressions/-/rhty-1z13uj9/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0761JLMB7)",
    "keepa_brands": [
     "Impressions"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Jessica Mcclintock",
    "slug": "jessica-mcclintock",
    "qvc_url": "https://www.qvc.com/c/beauty/jessica-mcclintock/-/rhty-1z13x2c/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0025VX3W4); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Jessica Mcclintock",
     "Jessica McClintock"
@@ -1620,8 +1664,8 @@
    "slug": "jovan",
    "qvc_url": "https://www.qvc.com/c/beauty/jovan/-/rhty-e1bznhvr/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0D7NJ1ZL5); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Jovan"
    ]
@@ -1631,8 +1675,8 @@
    "slug": "lila",
    "qvc_url": "https://www.qvc.com/c/beauty/lila/-/rhty-e1bzngwu/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0H6S4DVKC); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Lila",
     "APR\u00c9S",
@@ -1644,31 +1688,33 @@
    "slug": "love-indus",
    "qvc_url": "https://www.qvc.com/c/beauty/love-indus/-/rhty-14fooob/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0C81MHTJW)",
    "keepa_brands": [
     "Love Indus",
     "LOVE, INDUS"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Maya J",
    "slug": "maya-j",
    "qvc_url": "https://www.qvc.com/c/beauty/maya-j/-/rhty-thl8ob/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0BCL6QD3J)",
    "keepa_brands": [
     "Maya J"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Motd Cosmetics",
    "slug": "motd-cosmetics",
    "qvc_url": "https://www.qvc.com/c/beauty/motd-cosmetics/-/rhty-1wwnvb5/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Motd Cosmetics, MOTD COSMETICS, Motd, MOTD or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Motd Cosmetics"
    ]
@@ -1678,19 +1724,20 @@
    "slug": "nailberry",
    "qvc_url": "https://www.qvc.com/c/beauty/nailberry/-/rhty-e1bzlkdf/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B018475QW2)",
    "keepa_brands": [
     "Nailberry"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Old Trend",
    "slug": "old-trend",
    "qvc_url": "https://www.qvc.com/c/beauty/old-trend/-/rhty-19ps3hl/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Old Trend, OLD TREND or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Old Trend"
    ]
@@ -1700,8 +1747,8 @@
    "slug": "opalens",
    "qvc_url": "https://www.qvc.com/c/beauty/opalens/-/rhty-q8iz5j/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Opalens, OPALENS or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Opalens"
    ]
@@ -1711,8 +1758,8 @@
    "slug": "patricia-nash",
    "qvc_url": "https://www.qvc.com/c/beauty/patricia-nash/-/rhty-rolmyn/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B00WDW04Y0); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Patricia Nash"
    ]
@@ -1722,19 +1769,20 @@
    "slug": "peter-lamas",
    "qvc_url": "https://www.qvc.com/c/beauty/peter-lamas/-/rhty-1z12pe0/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B00CXLJ4VA)",
    "keepa_brands": [
     "Peter Lamas"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Sharper Image",
    "slug": "sharper-image",
    "qvc_url": "https://www.qvc.com/c/beauty/sharper-image/-/rhty-1z13y2y/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B09FQF5QXQ); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Sharper Image"
    ]
@@ -1744,8 +1792,8 @@
    "slug": "soniclean",
    "qvc_url": "https://www.qvc.com/c/beauty/soniclean/-/rhty-1z12wea/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Soniclean, SONICLEAN or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Soniclean"
    ]
@@ -1755,8 +1803,8 @@
    "slug": "wavytalk",
    "qvc_url": "https://www.qvc.com/c/beauty/wavytalk/-/rhty-19xtf2fx/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs Transparency (Dec 9, 2026 click on B09CP8SSGP); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Wavytalk",
     "wavytalk"
@@ -1767,8 +1815,8 @@
    "slug": "womaness",
    "qvc_url": "https://www.qvc.com/c/beauty/womaness/-/rhty-jif1lt/c.html",
    "qvc_products": 3,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B09D8GYQGS); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Womaness"
    ]
@@ -1778,8 +1826,8 @@
    "slug": "bando",
    "qvc_url": "https://www.qvc.com/c/beauty/bando/-/rhty-1hk4zwo/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Bando, BANDO or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Bando"
    ]
@@ -1789,8 +1837,8 @@
    "slug": "bask-suncare",
    "qvc_url": "https://www.qvc.com/c/beauty/bask-suncare/-/rhty-e1bzmlz2/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Bask Suncare, BASK SUNCARE or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Bask Suncare"
    ]
@@ -1800,20 +1848,21 @@
    "slug": "eleganze",
    "qvc_url": "https://www.qvc.com/c/beauty/eleganze/-/rhty-gdb46h/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HNLNZNR4)",
    "keepa_brands": [
     "Eleganze",
     "Zadro"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Fully Fyne",
    "slug": "fully-fyne",
    "qvc_url": "https://www.qvc.com/c/beauty/fully-fyne/-/rhty-1xzo92n/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Fully Fyne, FULLY FYNE or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Fully Fyne"
    ]
@@ -1823,31 +1872,33 @@
    "slug": "guide-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/guide-beauty/-/rhty-1youxb7/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0CNL2784P)",
    "keepa_brands": [
     "Guide Beauty"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Halston",
    "slug": "halston",
    "qvc_url": "https://www.qvc.com/c/beauty/halston/-/rhty-e1bznjnt/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0019YY106)",
    "keepa_brands": [
     "Halston",
     "HALSTON"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Katy Perry",
    "slug": "katy-perry",
    "qvc_url": "https://www.qvc.com/c/beauty/katy-perry/-/rhty-i9dbi0/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B00DG03Y7M); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Katy Perry"
    ]
@@ -1857,8 +1908,8 @@
    "slug": "kenzo",
    "qvc_url": "https://www.qvc.com/c/beauty/kenzo/-/rhty-1z12ods/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B000C1Z6VA); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Kenzo"
    ]
@@ -1868,19 +1919,20 @@
    "slug": "lele-sadoughi",
    "qvc_url": "https://www.qvc.com/c/beauty/lele-sadoughi/-/rhty-vc39g6/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HKL2H75L)",
    "keepa_brands": [
     "Lele Sadoughi"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Medicine Mama",
    "slug": "medicine-mama",
    "qvc_url": "https://www.qvc.com/c/beauty/medicine-mama/-/rhty-1iqp3bb/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 2/2 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0CX2QX4DF); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Medicine Mama"
    ]
@@ -1890,19 +1942,20 @@
    "slug": "messi",
    "qvc_url": "https://www.qvc.com/c/beauty/messi/-/rhty-e1bzlk77/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0DRK4TJ21)",
    "keepa_brands": [
     "Messi"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Periea",
    "slug": "periea",
    "qvc_url": "https://www.qvc.com/c/beauty/periea/-/rhty-1z12qhp/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Periea, PERIEA or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Periea"
    ]
@@ -1912,8 +1965,8 @@
    "slug": "prai-pro",
    "qvc_url": "https://www.qvc.com/c/beauty/prai-pro/-/rhty-a3zppr/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Prai Pro, PRAI PRO or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Prai Pro"
    ]
@@ -1923,8 +1976,8 @@
    "slug": "pursonic",
    "qvc_url": "https://www.qvc.com/c/beauty/pursonic/-/rhty-1z13dup/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B01FGH6ITI); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Pursonic"
    ]
@@ -1934,8 +1987,8 @@
    "slug": "travalo",
    "qvc_url": "https://www.qvc.com/c/beauty/travalo/-/rhty-1uomsbw/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B01M1NG6C1); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Travalo"
    ]
@@ -1945,19 +1998,20 @@
    "slug": "turbie-twist",
    "qvc_url": "https://www.qvc.com/c/beauty/turbie-twist/-/rhty-1z13izd/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0CZY2Q147)",
    "keepa_brands": [
     "Turbie Twist"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Valencia Key",
    "slug": "valencia-key",
    "qvc_url": "https://www.qvc.com/c/beauty/valencia-key/-/rhty-1jj98lz/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Valencia Key, VALENCIA KEY or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Valencia Key"
    ]
@@ -1967,8 +2021,8 @@
    "slug": "vera-bradley",
    "qvc_url": "https://www.qvc.com/c/beauty/vera-bradley/-/rhty-1z141eo/c.html",
    "qvc_products": 2,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0DPRRN6G3); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Vera Bradley"
    ]
@@ -1978,8 +2032,8 @@
    "slug": "american-leather-co",
    "qvc_url": "https://www.qvc.com/c/beauty/american-leather-co/-/rhty-1z12owr/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under American Leather Co, AMERICAN LEATHER CO or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "American Leather Co"
    ]
@@ -1989,8 +2043,8 @@
    "slug": "anuschka",
    "qvc_url": "https://www.qvc.com/c/beauty/anuschka/-/rhty-1l2vx6z/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Anuschka, ANUSCHKA or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Anuschka"
    ]
@@ -2000,8 +2054,8 @@
    "slug": "baggallini",
    "qvc_url": "https://www.qvc.com/c/beauty/baggallini/-/rhty-1z12o4t/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0FYQLVX3F); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Baggallini"
    ]
@@ -2011,8 +2065,8 @@
    "slug": "barbasol",
    "qvc_url": "https://www.qvc.com/c/beauty/barbasol/-/rhty-cs7xmx/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0HDVRNGN9); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Barbasol"
    ]
@@ -2022,19 +2076,20 @@
    "slug": "better-living",
    "qvc_url": "https://www.qvc.com/c/beauty/better-living/-/rhty-rrt5r7/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B07DL19CYF)",
    "keepa_brands": [
     "Better Living"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Blinger",
    "slug": "blinger",
    "qvc_url": "https://www.qvc.com/c/beauty/blinger/-/rhty-e1bzlk40/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0D96FT6GR); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Blinger",
     "blinger"
@@ -2045,31 +2100,33 @@
    "slug": "bloomeffects",
    "qvc_url": "https://www.qvc.com/c/beauty/bloomeffects/-/rhty-1o2blc3/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0GKCCFL6W)",
    "keepa_brands": [
     "Bloomeffects"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Breed",
    "slug": "breed",
    "qvc_url": "https://www.qvc.com/c/beauty/breed/-/rhty-1z12os7/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0HDQ1VL9W)",
    "keepa_brands": [
     "Breed",
     "BREED"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "By the Edit",
    "slug": "by-the-edit",
    "qvc_url": "https://www.qvc.com/c/beauty/by-the-edit/-/rhty-yxzx0k/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under By the Edit, By The Edit, BY THE EDIT; title search for 'By the Edit' found only other brands",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "By the Edit"
    ]
@@ -2079,20 +2136,21 @@
    "slug": "caire-beauty",
    "qvc_url": "https://www.qvc.com/c/beauty/caire-beauty/-/rhty-1rbbfdx/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0CJ9TFMJ7)",
    "keepa_brands": [
     "Caire Beauty",
     "Caire"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Cartier",
    "slug": "cartier",
    "qvc_url": "https://www.qvc.com/c/beauty/cartier/-/rhty-1z13anw/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B008KXAI8S); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Cartier"
    ]
@@ -2102,8 +2160,8 @@
    "slug": "cheech-and-chong",
    "qvc_url": "https://www.qvc.com/c/beauty/cheech-and-chong/-/rhty-3oxh2/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Cheech and Chong, Cheech And Chong, CHEECH AND CHONG or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Cheech and Chong"
    ]
@@ -2113,8 +2171,8 @@
    "slug": "claritag",
    "qvc_url": "https://www.qvc.com/c/beauty/claritag/-/rhty-e1bzngok/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Claritag, CLARITAG or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Claritag"
    ]
@@ -2124,20 +2182,21 @@
    "slug": "cristiano-ronaldo",
    "qvc_url": "https://www.qvc.com/c/beauty/cristiano-ronaldo/-/rhty-e1bznhzi/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B08F57YTV7)",
    "keepa_brands": [
     "Cristiano Ronaldo",
     "CRISTIANO RONALDO"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Currentbody",
    "slug": "currentbody",
    "qvc_url": "https://www.qvc.com/c/beauty/currentbody/-/rhty-6qm0eo/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0DHRW819R); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Currentbody",
     "CurrentBody"
@@ -2148,8 +2207,8 @@
    "slug": "dr-kellyann",
    "qvc_url": "https://www.qvc.com/c/beauty/dr-kellyann/-/rhty-1hs9tf0/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Dr Kellyann, DR KELLYANN or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Dr Kellyann"
    ]
@@ -2159,20 +2218,21 @@
    "slug": "dr-yates",
    "qvc_url": "https://www.qvc.com/c/beauty/dr-yates/-/rhty-ccfzqg/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B075LZF7Z7)",
    "keepa_brands": [
     "Dr Yates",
     "Dr. Yates MD hair + science"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Elizabeth Taylor",
    "slug": "elizabeth-taylor",
    "qvc_url": "https://www.qvc.com/c/beauty/elizabeth-taylor/-/rhty-1z13uj7/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "approval needs invoices / documents (Dec 9, 2026 click on B0009OAI8Q); Nick wants auto-approved brands only",
    "keepa_brands": [
     "Elizabeth Taylor"
    ]
@@ -2182,8 +2242,8 @@
    "slug": "elys-and-co",
    "qvc_url": "https://www.qvc.com/c/beauty/elys-and-co/-/rhty-19sb6cg/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Elys and Co, Elys And Co, ELYS AND CO or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Elys and Co"
    ]
@@ -2193,32 +2253,34 @@
    "slug": "evergreen",
    "qvc_url": "https://www.qvc.com/c/beauty/evergreen/-/rhty-1z13fze/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 3/3 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B00CPTG7K6)",
    "keepa_brands": [
     "Evergreen",
     "EVERGREEN"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Fiera Cosmetics",
    "slug": "fiera-cosmetics",
    "qvc_url": "https://www.qvc.com/c/beauty/fiera-cosmetics/-/rhty-e1bzmnhb/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 1/1 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B0B51NLJWQ)",
    "keepa_brands": [
     "Fiera Cosmetics",
     "FI\u00c8RA"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Flaus",
    "slug": "flaus",
    "qvc_url": "https://www.qvc.com/c/beauty/flaus/-/rhty-e1bzlk3z/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Flaus, FLAUS or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Flaus"
    ]
@@ -2228,8 +2290,8 @@
    "slug": "glimmer-and-glow",
    "qvc_url": "https://www.qvc.com/c/beauty/glimmer-and-glow/-/rhty-e1bznia6/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Glimmer and Glow, Glimmer And Glow, GLIMMER AND GLOW; title search for 'Glimmer and Glow' found only other brands",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Glimmer and Glow"
    ]
@@ -2239,8 +2301,8 @@
    "slug": "glo-intel",
    "qvc_url": "https://www.qvc.com/c/beauty/glo-intel/-/rhty-e1bznekv/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "no Amazon listings found under Glo Intel, GLO INTEL or in titles (check the Amazon brand spelling)",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Glo Intel"
    ]
@@ -2250,20 +2312,21 @@
    "slug": "goody",
    "qvc_url": "https://www.qvc.com/c/beauty/goody/-/rhty-1z13rx4/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "open",
+   "why": "approved by one click in Seller Central on Dec 9, 2026 (Listing Restrictions open on B076PG1B62)",
    "keepa_brands": [
     "Goody",
     "GOODY"
-   ]
+   ],
+   "approved": "2026-12-09"
   },
   {
    "name": "Shark",
    "slug": "shark",
    "qvc_url": "https://www.qvc.com/c/beauty/shark/-/rhty-1z139tx/c.html",
    "qvc_products": 1,
-   "status": "for_nick",
-   "why": "Sephora brand screen 2026-11-22: approval required on 5/5 top ASINs (open 0): one-click approval -> keep; invoices or Transparency -> skip",
+   "status": "skipped",
+   "why": "no Amazon listings found (Nick, Dec 9, 2026: skip)",
    "keepa_brands": [
     "Shark"
    ]
