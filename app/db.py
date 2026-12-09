@@ -1175,6 +1175,16 @@ MIGRATIONS: list[str] = [
     """,
     # Slow-seller rule (Nick, Dec 8, 2026): an open suggestion with slow_reason shows on the Slow sellers tab, not To review.
     "ALTER TABLE sephora_candidates ADD COLUMN IF NOT EXISTS slow_reason text",
+    # QVC in the Lead DB (Nick, Dec 9, 2026): suggestions are keyed by store too, so one ASIN can be a Sephora and a QVC
+    # suggestion on the same day. Drops the old UNIQUE (asin, found_on) whatever its name.
+    """
+    DO $$ DECLARE c text; BEGIN
+      SELECT conname INTO c FROM pg_constraint WHERE conrelid = 'sephora_candidates'::regclass AND contype = 'u'
+         AND pg_get_constraintdef(oid) = 'UNIQUE (asin, found_on)';
+      IF c IS NOT NULL THEN EXECUTE 'ALTER TABLE sephora_candidates DROP CONSTRAINT ' || quote_ident(c); END IF;
+    END $$;
+    CREATE UNIQUE INDEX IF NOT EXISTS sephora_candidates_store_asin_day ON sephora_candidates (store, asin, found_on);
+    """,
 ]
 
 

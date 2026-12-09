@@ -453,8 +453,18 @@ CAT_COLS = ("asin, product_id, store, sku_id, brand, sephora_name, sephora_url, 
             "active, extra, created_at, updated_at")
 
 
-async def engine_catalog(brand: str | None, active: str | None, limit: int, offset: int, asin: str | None = None) -> dict:
+def _store_filter(store: str | None, col: str, w: list, a: list) -> None:
+    """Engine calls are per store (QVC joined the Lead DB, Dec 9, 2026). Default Sephora, so the Sephora jobs never see
+    another store's rows; 'all' = every store."""
+    st = (store or "Sephora").strip()
+    if st.lower() != "all":
+        w.append(f"lower({col}) = lower(%s)"); a.append(st)
+
+
+async def engine_catalog(brand: str | None, active: str | None, limit: int, offset: int, asin: str | None = None,
+                         store: str | None = None) -> dict:
     w, a = [], []
+    _store_filter(store, "store", w, a)
     if brand:
         w.append("lower(brand) = lower(%s)"); a.append(brand.strip())
     if asin:
@@ -487,7 +497,7 @@ async def upsert_candidates(rows: list) -> dict:
     async with db.pool.connection() as conn:
         async with conn.transaction():
             for c in clean:
-                cur = await conn.execute("SELECT match_ok, active FROM sephora_catalog WHERE asin=%s AND product_id=%s",
+                cur = await conn.execute("SELECT match_ok, active, store FROM sephora_catalog WHERE asin=%s AND product_id=%s",
                                          (c["asin"], c["product_id"]))
                 cat = await cur.fetchone()
                 if not cat:
@@ -496,11 +506,12 @@ async def upsert_candidates(rows: list) -> dict:
                     skipped.append({"asin": c["asin"], "product_id": c["product_id"], "why": "Nick marked this a wrong match"}); continue
                 if not cat["active"]:
                     skipped.append({"asin": c["asin"], "product_id": c["product_id"], "why": "catalog row is inactive"}); continue
+                c = {**c, "store": cat["store"] or "Sephora"}   # a suggestion's store is its pair's store
                 cols = list(c)
-                upd = ", ".join(f"{k}=EXCLUDED.{k}" for k in cols if k not in ("asin", "found_on"))
+                upd = ", ".join(f"{k}=EXCLUDED.{k}" for k in cols if k not in ("asin", "found_on", "store"))
                 cur = await conn.execute(
                     f"INSERT INTO sephora_candidates ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))}) "
-                    f"ON CONFLICT (asin, found_on) DO UPDATE SET {upd}, updated_at=now() "
+                    f"ON CONFLICT (store, asin, found_on) DO UPDATE SET {upd}, updated_at=now() "
                     f"WHERE sephora_candidates.status = 'new' RETURNING (xmax = 0) AS ins",
                     [c[k] for k in cols])
                 r = await cur.fetchone()
@@ -511,8 +522,8 @@ async def upsert_candidates(rows: list) -> dict:
                 else:
                     updated += 1
                 cur = await conn.execute(
-                    "UPDATE sephora_candidates SET status='expired', updated_at=now() WHERE asin=%s AND status='new' AND found_on < %s "
-                    "RETURNING id", (c["asin"], c["found_on"]))
+                    "UPDATE sephora_candidates SET status='expired', updated_at=now() WHERE asin=%s AND store=%s AND status='new' "
+                    "AND found_on < %s RETURNING id", (c["asin"], c["store"], c["found_on"]))
                 expired += len(await cur.fetchall())
             await _audit(conn, ENGINE, "upsert", "sephora", None, None, None,
                          {"candidates": len(clean), "inserted": inserted, "skipped": len(skipped), "expired": expired})
@@ -571,7 +582,7 @@ SELECT s.id, s.asin, s.product_id, s.found_on, s.reason, s.cost, s.price_basis, 
        s.rechecked_at, s.expired_reason, s.slow_reason,
        s.lead_score_pred_roi, s.lead_score_notes, s.note, s.status, s.reject_reason, s.decided_by, s.decided_at, s.lead_id,
        s.created_at, s.updated_at,
-       c.store, c.brand, c.sephora_name, c.sephora_url, c.shade, c.amazon_title, c.price_lo, c.price_hi, c.sale_price, c.on_sale,
+       COALESCE(s.store, c.store) AS store, c.brand, c.sephora_name, c.sephora_url, c.shade, c.amazon_title, c.price_lo, c.price_hi, c.sale_price, c.on_sale,
        c.needs_size, c.size_guess, c.size_confirmed, c.confidence, c.match_reason, c.sellable, c.fba_low, c.bb_avg90,
        c.monthly_sold, c.offers_fba, c.amazon_on, c.roi_avg90, c.watch_price, c.match_ok, c.wrong_tags, c.wrong_note, c.correct_asin,
        c.store_sku_id, c.store_size, c.store_size_price,
@@ -586,8 +597,10 @@ SELECT s.id, s.asin, s.product_id, s.found_on, s.reason, s.cost, s.price_basis, 
 """
 
 
-async def list_candidates(status: str | None = None, since: str | None = None, limit: int = 1000, asin: str | None = None) -> dict:
+async def list_candidates(status: str | None = None, since: str | None = None, limit: int = 1000, asin: str | None = None,
+                          store: str | None = "all") -> dict:
     w, a = [], []
+    _store_filter(store, "s.store", w, a)
     if status and status != "all":
         sts = [x.strip() for x in status.split(",") if x.strip()]
         if set(sts) - set(STATUSES):
@@ -1289,8 +1302,8 @@ async def approve(actor: Actor, cid: str, size: str | None = None) -> dict:
 async def new_upload_token(purpose: str, hours: float) -> dict:
     """A short-lived token that only allows posting SKU lists (store_skus), for scripts running inside a store's page."""
     import secrets
-    if purpose not in ("store_skus", "amazon_pages"):
-        raise LedgerError("purpose must be store_skus or amazon_pages")
+    if purpose not in ("store_skus", "amazon_pages", "qvc_pages"):
+        raise LedgerError("purpose must be store_skus, amazon_pages or qvc_pages")
     hours = max(0.25, min(float(hours or 8), 24))
     tok = secrets.token_urlsafe(24)
     async with db.pool.connection() as conn:
@@ -1423,6 +1436,73 @@ async def upload_store_pages(token: str | None, body: dict) -> dict:
                                    "ON CONFLICT (store, product_id) DO UPDATE SET data=EXCLUDED.data, read_at=now()", (_pid(pid), json.dumps(d)))
                 n += 1
     return {"saved": n}
+
+
+def _qvc_item(v: dict) -> dict | None:
+    item = str((v or {}).get("item") or "").strip().upper()
+    if not re.fullmatch(r"[A-Z]\d{5,7}", item):
+        return None
+    out = {"item": item, "name": _txt(v.get("name"), 200), "url": _txt(v.get("url"), 300)}
+    for k in ("price", "was"):
+        try:
+            out[k] = round(float(v[k]), 2) if v.get(k) not in (None, "") else None
+        except (TypeError, ValueError):
+            out[k] = None
+    out["badges"] = [_txt(b, 60) for b in (v.get("badges") or [])[:6] if b]
+    out["carts"] = int(v["carts"]) if str(v.get("carts") or "").isdigit() else None
+    out["colors"] = int(v["colors"]) if str(v.get("colors") or "").isdigit() else None
+    return out
+
+
+async def upload_qvc_pages(token: str | None, body: dict) -> dict:
+    """QVC pages read in Nick's Chrome (Dec 9, 2026; scripts get HTTP 418 from QVC, so the browser reads them).
+    {brands: {slug: {items: [{item, name, url, price, was, badges, carts, colors}], total}},
+     products: {A123456: {sh, contents: [...], desc, price, was, oos}}}. Token purpose 'qvc_pages'; only writes
+    store_pages rows with store 'QVC' (product_id 'brand:<slug>' or the QVC item number)."""
+    brands = (body or {}).get("brands") or {}
+    products = (body or {}).get("products") or {}
+    if not token or not isinstance(brands, dict) or not isinstance(products, dict) or not (brands or products) \
+            or len(brands) > 100 or len(products) > 500:
+        raise LedgerError("Need an upload token and brands (up to 100) or products (up to 500)")
+    async with db.pool.connection() as conn:
+        cur = await conn.execute("SELECT 1 FROM upload_tokens WHERE token=%s AND purpose='qvc_pages' AND expires_at > now()", (token,))
+        if not await cur.fetchone():
+            raise LedgerError("Upload token is invalid or expired")
+        nb = npr = 0
+        async with conn.transaction():
+            for slug, v in brands.items():
+                slug = str(slug or "").strip().lower()
+                if not re.fullmatch(r"[a-z0-9-]{1,80}", slug) or not isinstance(v, dict):
+                    continue
+                items = [x for x in (_qvc_item(i) for i in (v.get("items") or [])[:1000]) if x]
+                d = {"items": items, "total": int(v["total"]) if str(v.get("total") or "").isdigit() else None}
+                await conn.execute("INSERT INTO store_pages (store, product_id, data, read_at) VALUES ('QVC', %s, %s, now()) "
+                                   "ON CONFLICT (store, product_id) DO UPDATE SET data=EXCLUDED.data, read_at=now()",
+                                   ("brand:" + slug, json.dumps(d)))
+                nb += 1
+            for item, v in products.items():
+                item = str(item or "").strip().upper()
+                if not re.fullmatch(r"[A-Z]\d{5,7}", item) or not isinstance(v, dict):
+                    continue
+                d = {"sh": _dec(v.get("sh"), "sh", 2), "free_sh": bool(v.get("free_sh")),
+                     "contents": [_txt(x, 200) for x in (v.get("contents") or [])[:20] if x],
+                     "desc": _txt(v.get("desc"), 3000), "colors": [_txt(x, 60) for x in (v.get("colors") or [])[:80] if x],
+                     "oos": bool(v.get("oos")), "blocked": bool(v.get("blocked"))}
+                d["sh"] = float(d["sh"]) if d["sh"] is not None else None
+                await conn.execute("INSERT INTO store_pages (store, product_id, data, read_at) VALUES ('QVC', %s, %s, now()) "
+                                   "ON CONFLICT (store, product_id) DO UPDATE SET data=EXCLUDED.data, read_at=now()",
+                                   (item, json.dumps(d)))
+                npr += 1
+    return {"brands": nb, "products": npr}
+
+
+async def qvc_pages(ids: list | None) -> dict:
+    async with db.pool.connection() as conn:
+        if ids:
+            cur = await conn.execute("SELECT product_id, data, read_at FROM store_pages WHERE store='QVC' AND product_id = ANY(%s)", (ids,))
+        else:
+            cur = await conn.execute("SELECT product_id, data, read_at FROM store_pages WHERE store='QVC'")
+        return {"rows": [{"id": r["product_id"], "data": r["data"], "read_at": r["read_at"].isoformat()} for r in await cur.fetchall()]}
 
 
 async def upload_amazon_pages(token: str | None, body: dict) -> dict:

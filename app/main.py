@@ -81,7 +81,7 @@ app = FastAPI(title="Myrddin Hub", lifespan=lifespan, docs_url=None, redoc_url=N
 # The daily InventoryLab cost run posts costs straight from the InventoryLab page in Nick's Chrome (Nov 8 2026).
 # Only that endpoint answers cross-origin, only to InventoryLab's own sites, and it still needs the engine key.
 _IL_ORIGINS = {"https://inventorylab.threecolts.com", "https://inventory-inventorylab.threecolts.com", "https://app.inventorylab.com"}
-_CORS_PATHS = ("/api/reader/todo", "/api/amazon-pages/upload", "/api/store-skus/upload", "/api/store-skus/images", "/api/store-skus/todo", "/api/store-pages/upload", "/api/engine/profit/costs", "/api/engine/giftcards", "/api/engine/giftcards/uses",
+_CORS_PATHS = ("/api/qvc-pages/upload", "/api/reader/todo", "/api/amazon-pages/upload", "/api/store-skus/upload", "/api/store-skus/images", "/api/store-skus/todo", "/api/store-pages/upload", "/api/engine/profit/costs", "/api/engine/giftcards", "/api/engine/giftcards/uses",
                "/api/engine/giftcards/to-check", "/api/engine/giftcards/check-results", "/api/engine/giftcards/order-dates")
 # The gift card load posts straight from Nick's signed-in Arbitrage Card tab (Nov 10 2026), so card numbers never pass through chat.
 _GC_ORIGINS = {"https://arbitragecard.com", "https://www.arbitragecard.com"}
@@ -94,7 +94,7 @@ _STORE_ORIGINS = {"https://www.macys.com", "https://macys.com"}
 @app.middleware("http")
 async def il_cors(request: Request, call_next):
     origin = request.headers.get("origin", "")
-    allowed = {"/api/reader/todo": {"https://www.amazon.com", "https://www.sephora.com"}, "/api/amazon-pages/upload": {"https://www.amazon.com"}, "/api/store-skus/upload": {"https://www.sephora.com"}, "/api/store-skus/images": {"https://www.sephora.com"}, "/api/store-skus/todo": {"https://www.sephora.com"}, "/api/store-pages/upload": {"https://www.sephora.com"}, "/api/engine/giftcards": _GC_ORIGINS, "/api/engine/giftcards/uses": _MAIL_ORIGINS, "/api/engine/giftcards/order-dates": _MAIL_ORIGINS,
+    allowed = {"/api/qvc-pages/upload": {"https://www.qvc.com"}, "/api/reader/todo": {"https://www.amazon.com", "https://www.sephora.com"}, "/api/amazon-pages/upload": {"https://www.amazon.com"}, "/api/store-skus/upload": {"https://www.sephora.com"}, "/api/store-skus/images": {"https://www.sephora.com"}, "/api/store-skus/todo": {"https://www.sephora.com"}, "/api/store-pages/upload": {"https://www.sephora.com"}, "/api/engine/giftcards": _GC_ORIGINS, "/api/engine/giftcards/uses": _MAIL_ORIGINS, "/api/engine/giftcards/order-dates": _MAIL_ORIGINS,
                "/api/engine/giftcards/to-check": _STORE_ORIGINS, "/api/engine/giftcards/check-results": _STORE_ORIGINS}.get(request.url.path, _IL_ORIGINS)
     if request.url.path in _CORS_PATHS and origin in allowed:
         h = {"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -1550,9 +1550,10 @@ async def api_sephora_overview(request: Request):
 
 
 @app.get("/api/sephora/candidates")
-async def api_sephora_candidates(request: Request, status: str = "new", since: str | None = None, limit: int = 1000):
+async def api_sephora_candidates(request: Request, status: str = "new", since: str | None = None, limit: int = 1000,
+                                 store: str = "all"):
     await auth.require(request, tab="sephora_leads")
-    return await sephora.list_candidates(status, since, limit)
+    return await sephora.list_candidates(status, since, limit, store=store)
 
 
 @app.get("/api/sephora/catalog")
@@ -1661,6 +1662,23 @@ async def engine_upload_token(request: Request, body: dict = Body(default={})):
     """{purpose: 'store_skus', hours?} -> a short-lived token for /api/store-skus/upload (used inside sephora.com pages)."""
     auth.require_engine_key(request)
     return await sephora.new_upload_token(body.get("purpose") or "store_skus", body.get("hours") or 8)
+
+
+@app.post("/api/qvc-pages/upload")
+async def qvc_pages_upload(request: Request, body: dict = Body(...)):
+    """QVC brand pages (prices) and product pages (S&H, contents) read in Nick's Chrome (Dec 9, 2026). X-Upload-Token
+    (purpose qvc_pages); CORS: qvc.com only."""
+    try:
+        return await sephora.upload_qvc_pages(request.headers.get("x-upload-token"), body)
+    except LedgerError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/engine/qvc-pages")
+async def engine_qvc_pages(request: Request, ids: str | None = None):
+    """Stored QVC reads: ids = brand:<slug> or QVC item numbers, comma-separated; none = all."""
+    auth.require_engine_key(request)
+    return await sephora.qvc_pages([i for i in (ids or "").split(",") if i] or None)
 
 
 @app.post("/api/store-pages/upload")
@@ -1858,9 +1876,10 @@ async def engine_sephora_deactivate(request: Request, body: dict = Body(...)):
 
 @app.get("/api/engine/sephora/catalog")
 async def engine_sephora_catalog_get(request: Request, brand: str | None = None, active: str | None = None,
-                                     asin: str | None = None, limit: int = 1000, offset: int = 0):
+                                     asin: str | None = None, limit: int = 1000, offset: int = 0, store: str = "Sephora"):
+    """store: Sephora (default), QVC, or all."""
     auth.require_engine_key(request)
-    return await sephora.engine_catalog(brand, active, limit, offset, asin)
+    return await sephora.engine_catalog(brand, active, limit, offset, asin, store)
 
 
 @app.post("/api/engine/sephora/candidates")
@@ -1879,9 +1898,10 @@ async def engine_sephora_candidates_recheck(request: Request, body: dict = Body(
 
 @app.get("/api/engine/sephora/candidates")
 async def engine_sephora_candidates_get(request: Request, status: str | None = None, since: str | None = None,
-                                        asin: str | None = None, limit: int = 2000):
+                                        asin: str | None = None, limit: int = 2000, store: str = "Sephora"):
+    """store: Sephora (default), QVC, or all."""
     auth.require_engine_key(request)
-    return await sephora.list_candidates(status, since, limit, asin)
+    return await sephora.list_candidates(status, since, limit, asin, store)
 
 
 @app.post("/api/engine/fba-stock")
