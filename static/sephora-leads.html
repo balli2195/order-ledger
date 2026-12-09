@@ -314,7 +314,7 @@
       <td><span style="white-space:nowrap"><a href="${amzUrl(c.asin)}" target="_blank" rel="noopener" class="mono" title="${esc(c.amazon_title || '')}">${esc(c.asin)}</a><button type="button" class="copy-btn" data-copy="${esc(c.asin)}" title="Copy ASIN" aria-label="Copy ASIN ${esc(c.asin)}" style="margin-left:2px;vertical-align:-4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></span><br><a href="${keepaUrl(c.asin)}" target="_blank" rel="noopener" style="font-size:12px">Keepa</a></td>
       <td class="num"><b>${money(c.cost)}</b></td>
       <td class="num">${sephora}</td>
-      <td>${isSale(c) ? '<span class="sl-tag reason">On sale</span>' : '<span class="muted">—</span>'}</td>
+      <td>${dealTag(c)}</td>
       <td class="num">${money(c.buybox)}</td>
       <td>${c.sellable === 'open' ? '<span class="sl-tag good">Open</span>' : c.sellable === 'approval_required' ? '<span class="sl-tag warn">Approval</span>' : c.sellable === 'restricted' ? '<span class="sl-tag warn">Restricted</span>' : '<span class="muted">?</span>'}</td>
       <td>${c.confidence ? `<span class="sl-tag ${c.confidence === 'low' ? 'warn' : c.confidence === 'high' ? 'good' : ''}">${esc(c.confidence)}</span>` : '<span class="muted">—</span>'}</td>
@@ -329,6 +329,23 @@
   }
   // a lead is "on sale" when its cost came from the item's sale price, a promo code or a store event discount
   const isSale = (c) => c.reason === 'sale' || !!c.on_sale || /\b(sale|code|event|% off)\b/i.test(String(c.price_basis || ''));
+  // Which deal the cost uses (Nick, Dec 9, 2026: a BIGDEAL code price was tagged "On sale"): Sephora's own sale price,
+  // a promo code, or another promo (banner deal). On sale at Sephora but priced at list = another shade or size is on sale.
+  const dealKind = (c) => {
+    const b = String(c.price_basis || '');
+    if (/^sale\b/i.test(b)) return 'sale';
+    if (/\(Code\b/.test(b)) return 'code';
+    if (/% off|\bevent\b/i.test(b)) return 'promo';
+    return c.on_sale ? 'other' : '';
+  };
+  const dealTag = (c) => {
+    const k = dealKind(c);
+    if (k === 'sale') return '<span class="sl-tag reason" title="Priced at Sephora\'s own sale price">On sale</span>';
+    if (k === 'code') return `<span class="sl-tag" title="${esc(c.price_basis)}">Code ${esc((String(c.price_basis).match(/\(Code ([A-Z0-9]+)/) || [])[1] || '')}</span>`;
+    if (k === 'promo') return `<span class="sl-tag" title="${esc(c.price_basis)}">Promo</span>`;
+    if (k === 'other') return '<span class="muted" title="Sephora shows a sale on this product, but not on this shade or size: priced at list">Other item on sale</span>';
+    return '<span class="muted">—</span>';
+  };
   const QF = { sale: '', sell: '', conf: '', sort: '', predMin: '', predMax: '' };
   // predicted ROI filter (Nick, Dec 8, 2026): whole percents, compared with the figure as shown (one decimal)
   const predOk = (c) => {
@@ -366,7 +383,7 @@
     const ordered = groupSets(rows);
     $('#queue').innerHTML = src.length ? `<div class="table-wrap"><table id="qTable" class="${notesShown() ? '' : 'hide-notes'}"><thead><tr>
       <th class="sortable" data-qs="found">Found${arrow('found')}</th><th>Brand</th><th>Product</th><th>Amazon</th><th class="num">Cost</th><th class="num">Sephora</th>
-      <th class="sortable" data-qf="sale">${lab('On sale', QF.sale, { 1: 'yes', 0: 'no' })}</th><th class="num">Buy Box</th>
+      <th class="sortable" data-qf="sale" title="Sale = Sephora's own sale price. Code / Promo = a promo code or banner deal, confirm at checkout.">${lab('Deal', QF.sale, { 1: 'yes', 0: 'no' })}</th><th class="num">Buy Box</th>
       <th class="sortable" data-qf="sell">${lab('Sellable', QF.sell, { open: 'open', other: 'not open' })}</th>
       <th class="sortable" data-qf="conf">${lab('Confidence', QF.conf, { high: 'high', medium: 'medium', low: 'low' })}</th>
       <th class="num sortable" data-qs="roi" title="Click to sort: high first, low first, then newest first">ROI now${arrow('roi')}</th>
@@ -410,7 +427,7 @@
       return renderQueue();
     }
     const key = th.dataset.qf;
-    const choices = { sale: [['', 'On sale or not'], ['1', 'On sale'], ['0', 'Not on sale']], sell: [['', 'Any'], ['open', 'Open'], ['other', 'Not open']],
+    const choices = { sale: [['', 'Deal or not'], ['1', 'Sale, code or promo'], ['0', 'No deal']], sell: [['', 'Any'], ['open', 'Open'], ['other', 'Not open']],
       conf: [['', 'Any confidence'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] }[key];
     if (document.querySelector('.brand-pop')) { document.querySelector('.brand-pop').remove(); return; }
     const rc = th.getBoundingClientRect();
