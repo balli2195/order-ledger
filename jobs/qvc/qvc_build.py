@@ -23,6 +23,7 @@ Usage: ENGINE_KEY=.. KEEPA_KEY=.. SPAPI_*=.. python3 -I qvc_build.py [--brands a
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime as dt
 import json
 import os
@@ -222,7 +223,7 @@ def nick_qvc_leads():
 
 
 NOISE = set("""duo trio set kit super size supersize mega jumbo mini travel twinpack twin pack piece pc pcs with w the and of
-auto delivery holiday box gift collection value exclusive edition limited by""".split())
+auto delivery holiday box gift collection value exclusive edition limited by uva uvb broad spectrum oz fl""".split())
 
 
 def core_words(text, brand):
@@ -238,11 +239,61 @@ def relink(old_slug, brand, prods):
     a = core_words(old_slug, brand)
     if len(a) < 2:
         return None
-    sc = sorted(((len(a & core_words(p["name"], brand)) / len(a | core_words(p["name"], brand)), p) for p in prods
-                 if core_words(p["name"], brand)), key=lambda x: -x[0])
+    def score(w):
+        j = len(a & w) / len(a | w)
+        # the single's words all in this name plus at most one more word (e.g. "Hydrating", "with Brush"): same product
+        return max(j, 0.76) if len(w) >= 3 and w <= a and len(a - w) <= 1 else j
+    sc = sorted(((score(core_words(p["name"], brand)), p) for p in prods if core_words(p["name"], brand)), key=lambda x: -x[0])
     if not sc or sc[0][0] < 0.75 or (len(sc) > 1 and sc[1][0] == sc[0][0]):
         return None
     return sc[0][1]
+
+
+def expand_multiples(b, prods, rows, sh_by_item):
+    """A QVC duo / trio / twinpack of one product gets the Amazon ASINs of that product's single QVC item (Dec 9, 2026,
+    from Nick's leads: the matcher gives each ASIN one QVC item, the single, while Nick bought the duos). The single is the
+    item with the same product words (relink rules). Each copy goes through the gate again; cost = duo price / units."""
+    singles = [p for p in prods if ((p.get("qvc") or {}).get("units") or (1, False))[0] == 1]
+    by_item = collections.defaultdict(list)
+    for r in rows:
+        by_item[r["product_id"].split(":", 1)[1]].append(r)
+    have = {(r["asin"], r["product_id"]) for r in rows}
+    add = []
+    for p in prods:
+        u, mixed = (p.get("qvc") or {}).get("units") or (1, False)
+        if mixed:
+            continue
+        # duo / trio of one product, or another QVC listing of the same product (Auto-Delivery, TSV, a reworded name)
+        one = relink(p["name"], b["name"], [x for x in singles if x["skuId"] != p["skuId"]])
+        if not one:
+            continue
+        for src in by_item.get(one["skuId"], []):
+            if not src.get("active", True) or (src["asin"], "qvc:" + p["skuId"]) in have:
+                continue
+            row = json.loads(json.dumps(src))
+            row.update({"product_id": "qvc:" + p["skuId"], "sku_id": p["skuId"], "sephora_name": p["name"], "sephora_url": p["url"],
+                        "price_lo": p["price_lo"], "price_hi": p["price_hi"], "sale_price": p.get("sale_price"), "on_sale": p.get("on_sale")})
+            row["match_reason"] = (f"{u}-unit QVC item of {one['skuId']}" if u > 1 else f"same product as QVC item {one['skuId']}") + f" ({one['name'][:50]}); " + str(src.get("match_reason") or "")
+            ex = row["extra"]
+            for k_ in ("qvc_carts", "qvc_badges", "sh", "sh_unknown", "qvc_gate"):
+                ex.pop(k_, None)
+            ex.update({"qvc_item": p["skuId"], "qvc_units": u, "multiple_of": one["skuId"]})
+            if p.get("qvc", {}).get("carts"):
+                ex["qvc_carts"] = int(p["qvc"]["carts"])
+            why = QM.gate(re.sub(r"(?i)\b(duo|trio|twin ?pack)\b", "", p["name"]), row.get("amazon_title"), row.get("confidence"),
+                          False, None, ex.get("pack_qty") or 1)
+            if why:
+                continue
+            sh = sh_by_item.get(p["skuId"])
+            if sh is None:
+                ex["sh_unknown"] = True
+            else:
+                ex["sh"] = sh
+            requalify(row, sh or 0.0)
+            add.append(row)
+            have.add((row["asin"], row["product_id"]))
+    rows += add
+    return len(add)
 
 
 def add_lead_pairs(b, prods, rows, leads, sh_by_item):
@@ -268,6 +319,7 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
             relinked, item = item, p["skuId"]
         key = (asin, "qvc:" + item)
         row = have.get(key)
+        pre = row is not None and not str(row.get("match_reason") or "").startswith("Nick lead")
         if row is None:
             tmpl = next((r for r in rows if r["asin"] == asin), None)
             row = json.loads(json.dumps(tmpl)) if tmpl else {
@@ -279,6 +331,8 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
             row["extra"] = {k: v_ for k, v_ in (row.get("extra") or {}).items() if k not in ("qvc_carts", "qvc_badges", "sh", "sh_unknown", "qvc_share")}
             rows.append(row)
             have[key] = row
+        if pre:
+            row["extra"]["matcher_found"] = bool(row.get("active", True)) or "gated"   # the matcher had this pair on its own (qvc_score.py)
         row["confidence"] = "high"
         row["active"] = True
         row["extra"].pop("qvc_gate", None)
@@ -365,6 +419,7 @@ def main():
         pr = qvc_reads(items)
         sh = {i: pr[i]["data"].get("sh") if not pr[i]["data"].get("free_sh") else 0.0 for i in pr if pr[i]["data"].get("sh") is not None or pr[i]["data"].get("free_sh")}
         rows, r = build_brand(b, prods, sh)
+        nx = expand_multiples(b, prods, rows, sh)
         nl = add_lead_pairs(b, prods, rows, leads, sh)
         if a.new_only:   # only pairs the Hub doesn't have: never overwrite a pair's checks, marks or sold-out state
             rows = [x for x in rows if (x["asin"], x["product_id"]) not in have_keys and x.get("active", True)]
@@ -374,7 +429,7 @@ def main():
         conf = {}
         for x in rows:
             conf[x.get("confidence")] = conf.get(x.get("confidence"), 0) + 1
-        summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nl} from Nick's leads (Amazon: {src})"))
+        summary.append((b["name"], f"{len(prods)} QVC products, {len(r['matches'])} ASINs matched, {len(rows)} pairs {conf}, {nx} duo/trio copies, {nl} from Nick's leads (Amazon: {src})"))
         C.log(b["name"], summary[-1][1])
     C.save_json("qvc_build_rows.json", all_rows)
     if not a.dry_run:
