@@ -173,8 +173,9 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             if w not in wq and w not in ("and", "the", "a") and not re.search(re.escape(m.group(0).strip()), q, re.I):
                 if not (set(words(a[:m.start()])) & {"shape", "hair"}):   # "Easy Shape & Fill", "Hair & Scalp": one product
                     return f"Amazon listing adds a piece ('{m.group(0).strip()}') the QVC item doesn't name"
-        # numbers must agree when both sides state them: SPF, % strength, counts (round 5 review)
-        for rx, lab in ((r"spf\s*(\d+)", "SPF"), (r"(\d+(?:\.\d+)?)\s*%", "% strength"),
+        # numbers must agree when both sides state them: % strength, counts (round 5 review).
+        # SPF is left out: a different SPF is still an acceptable match (Nick, Dec 9, 2026)
+        for rx, lab in ((r"(\d+(?:\.\d+)?)\s*%", "% strength"),
                         (r"(\d+)\s*-?\s*(?:ct|count|pairs|pads)\b", "count")):
             nq = set(re.findall(rx, q + " ; " + qc, re.I))
             na = set(re.findall(rx, a, re.I))
