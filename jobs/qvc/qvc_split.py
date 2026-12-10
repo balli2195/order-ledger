@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Split the day's QVC reader list between two browsers (Nick, Dec 9, 2026: "Can we do some one each").
 
-  python3 -I qvc_split.py [--only chrome_old_mac|builtin_this_mac] > /tmp/<run>/split.json
+  python3 -I qvc_split.py [--only chrome_old_mac|builtin_this_mac] [--todo file.json (test a queue)] > /tmp/<run>/split.json
 
-Reads read_plan.json (pace, page cap, which brands, which browser reads product pages), brands.json (open brands, URLs),
+Reads read_plan.json (pace, page cap, which brands), brands.json (open brands, URLs),
 Hub doc reader/qvc_todo (product pages and brands to read first) and the Hub's last brand-page reads (oldest first).
-Brands go to the two browsers alternately by estimated pages so each gets about half; the product pages go to
-products_on. --only gives everything to one browser (the other is unavailable). Output per browser:
+Product pages (in queue order), then brands, go to whichever browser has fewer estimated pages so far, so each
+gets about half. --only gives everything to one browser (the other is unavailable). Output per browser:
 {brands: [{slug, url}], products: [{item, url}], gap_ms, max_pages, est_pages}. Env: ENGINE_KEY (never printed).
 """
 import json
@@ -31,7 +31,8 @@ def main():
         names = [only]
     brands = [b for b in json.load(open(os.path.join(HERE, "brands.json")))["brands"] if b.get("status") == "open" and b.get("qvc_url")]
     try:
-        todo = C.hub("GET", "/api/engine/docs/reader/qvc_todo").get("data") or {}
+        todo = (json.load(open(sys.argv[sys.argv.index("--todo") + 1])) if "--todo" in sys.argv
+                else C.hub("GET", "/api/engine/docs/reader/qvc_todo").get("data") or {})
     except Exception:  # noqa: BLE001
         todo = {}
     first = list(todo.get("brands") or [])
@@ -48,9 +49,10 @@ def main():
         order = [b for b in order if b["slug"] in built] + unb
     out = {n: {"brands": [], "products": [], "gap_ms": int(plan["browsers"][n]["gap_s"] * 1000),
                "max_pages": int(plan["browsers"][n]["max_pages"]), "est_pages": 0} for n in names}
-    pn = plan.get("products_on") if plan.get("products_on") in out else names[0]
-    out[pn]["products"] = list(todo.get("products") or [])
-    out[pn]["est_pages"] = len(out[pn]["products"])
+    for p in todo.get("products") or []:   # product pages are shared like the brands (Lead DB, Dec 9, 2026), in queue order
+        n = min(names, key=lambda x: out[x]["est_pages"])
+        out[n]["products"].append(p)
+        out[n]["est_pages"] += 1
     for b in order:   # the browser with fewer pages so far takes the next brand
         n = min(names, key=lambda x: out[x]["est_pages"])
         out[n]["brands"].append({"slug": b["slug"], "url": b["qvc_url"]})

@@ -533,6 +533,22 @@ def main():
         if why and CW.search(str(why)) and "includes" not in ((preads.get(item) or {}).get("data") or {}):
             it = today_px.get(item) or {}
             no_inc.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
+    # at most contents_pages_per_day of them a day (read_plan.json), oldest queued first; the queue date is kept in
+    # qvc_todo.contents_since (Lead DB, Dec 9, 2026: plan 1 reads ~23 pages a night per browser)
+    try:
+        cap = int(json.load(open(os.path.join(HERE, "read_plan.json"))).get("contents_pages_per_day") or 20)
+    except Exception:  # noqa: BLE001
+        cap = 20
+    try:
+        since = (C.hub("GET", "/api/engine/docs/reader/qvc_todo").get("data") or {}).get("contents_since") or {}
+    except Exception:  # noqa: BLE001
+        since = {}
+    no_inc = list({x["item"]: x for x in no_inc}.values())
+    since = {x["item"]: since.get(x["item"]) or day.isoformat() for x in no_inc}
+    no_inc.sort(key=lambda x: (since[x["item"]], x["item"]))
+    counts["contents_waiting_pages"] = max(0, len(no_inc) - cap)
+    first = {x["item"] for x in no_photo} | {c["product_id"].split(":", 1)[1] for c in cands + open_cands}
+    no_inc = [x for x in no_inc if x["item"] not in first][:cap]
     reread = list({x["item"]: x for x in no_photo + no_inc + reread}.values())
     counts["photo_unread_pages"] = len({x["item"] for x in no_photo})
     counts["contents_unread_pages"] = len({x["item"] for x in no_inc})
@@ -552,7 +568,8 @@ def main():
             if recheck:
                 C.log("recheck:", C.hub("POST", "/api/engine/sephora/candidates/recheck", {"rows": recheck}, timeout=300))
             C.hub("PUT", "/api/engine/docs/qvc_jobs/check_queue", {"items": queue, "at": day.isoformat()})
-            C.hub("PUT", "/api/engine/docs/reader/qvc_todo", {"brands": slugs, "products": reread, "at": day.isoformat()})
+            C.hub("PUT", "/api/engine/docs/reader/qvc_todo", {"brands": slugs, "products": reread, "at": day.isoformat(),
+                                                               "contents_since": since})
             C.hub("POST", "/api/engine/sephora/run", {"kind": "qvc_daily", "counts": counts})
         except Exception as e:  # noqa: BLE001
             problems.append(f"Hub write failed: {e!r}"[:300])

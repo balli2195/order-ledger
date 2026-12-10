@@ -1,5 +1,5 @@
 {
-  "_doc": "How the daily QVC read is split and paced (Nick, Dec 9, 2026: 'Can we do some one each'). Each browser has its own pace (gap_s seconds between pages) and page cap; a 418 on one stops only that browser for the day. brands: 'all_open' = every open brand daily; 'built_plus_unbuilt' = every built brand daily plus unbuilt_per_day unbuilt open brands (oldest read first). products_on = the browser that reads the product pages (S&H, photos). Nick's pace plans: 1 = built_plus_unbuilt, unbuilt_per_day 20, gap_s 60; 2 = the same at gap_s 15; 3 = all_open at gap_s 60. Nick picked plan 1 (Dec 9, 2026, evening): built_plus_unbuilt, 20 unbuilt brands a day, one page every 60 s on each browser.",
+  "_doc": "How the daily QVC read is split and paced (Nick, Dec 9, 2026: 'Can we do some one each'). Each browser has its own pace (gap_s seconds between pages) and page cap; a 418 on one stops only that browser for the day. brands: 'all_open' = every open brand daily; 'built_plus_unbuilt' = every built brand daily plus unbuilt_per_day unbuilt open brands (oldest read first). Nick's pace plans: 1 = built_plus_unbuilt, unbuilt_per_day 20, gap_s 60; 2 = the same at gap_s 15; 3 = all_open at gap_s 60. Nick picked plan 1 (Dec 9, 2026, evening): built_plus_unbuilt, 20 unbuilt brands a day, one page every 60 s on each browser. Product pages are shared between the browsers by page count, like the brands (Dec 9). contents_pages_per_day caps the product pages queued only for their Includes list (oldest queued first); photo-unread pages and pages of open suggestions are never capped.",
   "browsers": {
     "chrome_old_mac": {
       "gap_s": 60,
@@ -12,7 +12,7 @@
       "how": "the Claude app's built-in browser on the new MacBook (mcp__Claude_Browser__*), signed out of QVC"
     }
   },
-  "products_on": "chrome_old_mac",
   "brands": "built_plus_unbuilt",
-  "unbuilt_per_day": 20
+  "unbuilt_per_day": 20,
+  "contents_pages_per_day": 20
 }

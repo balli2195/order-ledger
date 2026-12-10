@@ -115,7 +115,9 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
 - chrome_old_mac (old MacBook Chrome, "Lead search" profile) and builtin_this_mac (the Claude app's built-in browser on
   the new MacBook, signed out of QVC) each read part of the list. The machines have different public IPs, so each has
   its own QVC limit. Both run qvc_reader.js and upload to the Hub with the same scoped token.
-- `qvc_split.py` splits the day: product pages to `products_on`, brands shared by page count, oldest-read first.
+- `qvc_split.py` splits the day: product pages (queue order) then brands go to whichever browser has fewer pages so far.
+  Pages queued only for their Includes list: at most `contents_pages_per_day` (20) a day, oldest queued first
+  (qvc_todo.contents_since); photo-unread pages and open suggestions' pages are never capped.
   `--only <browser>` when the other is unavailable.
 - jobs/qvc/read_plan.json holds each browser's pace (gap_s) and page cap and which brands are read (`all_open`, or
   `built_plus_unbuilt` with `unbuilt_per_day`). Nick's plans: 1 = built_plus_unbuilt, 20 a day, 60 s; 2 = the same
