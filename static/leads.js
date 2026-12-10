@@ -35,10 +35,13 @@
   const dupBusy = new Set();   // leads being duplicated right now
   const DUP_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/><path d="M14.5 11.5v6"/><path d="M11.5 14.5h6"/></svg>';
   const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const BOTH_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>';
+  // Open the store page and Amazon in two tabs (Nick, Dec 10 2026): small icon after the store
+  const bothBtn = (r) => (r.asin && safeUrl(r.store_link)) ? `<button class="copy-btn" data-both data-u1="${esc(safeUrl(r.store_link))}" data-u2="https://www.amazon.com/dp/${esc(r.asin)}" data-stop title="Open the store page and Amazon" aria-label="Open the store page and Amazon">${BOTH_ICON}</button>` : '';
   const COLS = {
     // Title on top; ASIN (with its warning badge) and store link underneath (Nick, Oct 30 2026)
     product: ['Product · Store', null, 'prod', (r) => `<div class="prod-title">${esc(r.product_name || '') || '<span class="muted">—</span>'}</div>`
-      + `<div class="prod-sub"><span class="badge-slot">${r.asin ? hazBadge(r) : ''}</span>${r.asin ? `<a class="asin-btn" href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener" data-stop title="Open on Amazon">${esc(r.asin)}</a><button class="copy-btn" data-copy="${esc(r.asin)}" data-stop title="Copy ASIN" aria-label="Copy ASIN ${esc(r.asin)}">${COPY_ICON}</button>` : '<span class="muted">no ASIN</span>'}${storeCell(r)}${r.set_id ? `<span class="set-chip" title="Part of a set: stays together when you sort or filter">⧉ Set</span>` : ''}</div>`],
+      + `<div class="prod-sub"><span class="badge-slot">${r.asin ? hazBadge(r) : ''}</span>${r.asin ? `<a class="asin-btn" href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener" data-stop title="Open on Amazon">${esc(r.asin)}</a><button class="copy-btn" data-copy="${esc(r.asin)}" data-stop title="Copy ASIN" aria-label="Copy ASIN ${esc(r.asin)}">${COPY_ICON}</button>` : '<span class="muted">no ASIN</span>'}${storeCell(r)}${bothBtn(r)}${r.set_id ? `<span class="set-chip" title="Part of a set: stays together when you sort or filter">⧉ Set</span>` : ''}</div>`],
     brand: ['Brand', null, 'tags', (r) => (r.brands || []).length ? `<span class="pill-list">${r.brands.map((b) => `<span>${esc(b)}</span>`).join('')}</span>` : '<span class="muted">—</span>'],
     cost: ['Cost', 'cost', 'num', (r) => money(r.cost)],
     buy_qty: ['Buy qty', 'buy_qty', 'num', (r) => numEditCell(r, 'buy_qty')],
@@ -241,6 +244,13 @@
   }
 
   // ------------------------------------------------------------ row delete with confirmation
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-both]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const w1 = window.open(b.dataset.u1, '_blank'), w2 = window.open(b.dataset.u2, '_blank');
+    [w1, w2].forEach((w) => { try { if (w) w.opener = null; } catch { /* ignore */ } });
+    if (!w1 || !w2) toast("Your browser blocked a tab: allow pop-ups for this site (icon at the right of the address bar), then click again");
+  }, true);
   // Copy an ASIN to the clipboard (Nick, Nov 2 2026)
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copy]'); if (!b) return;
