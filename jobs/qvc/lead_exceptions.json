@@ -1,4 +1,9 @@
 [
- {"asin": "B00VSP72NO", "product_id": "qvc:A234652", "date": "2026-12-09",
-  "why": "QVC Glossing Shine Serum Duo 2 oz vs Amazon Sweet Almond Mint Straightening Smoothing Gloss 1 fl oz: type and size differ; Nick's lead kept, the rule stays; ask Nick"}
+ {
+  "asin": "B00VSP72NO",
+  "product_id": "qvc:A234652",
+  "date": "2026-12-09",
+  "why": "QVC Glossing Shine Serum Duo 2 oz vs Amazon Sweet Almond Mint Straightening Smoothing Gloss 1 fl oz: name and size differ, but Nick decided Dec 10, 2026: keep as match (each QVC duo = 2 Amazon units; bought 4 times, 100 units). match_ok=true. The rule stays for other pairs.",
+  "decided": "2026-12-10"
+ }
 ]
