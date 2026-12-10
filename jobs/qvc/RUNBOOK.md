@@ -126,3 +126,21 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
   on the page); the description is in [data-testid="long-description-accordion-content"]. The reader uses those first.
 - Not yet checked: whether a scheduled run can open the built-in browser without someone at the Mac. If it can't, the
   routine records it and reads everything in Chrome.
+
+## The Includes list decides what's in a QVC item (Nick, Dec 9, 2026)
+"the product information for what is in the products or sets is typically on the product page description."
+- The reader saves the description's "Includes:" block as `includes` (one line per piece, to the next heading, prose,
+  "Show More" or "Certified ..."), and as `contents` when present. A734795: ["Two 4-oz Tinted Defense Day Creams SPF 40"].
+- qvc_build.units_from_includes: piece count ("Two", "2", "(2)") and whether the pieces differ (other product, or the
+  same product in other sizes). Accessories with no size (spoolie, bag, sharpener) are free extras, not pieces.
+  It replaces the name-based units when the page is read.
+- Sizes and mini vs full come from the Includes list first (qvc_size_text; QM.gate's contents), then the name and page.
+  This covers gate, the size post-pass, requalify and qvc_daily size_why. share_sets prices a set whose pieces the
+  Includes list names even if the name doesn't.
+- recheck_contents (each qvc_build run): pairs held or blocked only for contents reasons (set contents unread, QVC set
+  of different pieces, Amazon listing is a set, mini/travel/trial, multi-unit size, QVC size unread) are gated again
+  from the Includes list. A pair that now passes comes back at medium (the photo check decides). Nick's leads and
+  checked pairs are left alone.
+- Queue: those pairs' product pages read before the Includes parser go right after the photo-unread pages
+  (counts.contents_unread_pages). Dec 9: 60 such pairs on 77 items with 269 active "QVC size unread" holds counted
+  separately (those queue only when worth 15%+).

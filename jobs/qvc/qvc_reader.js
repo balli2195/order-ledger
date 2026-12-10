@@ -70,6 +70,25 @@
         desc = desc.replace(/^Description\s*/, '').replace(/\s*Print this Page.*$/, '');
       } catch (e) { desc = ''; }
     }
+    // what's in the item (Nick, Dec 9, 2026: "the product information for what is in the products or sets is typically
+    // on the product page description"): the description's "Includes:" block, one line per piece
+    let includes = [];
+    try {
+      const box = d.querySelector('[data-testid="long-description-accordion-content"]') || d.querySelector('[data-testid="product-description"]');
+      const raw = box ? box.innerHTML : '';
+      const lined = raw.replace(/<br\s*\/?>/gi, '\n').replace(/<\/?(p|li|div|h\d|ul|ol|section)\b[^>]*>/gi, '\n')
+        .replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"');
+      const m = lined.match(/Includes?\s*:?\s*\n([\s\S]*)/i);
+      if (m) {
+        for (const line of m[1].split('\n').map((x) => x.replace(/^[\s•\-*]+/, '').trim())) {
+          if (!line) continue;   // tags leave blank lines; the list ends at a heading or prose
+          if (/^(Show More|Show Less|Certified|Print this Page|Directions|How to Use|Key Ingredients|Ingredients|From |Made in|Origin)/i.test(line)) break;
+          if (/:$/.test(line) || (line.length > 100 && /\.\s/.test(line))) break;
+          if (line.length <= 200) includes.push(line);
+          if (includes.length >= 30) break;
+        }
+      }
+    } catch (e) { includes = []; }
     const contents = [...d.querySelectorAll('li')].map(txt)
       .filter((t) => t.length < 160 && /\b(\d+(\.\d+)?\s*-?\s*(fl\.?\s*)?(oz|ml|g|pc|piece|count|ct)\b|\boz\b)/i.test(t)).slice(0, 20);
     // shades sold on this item (Lead DB, Dec 9, 2026). QVC's swatches carry a label "<shade>  In Stock" / "Sold Out"
@@ -145,7 +164,8 @@
     } catch (e) { images = []; }
     // sold out = the whole item: a shade's "Sold Out" swatch doesn't make the item sold out while another shade is in stock
     const anyIn = Object.values(shade_stock).some((v) => /in stock|low stock|limited|left/i.test(v || ''));
-    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000), shades, shade_stock,
+    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents: includes.length ? includes : contents, includes,
+      desc: desc.slice(0, 3000), shades, shade_stock,
       shade_images, images,
       oos: !anyIn && /\b(Sold Out|Currently unavailable|Waitlist|no longer available)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
   }

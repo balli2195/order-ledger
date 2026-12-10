@@ -98,6 +98,53 @@ def units_of(name):
     return 1, bool(re.search(r"\b(set|kit|regimen|collection|system)\b", n, re.I))
 
 
+NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10, "twelve": 12}
+SIZE_TXT = re.compile(r"\(?\b\d+(?:\.\d+)?\s*-?\s*(?:fl\.?\s*)?(?:oz|ounces?|g|grams?|ml|lbs?|ct|count)\b\.?\)?", re.I)
+ACCESSORY = re.compile(r"\b(bag|pouch|case|card|box|headband|mirror|tray|sharpener|spoolie|dust ?bag)\b", re.I)
+CONTENTS_WHY = re.compile(r"set contents unread|QVC set of different pieces|Amazon listing is a set|mini / travel / trial|"
+                          r"multi-unit item|QVC size unread|QVC size not on", re.I)
+
+
+def include_pieces(lines, brand=""):
+    """The pieces in a QVC item's Includes list (product page description, Nick, Dec 9, 2026): [{count, core, size,
+    mini, line}]. "Two 4-oz Tinted Defense Day Creams SPF 40" = 2 of one piece. Accessories with no product type (bag,
+    pouch, sharpener) are left out: they're free extras, not pieces to sell."""
+    out = []
+    bw = set(QM.words(brand))
+    for ln in lines or []:
+        s = re.sub(r"\s+", " ", str(ln)).strip()
+        if not s:
+            continue
+        cnt = 1
+        m = re.match(r"^\(?(one|two|three|four|five|six|eight|ten|twelve)\b\)?\s*(?:x\s+)?", s, re.I)
+        if m:
+            cnt, s = NUMW[m.group(1).lower()], s[m.end():]
+        else:
+            m = re.match(r"^\(?(\d+)\)?(?:\s*x\s*|\s+)(?=\S)", s, re.I)
+            if m and not SIZE_TXT.match(s) and int(m.group(1)) <= 24:
+                cnt, s = int(m.group(1)), s[m.end():]
+        size = " ".join(x.strip("() ").lower() for x in SIZE_TXT.findall(s))
+        core = SIZE_TXT.sub(" ", s)
+        core = re.sub(r"\((?:[^)]*)\)", " ", core)
+        ws = [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in QM.words(core)]
+        ws = [w for w in ws if w not in bw and w not in {"full", "size", "travel", "mini", "deluxe", "each", "of", "in", "the"}]
+        if not ws:
+            continue
+        if ACCESSORY.search(core) and (not QM.types_of(core) or not size):   # a spoolie, a bag: no size, a free extra
+            continue
+        out.append({"count": cnt, "core": " ".join(ws), "size": size, "mini": bool(QM.SMALL.search(s)), "line": str(ln)[:200]})
+    return out
+
+
+def units_from_includes(lines, brand=""):
+    """(units, mixed) from the Includes list, or None when it names no piece. units = pieces in the item; mixed = the
+    pieces differ (other products, or the same product in other sizes: no equal unit share)."""
+    ps = include_pieces(lines, brand)
+    if not ps:
+        return None
+    return sum(x["count"] for x in ps), len({(x["core"], x["size"]) for x in ps}) >= 2
+
+
 def products_file(slug, brand_read):
     """The matcher's Sephora-format product list from a QVC brand page read."""
     prods = []
@@ -176,6 +223,9 @@ def build_brand(b, prods, sh_by_item):
             ex["qvc_badges"] = p["qvc"]["badges"]
         u, mixed = (p.get("qvc") or {}).get("units") or (1, False)
         ex["qvc_units"] = u
+        inc = (p.get("qvc") or {}).get("includes") or []
+        if inc:
+            ex["qvc_includes"] = inc   # the product page's Includes list: units, sizes and set pieces come from it
         if mixed:
             ex["qvc_set"] = True   # pieces may differ: held by the daily run until a price share is set
         sh = sh_by_item.get(item)
@@ -188,7 +238,7 @@ def build_brand(b, prods, sh_by_item):
             ex["pack_qty"] = au   # an Amazon duo / 2-pack takes that many QVC units
         sold = sold_sizes(p, prods, b["name"])
         why = QM.gate(row.get("sephora_name"), row.get("amazon_title"), row.get("confidence"), bool(mixed),
-                      None, ex.get("pack_qty") or 1, sold_sizes=sold)
+                      inc or None, ex.get("pack_qty") or 1, sold_sizes=sold)
         if why and why.startswith("Amazon listing is a set"):
             # an Amazon set of items QVC sells as singles is a bundle lead at the real cost (one of each, prices added);
             # no lead if any piece isn't sold at QVC (MATCHING_PRINCIPLES.md, Sets)
@@ -200,7 +250,7 @@ def build_brand(b, prods, sh_by_item):
             else:
                 why = "Amazon listing is a set with a piece QVC doesn't sell on its own"
         vc = QM.variant_conflict(row.get("sephora_name"), row.get("amazon_title"))
-        so = QM.size_off(row.get("sephora_name"), row.get("amazon_title"), ex.get("pack_qty") or 1)
+        so = QM.size_off(qvc_size_text(row.get("sephora_name"), inc), row.get("amazon_title"), ex.get("pack_qty") or 1)
         if vc and not why and mixed:
             why = f"QVC set of different pieces and a variant word on one side only ({', '.join(vc)})"
         if so and vc and not why:
@@ -432,11 +482,12 @@ def share_sets(rows, brand):
     for r in rows:
         ex = r.get("extra") or {}
         if ex.get("qvc_set") and r.get("active", True) and not str(r.get("match_reason") or "").startswith("Nick lead"):
-            if set_parts(r.get("sephora_name")):
+            if set_parts(r.get("sephora_name")) or len({(x["core"], x["size"]) for x in include_pieces(ex.get("qvc_includes"), brand)}) >= 2:
                 by_item[r["product_id"]].append(r)
             else:
                 ex.pop("qvc_share", None); ex.pop("set_split", None); ex.pop("set_pieces", None)
-                ex["set_hold"] = "set contents unread"   # pieces not clear from the name: wait for the product page
+                # pieces not clear from the name or the Includes list: wait for the product page
+                ex["set_hold"] = "set contents unread"
     n = 0
     for item, rs in by_item.items():
         groups = []   # [[rows of one piece]]
@@ -577,6 +628,14 @@ def add_replacements(dry_run=False):
 PAGE_TEXT = {}   # QVC item -> product page contents + description (read pages only)
 
 
+def qvc_size_text(name, includes=None, page=""):
+    """The text QVC sizes are read from: the Includes list when it states a size, else the name and the page text."""
+    it = " ; ".join(includes or [])
+    if it and (QM.sizes(it)["oz"] or QM.sizes(it)["g"]):
+        return it
+    return " ; ".join(x for x in (name or "", page or "") if x)
+
+
 def requalify(row, sh):
     """Add S&H to the cost and recompute ROI and watch price (build.py priced the item alone)."""
     if row["extra"].get("qvc_set") and not row["extra"].get("qvc_share"):
@@ -602,8 +661,8 @@ def requalify(row, sh):
     item = str(row.get("product_id") or "").split(":", 1)[-1]
     am = QM.sizes(row.get("amazon_title") or "")
     unit = "oz" if am["oz"] else "g" if am["g"] else None
-    q = QM.sizes(" ; ".join([row.get("sephora_name") or "", PAGE_TEXT.get(item, "")]))
     ex = row["extra"]
+    q = QM.sizes(qvc_size_text(row.get("sephora_name"), ex.get("qvc_includes"), PAGE_TEXT.get(item, "")))
     ex.pop("qvc_size", None)
     ex.pop("roi_if_size_ok", None)
     if not unit or not q[unit]:
@@ -611,6 +670,61 @@ def requalify(row, sh):
                           "QVC size not on its product page" if item in PAGE_TEXT else "QVC size unread")
         ex["roi_if_size_ok"] = row["roi_now"]
         row["roi_now"] = row["roi_avg90"] = row["watch_price"] = None
+
+
+def recheck_contents(dry_run=False):
+    """Pairs held or blocked only because the item name didn't settle what's in the item (set pieces, mini vs full, piece
+    count, size) are decided again once the product page's Includes list is read (Nick, Dec 9, 2026). Updates only
+    units, set flags, the gate and active; a pair that now passes comes back at medium so the photo check decides.
+    Nick's lead pairs and pairs a check or Nick already decided are left alone. Returns (reopened, closed, updated)."""
+    cat = [r for r in C.hub_catalog_store("QVC") if not str(r.get("match_reason") or "").startswith("Nick lead")]
+    todo = []
+    for r in cat:
+        ex = r.get("extra") or {}
+        why = ex.get("qvc_gate") if not r.get("active", True) else (ex.get("set_hold") or ex.get("qvc_size") or "")
+        if not why or not CONTENTS_WHY.search(str(why)) or ex.get("photo_check") or r.get("match_ok") is not None:
+            continue
+        todo.append(r)
+    if not todo:
+        return 0, 0, 0
+    reads = qvc_reads(sorted({r["product_id"].split(":", 1)[1] for r in todo}))
+    out, reopened, closed = [], 0, 0
+    for r in todo:
+        item = r["product_id"].split(":", 1)[1]
+        inc = ((reads.get(item) or {}).get("data") or {}).get("includes") or []
+        ex = dict(r.get("extra") or {})
+        if not inc or ex.get("qvc_includes") == inc and ex.get("contents_rechecked"):
+            continue
+        uu = units_from_includes(inc, r.get("brand") or "")
+        if not uu:
+            continue
+        u, mixed = uu
+        ex.update({"qvc_includes": inc, "qvc_units": u, "contents_rechecked": str(C.today())})
+        if mixed:
+            ex["qvc_set"] = True
+        else:
+            for k in ("qvc_set", "set_hold", "qvc_share", "set_split", "set_pieces"):
+                ex.pop(k, None)
+        if mixed and len({(x["core"], x["size"]) for x in include_pieces(inc, r.get("brand") or "")}) >= 2:
+            ex.pop("set_hold", None)   # pieces now known; the next build prices the set (share_sets)
+        why = QM.gate(r.get("sephora_name"), r.get("amazon_title"), r.get("confidence"), bool(mixed), inc,
+                      ex.get("pack_qty") or 1)
+        was_active = r.get("active", True)
+        if why:
+            ex["qvc_gate"] = f"{why} (from the Includes list, {C.today()})"
+            active = False
+            closed += was_active
+        else:
+            ex.pop("qvc_gate", None)
+            active = r.get("confidence") != "low"
+            reopened += (not was_active) and active
+        row = {"asin": r["asin"], "product_id": r["product_id"], "active": active, "extra": ex}
+        if active and not was_active and r.get("confidence") == "high":
+            row["confidence"] = "medium"   # the photo check decides before it's posted
+        out.append(row)
+    if out and not dry_run:
+        C.log("contents recheck:", C.hub_upsert_catalog(out))
+    return reopened, closed, len(out)
 
 
 def main():
@@ -639,6 +753,12 @@ def main():
             C.log("right ASINs added for pairs the check called wrong:", nrep)
     except Exception as e:  # noqa: BLE001
         C.log("replacements failed:", repr(e)[:200])
+    try:
+        rc = recheck_contents(a.dry_run)
+        if rc[2]:
+            C.log("pairs decided again from QVC Includes lists (reopened, closed, updated):", rc)
+    except Exception as e:  # noqa: BLE001
+        C.log("contents recheck failed:", repr(e)[:200])
     for b in brands:
         rd = reads.get("brand:" + b["slug"])
         if not rd or not rd["data"].get("items"):
@@ -661,6 +781,13 @@ def main():
             d_ = v_.get("data") or {}
             if not d_.get("blocked"):
                 PAGE_TEXT[i_] = " ; ".join(list(d_.get("contents") or []) + [d_.get("desc") or ""])
+        for p_ in prods:   # Includes list first: piece count, mini vs full, set pieces (Nick, Dec 9, 2026)
+            inc_ = (((pr.get(p_["skuId"]) or {}).get("data") or {}).get("includes")) or []
+            if inc_:
+                uu = units_from_includes(inc_, b["name"])
+                if uu:
+                    p_["qvc"]["units"] = uu
+                p_["qvc"]["includes"] = inc_
         sh = {i: pr[i]["data"].get("sh") if not pr[i]["data"].get("free_sh") else 0.0 for i in pr if pr[i]["data"].get("sh") is not None or pr[i]["data"].get("free_sh")}
         rows, r = build_brand(b, prods, sh)
         nx = expand_multiples(b, prods, rows, sh)
@@ -669,7 +796,7 @@ def main():
             ex_ = x.get("extra") or {}
             if not x.get("active", True) or str(x.get("match_reason") or "").startswith("Nick lead") or ex_.get("bundle"):
                 continue
-            so_ = QM.size_off((x.get("sephora_name") or "") + " ; " + PAGE_TEXT.get(x["product_id"].split(":", 1)[1], ""),
+            so_ = QM.size_off(qvc_size_text(x.get("sephora_name"), ex_.get("qvc_includes"), PAGE_TEXT.get(x["product_id"].split(":", 1)[1], "")),
                               x.get("amazon_title"), ex_.get("pack_qty") or 1)
             if not so_:
                 continue

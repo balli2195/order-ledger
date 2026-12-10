@@ -185,3 +185,29 @@ def test_principles_alignment():
     assert g("Josie Maran Whipped Argan Body Butter 8 oz", "Josie Maran Whipped Argan Body Butter Refill 8 oz", "high")
     assert g("Josie Maran Whipped Argan Body Butter 8 oz", "Josie Maran Whipped Argan Body Butter Refillable Jar 8 oz", "high") is None
     assert so("Benefit Mascara 0.3 oz", "Benefit Mascara 0.6 oz (Pack of 2)", 2) is False
+
+
+def test_includes_pieces_and_units():
+    import qvc_build as B
+    # A734795: "Includes: Two 4-oz Tinted Defense Day Creams SPF 40" = 2 of one product
+    assert B.units_from_includes(["Two 4-oz Tinted Defense Day Creams SPF 40"], "Dr. Denese") == (2, False)
+    # a brow set: two products, the spoolie is a free extra
+    u, mixed = B.units_from_includes(["0.002-oz Precisely My Brow Pencil", "0.04-oz 24HR Brow Setter Clear", "Spoolie"], "Benefit")
+    assert mixed and u == 2, (u, mixed)
+    # the same cream in two sizes: mixed (no equal unit share)
+    assert B.units_from_includes(["1.7-oz C-Restore Night Cream", "0.5-oz C-Restore Night Cream (travel size)"]) == (2, True)
+    assert B.units_from_includes(["2 4-oz Body Lotions"]) == (2, False)
+    assert B.units_from_includes(["4 oz Body Lotion"]) == (1, False)
+    assert B.units_from_includes(["Cosmetic bag"]) is None
+
+
+def test_includes_first_for_size_and_mini():
+    import qvc_match as QM
+    import qvc_build as B
+    # the name says nothing about size; the Includes list does: sizes agree, so no size reason
+    assert QM.size_off(B.qvc_size_text("Night Cream Duo", ["Two 1.7-oz Night Creams"]), "Brand Night Cream 1.7 oz") is False
+    # Includes list beats a misleading name ("Mini" in a line name): full-size pieces of the Amazon size pass the mini rule
+    why = QM.gate("Mini Miracle Night Cream", "Brand Mini Miracle Night Cream 1.7 oz", "high", False, ["1.7-oz Mini Miracle Night Cream"])
+    assert not (why or "").startswith("mini"), why
+    why = QM.gate("Miracle Night Cream Kit", "Brand Miracle Night Cream 1.7 oz", "high", False, ["0.5-oz Miracle Night Cream (travel size)"])
+    assert why and why.startswith("mini"), why

@@ -1487,7 +1487,8 @@ async def upload_qvc_pages(token: str | None, body: dict) -> dict:
                 if not re.fullmatch(r"[A-Z]\d{5,7}", item) or not isinstance(v, dict):
                     continue
                 d = {"sh": _dec(v.get("sh"), "sh", 2), "free_sh": bool(v.get("free_sh")),
-                     "contents": [_txt(x, 200) for x in (v.get("contents") or [])[:20] if x],
+                     "contents": [_txt(x, 200) for x in (v.get("contents") or [])[:30] if x],
+                     "includes": [_txt(x, 200) for x in (v.get("includes") or [])[:30] if x],
                      "desc": _txt(v.get("desc"), 3000), "colors": [_txt(x, 60) for x in (v.get("colors") or [])[:80] if x],
                      "shades": [_txt(x, 60) for x in (v.get("shades") or [])[:80] if x],
                      "shade_stock": {_txt(k, 60): _txt(x, 30) for k, x in list((v.get("shade_stock") or {}).items())[:80]

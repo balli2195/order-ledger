@@ -213,15 +213,18 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             return f"Amazon listing is a set ({st}); the QVC item is one product"
         if (not tq or not ta) and confidence != "high":
             return "no product type on one side and the match isn't high confidence"
-    qs, as_ = sizes(q + " ; " + qc), sizes(a)
+    # what's in the item: the product page's Includes list comes first (Nick, Dec 9, 2026: "the product information for
+    # what is in the products or sets is typically on the product page description"); the item name only without it
+    qz = qc if contents and (sizes(qc)["oz"] or sizes(qc)["g"]) else q + " ; " + qc
+    qs, as_ = sizes(qz), sizes(a)
     # mini / trial / travel / deluxe on one side only: a block unless both sizes are stated and agree ("a Mini page never
     # matches a full-size listing"). Nick's leads bypass the gate (10 of his 329 QVC pairs differ on "mini").
-    if not lead and bool(SMALL.search(q)) != bool(SMALL.search(a)):
-        if size_off(q + " ; " + qc, a, pack_qty) is not False:
+    if not lead and bool(SMALL.search(qc if contents else q)) != bool(SMALL.search(a)):
+        if size_off(qz, a, pack_qty) is not False:
             return "mini / travel / trial size on one side only"
     # a size outside 3.5% is a block only when QVC sells the Amazon size as its own item (a real second size); else the
     # check decides (reformulations: Studio Fix 15 g -> 12 g; one-size products: 4 g vs 5 g). size_off() tells the caller.
-    so = size_off(q + " ; " + qc, a, pack_qty)
+    so = size_off(qz, a, pack_qty)
     if so and sold_sizes:
         for k in ("oz", "g"):
             for x in as_[k][:1]:

@@ -119,7 +119,10 @@ def main():
         (contents, description); reads are kept in the Hub, so an item is read once."""
         item = r["product_id"].split(":", 1)[1]
         pr = (preads.get(item) or {}).get("data") or {}
-        q = QM.sizes(" ; ".join([r.get("sephora_name") or ""] + list(pr.get("contents") or []) + [pr.get("desc") or ""]))
+        inc = pr.get("includes") or (r.get("extra") or {}).get("qvc_includes") or []
+        it = " ; ".join(inc)   # the Includes list comes first (Nick, Dec 9, 2026); the name and page text without it
+        q = QM.sizes(it if it and (QM.sizes(it)["oz"] or QM.sizes(it)["g"]) else
+                     " ; ".join([r.get("sephora_name") or ""] + list(pr.get("contents") or []) + [pr.get("desc") or ""]))
         am = QM.sizes(r.get("amazon_title") or "")
         unit = "oz" if am["oz"] else "g" if am["g"] else None
         if not unit:
@@ -514,8 +517,25 @@ def main():
         if not ((preads.get(item) or {}).get("data") or {}).get("images"):
             it = today_px.get(item) or {}
             no_photo.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
-    reread = list({x["item"]: x for x in no_photo + reread}.values())
+    # then pairs held or blocked only because the name didn't settle what's in the item: their page's Includes list
+    # decides (Nick, Dec 9, 2026); reads from before the Includes parser have no "includes" key
+    CW = re.compile(r"set contents unread|QVC set of different pieces|Amazon listing is a set|mini / travel / trial|"
+                    r"multi-unit item|QVC size unread|QVC size not on", re.I)
+    no_inc = []
+    for r in cat:
+        ex = r.get("extra") or {}
+        if str(r.get("match_reason") or "").startswith("Nick lead") or ex.get("photo_check") or r.get("match_ok") is not None:
+            continue
+        why = ex.get("qvc_gate") if not r.get("active", True) else (ex.get("set_hold") or "")
+        item = r["product_id"].split(":", 1)[1]
+        if item not in today_px or r.get("sellable") != "open":
+            continue
+        if why and CW.search(str(why)) and "includes" not in ((preads.get(item) or {}).get("data") or {}):
+            it = today_px.get(item) or {}
+            no_inc.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
+    reread = list({x["item"]: x for x in no_photo + no_inc + reread}.values())
     counts["photo_unread_pages"] = len({x["item"] for x in no_photo})
+    counts["contents_unread_pages"] = len({x["item"] for x in no_inc})
     C.save_json(f"{out}/candidates.json", view)
     C.save_json(f"{out}/check_queue.json", queue)
     C.save_json(f"{out}/product_todo.json", reread)
