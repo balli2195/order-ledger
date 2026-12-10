@@ -74,6 +74,8 @@ To verify, do what Nick does:
 
 The answer decides the match. An Amazon claim that turns out not to exist (Eau Extrême EDT) is a title error, not a different product.
 
+**A word on one side only (Nick, Dec 10, 2026):** judge it case by case, never by a word list alone. Look at the photos, then search both names. "If you can find both versions on the brand website then this is likely not a match but if you can't then it is probably just a title difference." (Benefit Juice Stick "Dewy Sheer Gel Blush" at QVC vs "Dewy Gel Blush" on Amazon = the same blush.) A matcher holds such a pair for this check; it doesn't block it or pass it on the word.
+
 ## 4. When it can't be settled
 
 Don't guess. Keep the pair with a note saying exactly what's unsure ("Shade not confirmed: looks like …", "Close shade, check it", "Two shades named", "Size not checked"), or leave it unmatched. Nick reviews those. A wrong match costs more than a missing one.
