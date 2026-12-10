@@ -19,8 +19,9 @@ sources [urls] and, for "different", correct_asin (the right listing for that QV
 
 Photo check (Nick, Dec 9, 2026: "It's important that we are very confident that a pair matches so don't be conservative
 with image checking. The ROI is useless if we don't even know a pair match."): every case carries all Amazon images (SP-API
-catalog, free) and all QVC images (from the product page read, scene7 CDN), downloaded to <work>/img, plus one contact
-sheet per side when Pillow is installed. The checker looks at every photo, reads the label text (size, mini / travel,
+catalog, free) and all QVC images (from the product page read, scene7 CDN), downloaded to <work>/img (no contact sheets: Pillow isn't
+installed for the routine's python; the checker opens each photo). qvc_image_shades says which QVC photo shows which
+shade, qvc_shade_for_listing which QVC shade fits the listing. The checker looks at every photo, reads the label text (size, mini / travel,
 shade name, set contents; a different SPF is checked: same line in another version = same, sibling = different) and answers "same" only when the photos agree with each other and
 with the titles; anything it can't settle is "unsure".
 
@@ -184,31 +185,6 @@ def download(url, path, qvc=False):
     return path
 
 
-def sheet(paths, out):
-    """All photos of one side tiled on one image (Pillow optional): the checker still opens each photo to read labels."""
-    try:
-        from PIL import Image
-    except ImportError:
-        return None
-    ims = []
-    for p in paths:
-        try:
-            im = Image.open(p).convert("RGB")
-            im.thumbnail((500, 500))
-            ims.append(im)
-        except Exception:  # noqa: BLE001
-            pass
-    if not ims:
-        return None
-    cols = min(3, len(ims))
-    rows = (len(ims) + cols - 1) // cols
-    canvas = Image.new("RGB", (cols * 500, rows * 500), "white")
-    for i, im in enumerate(ims):
-        canvas.paste(im, ((i % cols) * 500 + (500 - im.width) // 2, (i // cols) * 500 + (500 - im.height) // 2))
-    canvas.save(out, quality=85)
-    return out
-
-
 def prep(work, pairs=None):
     os.makedirs(os.path.join(work, "img"), exist_ok=True)
     if pairs:
@@ -232,11 +208,14 @@ def prep(work, pairs=None):
                       "qvc_name": r.get("sephora_name"), "qvc_url": r.get("sephora_url"), "qvc_pieces": ex.get("qvc_units"),
                       "qvc_contents": d.get("contents"), "qvc_description": (d.get("desc") or "")[:1200],
                       "matcher": f"{r.get('confidence')}: {r.get('match_reason')}"[:300], "roi": x.get("roi"),
-                      "qvc_shades": d.get("shades") or [], "qvc_image_urls": d.get("images") or [],
+                      "qvc_shades": (d.get("shades") or []) if d.get("shade_stock") else [],   # older reads: site menu
+                      "qvc_shade_stock": d.get("shade_stock") or {},
+                      "qvc_image_urls": d.get("images") or [],
                       "amazon_image_urls": amazon_images(x["asin"])})
     stop = None
     for c in cases:
         item = c["product_id"].split(":", 1)[1]
+        c["amazon_listing"] = amazon_listing(c["asin"])
         c["amazon_images"] = [p for p in (download(u, os.path.join(work, "img", f"{c['asin']}_{i + 1}.jpg"))
                                           for i, u in enumerate(c["amazon_image_urls"])) if p]
         c["qvc_images"] = []
@@ -250,10 +229,20 @@ def prep(work, pairs=None):
                 break
             if p:
                 c["qvc_images"].append(p)
-        c["amazon_sheet"] = sheet(c["amazon_images"], os.path.join(work, "img", f"sheet_{c['asin']}.jpg"))
-        c["qvc_sheet"] = sheet(c["qvc_images"], os.path.join(work, "img", f"sheet_{item}.jpg"))
+        # which QVC photo shows which shade (<item>_<code>.10x -> the swatch's name; A734795: _848 Natural, _849 Rich)
+        smap = (reads.get(item) or {}).get("shade_images") or {}
+        c["qvc_image_shades"] = {}
+        for u, pth in zip(c["qvc_image_urls"], c["qvc_images"]):
+            m = re.search(r"_(\d{2,5})\.1\d\d", u)
+            if m and smap.get(m.group(1)):
+                c["qvc_image_shades"][os.path.basename(pth)] = smap[m.group(1)]
+        # the QVC shade that fits this listing (named in its title or its SP-API color), so the lead says what to buy
+        names = [n for n in c["qvc_shades"] if n]
+        acol = " ".join((c.get("amazon_listing") or {}).get("color") or []) if c.get("amazon_listing") else ""
+        hay = f"{c.get('amazon_title') or ''} {acol}".lower()
+        c["qvc_shade_for_listing"] = next((n for n in sorted(names, key=len, reverse=True)
+                                           if re.search(r"\b" + re.escape(n.lower()) + r"\b", hay)), None)
         c["qvc_photo_missing"] = not c["qvc_images"]
-        c["amazon_listing"] = amazon_listing(c["asin"])
         c["amazon_page"] = amazon_page(c["asin"])   # live page (selected variation); read:false = open it in Chrome
     json.dump(cases, open(os.path.join(work, "cases.json"), "w"), indent=1)
     print(len(cases), "cases ->", os.path.join(work, "cases.json"), "| without QVC photos:",
@@ -280,6 +269,7 @@ def apply(work):
                "principle": str(a.get("principle") or "")[:200] or None, "evidence": str(a.get("evidence") or "")[:400] or None,
                "sources": [str(x)[:300] for x in (a.get("sources") or [])][:10],
                "correct_asin": a.get("correct_asin") if call == "different" else None,
+               "qvc_shade": a.get("qvc_shade") or c.get("qvc_shade_for_listing"),
                "images": {"amazon": c.get("amazon_image_urls") or [], "qvc": [u for u, _ in zip(c.get("qvc_image_urls") or [], c.get("qvc_images") or [])]}}
         ex = dict(r.get("extra") or {})
         ex["photo_check"] = rec

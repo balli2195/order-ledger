@@ -57,17 +57,67 @@
     const body = txt(d.body);
     const sh = body.match(/S&H:\s*\$\s*([\d.]+)/);
     const free = /S&H:\s*Free|Free S&H/i.test(body);
-    const desc = (body.match(/Description\s+(.*?)\s+Print this Page/) || [])[1] || '';
+    // description: the page's text between "Description" and "Print this Page", else the description block itself
+    let desc = (body.match(/Description\s+(.*?)\s+Print this Page/) || [])[1] || '';
+    if (!desc) {
+      try {
+        const blocks = [...d.querySelectorAll('[id*="escription"], [class*="escription"], [id*="ProductDetail"], [class*="productDetail"]')]
+          .map(txt).filter((t) => t && t.length > 40 && !/^(Watch Live|Items On Air)/.test(t));
+        desc = blocks.sort((x, y) => y.length - x.length)[0] || '';
+        desc = desc.replace(/^Description\s*/, '').replace(/\s*Print this Page.*$/, '');
+      } catch (e) { desc = ''; }
+    }
     const contents = [...d.querySelectorAll('li')].map(txt)
       .filter((t) => t.length < 160 && /\b(\d+(\.\d+)?\s*-?\s*(fl\.?\s*)?(oz|ml|g|pc|piece|count|ct)\b|\boz\b)/i.test(t)).slice(0, 20);
-    // shade / color options sold on this item (Lead DB round 4, Dec 9, 2026). Best effort, not yet checked on a live
-    // QVC page: swatch / color option labels; an empty list means "not read", never "no shades".
-    let shades = [];
+    // shades sold on this item (Lead DB, Dec 9, 2026). QVC's swatches carry a label "<shade>  In Stock" / "Sold Out"
+    // / "Waitlist" (seen on A734795: "Rich  In Stock"); only labels with a stock word count, so the site menu ("Watch
+    // Live", "Cart, 0 items") never does. shade_stock = {shade: status}. Empty = not read, never "no shades".
+    const STOCK = /^(.{1,50}?)\s*[,:-]?\s+(In Stock|Out of Stock|Sold Out|Waitlist|Low Stock|Limited Quantity|Only \d+ Left|Coming Soon)\b/i;
+    const shade_stock = {};
+    const swatchEls = [];
     try {
-      const els = d.querySelectorAll('[class*="olor"] [aria-label], [class*="watch"] [aria-label], [class*="olor"] option, [class*="watch"] [title], [data-color], [data-colorname]');
-      shades = [...new Set([...els].map((e) => (e.getAttribute('data-colorname') || e.getAttribute('data-color') || e.getAttribute('aria-label') || e.getAttribute('title') || txt(e) || '').trim())
-        .filter((t) => t && t.length <= 40 && !/select|choose|color$/i.test(t)))].slice(0, 80);
-    } catch (e) { shades = []; }
+      for (const e of d.querySelectorAll('[aria-label], [title], [data-colorname], [data-color-name]')) {
+        if (e.closest('header, nav, footer, [role="navigation"], [role="banner"]')) continue;
+        const lab = (e.getAttribute('aria-label') || e.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+        const m = lab.match(STOCK);
+        const named = (e.getAttribute('data-colorname') || e.getAttribute('data-color-name') || '').trim();
+        const name = (m ? m[1] : named).trim();
+        if (!name || name.length > 50 || /^(select|choose|color|size)\b/i.test(name)) continue;
+        if (!(name in shade_stock) || m) shade_stock[name] = m ? m[2] : (shade_stock[name] || null);
+        swatchEls.push([name, e]);
+      }
+    } catch (e) { /* not read */ }
+    const shades = Object.keys(shade_stock).slice(0, 80);
+    // shade photos: QVC names a shade's image <item>_<code>.10x (A734795: _848 Natural, _849 Rich). Map each code to the
+    // shade whose swatch holds it, else to the shade name nearest that code in the page source. {code: shade}
+    const shade_images = {};
+    try {
+      for (const [name, e] of swatchEls) {
+        const m = e.outerHTML.slice(0, 3000).match(/_(\d{2,5})\.1\d\d/);   // the swatch's own image only
+        if (m && !(m[1] in shade_images)) shade_images[m[1]] = name;
+      }
+      if (item && shades.length) {
+        const html = d.documentElement.innerHTML;
+        const re = new RegExp(item.toLowerCase() + '_(\\d{2,5})\\.1\\d\\d', 'gi');
+        let m;
+        while ((m = re.exec(html))) {
+          if (m[1] in shade_images) continue;
+          const win = html.slice(Math.max(0, m.index - 600), m.index + 600);
+          let best = null;
+          // distance from the start of the image URL; a shade already tied to another photo counts as farther
+          const urlStart = Math.max(html.lastIndexOf('http', m.index), m.index - 300);
+          const at = urlStart - Math.max(0, m.index - 600);
+          const used = new Set(Object.values(shade_images));
+          for (const n of shades) {
+            for (let k = win.indexOf(n); k >= 0; k = win.indexOf(n, k + 1)) {   // nearest occurrence of each name
+              const dist = Math.abs(k - at) + (used.has(n) ? 1000 : 0);
+              if (!best || dist < best[1]) best = [n, dist];
+            }
+          }
+          if (best) shade_images[m[1]] = best[0];
+        }
+      }
+    } catch (e) { /* best effort */ }
     // product photos for the photo check (Nick, Dec 9, 2026): every QVC image URL on the page (scene7 CDN), item's own first
     let images = [];
     try {
@@ -76,8 +126,11 @@
       const own = item ? found.filter((u) => u.toLowerCase().includes('/' + item.toLowerCase())) : [];
       images = [...new Set((own.length ? own : found).map((u) => u.replace(/^http:/, 'https:').replace(/\.(jpg|png)$/i, '')))].slice(0, 12);
     } catch (e) { images = []; }
-    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000), shades, images,
-      oos: /\b(Sold Out|Currently unavailable|Waitlist|no longer available)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
+    // sold out = the whole item: a shade's "Sold Out" swatch doesn't make the item sold out while another shade is in stock
+    const anyIn = Object.values(shade_stock).some((v) => /in stock|low stock|limited|left/i.test(v || ''));
+    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000), shades, shade_stock,
+      shade_images, images,
+      oos: !anyIn && /\b(Sold Out|Currently unavailable|Waitlist|no longer available)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
   }
 
   async function upload(payload) {

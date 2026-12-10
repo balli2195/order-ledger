@@ -1490,6 +1490,10 @@ async def upload_qvc_pages(token: str | None, body: dict) -> dict:
                      "contents": [_txt(x, 200) for x in (v.get("contents") or [])[:20] if x],
                      "desc": _txt(v.get("desc"), 3000), "colors": [_txt(x, 60) for x in (v.get("colors") or [])[:80] if x],
                      "shades": [_txt(x, 60) for x in (v.get("shades") or [])[:80] if x],
+                     "shade_stock": {_txt(k, 60): _txt(x, 30) for k, x in list((v.get("shade_stock") or {}).items())[:80]
+                                     if k and isinstance(v.get("shade_stock"), dict)},
+                     "shade_images": {str(k)[:6]: _txt(x, 60) for k, x in list((v.get("shade_images") or {}).items())[:80]
+                                      if re.fullmatch(r"\d{2,5}", str(k)) and isinstance(v.get("shade_images"), dict)},
                      "images": [u for u in (_txt(x, 300) for x in (v.get("images") or [])[:12] if x)
                                 if u and u.startswith("https://qvc.scene7.com/")],
                      "oos": bool(v.get("oos")), "blocked": bool(v.get("blocked"))}

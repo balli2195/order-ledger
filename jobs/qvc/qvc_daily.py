@@ -168,7 +168,9 @@ def main():
             zw = size_why(r)
             if zw:
                 return None, zw
-            shades = [x for x in (((preads.get(item) or {}).get("data") or {}).get("shades") or []) if x]
+            pd_ = ((preads.get(item) or {}).get("data") or {})
+            # only reads with the swatch parser (shade_stock); older reads hold QVC's site menu, not shades
+            shades = [x for x in (pd_.get("shades") or []) if x] if pd_.get("shade_stock") else []
             if shades and len(shades) > 1:
                 # the item's shade list is read: an Amazon listing must name one of its shades (Lead DB round 4)
                 t = (r.get("amazon_title") or "").lower()
@@ -388,6 +390,8 @@ def main():
             bits.append(sc)
         pc = (r.get("extra") or {}).get("photo_check") or {}
         bits.insert(0, f"Photo check: same ({pc.get('at')}): {pc.get('why')}" if pc.get("call") == "same" else "Matched by Nick")
+        if pc.get("qvc_shade"):
+            bits.insert(0, f"Buy QVC shade: {pc['qvc_shade']}")
         row = {"asin": r["asin"], "product_id": r["product_id"], "found_on": day.isoformat(),
                "reason": "sale" if it.get("was") else "price_watch", "cost": e["cost"], "price_basis": e["label"][:200],
                "buybox": A["buybox"] or A["fba_low"], "roi_now": q, "lead_score_band": band,

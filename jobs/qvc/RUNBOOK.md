@@ -99,3 +99,14 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
 - The check reads the SP-API listing data, all photos, the live page (curl, else Chrome) and searches the web when signals
   conflict; it records principle, evidence and sources. "different" may name correct_asin: Hub doc
   qvc_jobs/replacements, added by the next qvc_build.py run with its own check.
+
+## QVC shades and shade photos (Dec 9, 2026)
+- The reader takes shades only from swatch labels with a stock word ("Rich  In Stock", "Natural  Sold Out"), outside
+  header/nav/footer: shades, shade_stock {shade: status}, shade_images {code: shade} (a734795_848.102 = Natural).
+  Reads before this change hold QVC's site menu in `shades`; the daily run and the check ignore any read without
+  shade_stock.
+- An item is sold out only when no shade is in stock (one sold-out shade used to mark the whole item sold out).
+- Check cases carry qvc_image_shades (photo file -> shade) and qvc_shade_for_listing; the checker answers qvc_shade,
+  and the posted lead's note starts with "Buy QVC shade: ...".
+- No contact sheets (Pillow isn't installed for the routine's python): the checker opens each photo.
+- Tested on a mock page only (DOMParser in a browser tab, two layouts); not yet on a live QVC page.
