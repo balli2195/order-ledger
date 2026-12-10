@@ -11,6 +11,11 @@
                                                 A case without QVC photos is recorded "unread" ("QVC photo unread") whatever
                                                 the answer says.
 
+Each case also carries the live Amazon page (verify_prompt.md): title, selected variation, bullets, model / part number,
+Product details rows. Evidence order (MATCHING_PRINCIPLES.md): model number = QVC item number, printed packaging, the
+brand's page (web search), the Amazon page, the title, Keepa. The UPC is only a clue. Answers may add principle, evidence,
+sources [urls] and, for "different", correct_asin (the right listing for that QVC item, if found).
+
 Photo check (Nick, Dec 9, 2026: "It's important that we are very confident that a pair matches so don't be conservative
 with image checking. The ROI is useless if we don't even know a pair match."): every case carries all Amazon images (SP-API
 catalog, free) and all QVC images (from the product page read, scene7 CDN), downloaded to <work>/img, plus one contact
@@ -57,21 +62,42 @@ def sp_token():
     return _tok["t"]
 
 
-def amazon_images(asin):
-    """Every image slot of the listing (MAIN, PT01..), largest variant, as a 1000 px URL. SP-API catalog: no Keepa tokens."""
+_cat = {}
+
+
+def sp_item(asin):
+    """SP-API catalog item (images, attributes, summaries): free, no Keepa tokens. Cached per run."""
+    if asin in _cat:
+        return _cat[asin]
+    d = {}
     for attempt in range(5):
         try:
-            req = urllib.request.Request(f"{SP}/catalog/2022-04-01/items/{asin}?marketplaceIds=ATVPDKIKX0DER&includedData=images",
-                                         headers={"x-amz-access-token": sp_token()})
+            req = urllib.request.Request(f"{SP}/catalog/2022-04-01/items/{asin}?marketplaceIds=ATVPDKIKX0DER"
+                                         "&includedData=images,attributes,summaries", headers={"x-amz-access-token": sp_token()})
             d = json.loads(urllib.request.urlopen(req, timeout=60).read())
             break
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503):
                 time.sleep(2 * (attempt + 1))
                 continue
-            return []
-    else:
-        return []
+            break
+    _cat[asin] = d
+    return d
+
+
+def amazon_listing(asin):
+    """The listing's own data (MATCHING_PRINCIPLES.md evidence 4-5): bullets, model / part number, color (shade), size,
+    item form, unit and item counts, description, from the SP-API catalog attributes."""
+    at = sp_item(asin).get("attributes") or {}
+    val = lambda k: [str(x.get("value"))[:300] for x in at.get(k) or [] if x.get("value") is not None]
+    out = {k: val(k) for k in ("item_name", "bullet_point", "model_number", "part_number", "color", "size", "scent",
+                               "item_form", "unit_count", "number_of_items", "item_package_quantity", "product_description")}
+    return {k: v for k, v in out.items() if v}
+
+
+def amazon_images(asin):
+    """Every image slot of the listing (MAIN, PT01..), largest variant, as a 1000 px URL. SP-API catalog: no Keepa tokens."""
+    d = sp_item(asin)
     best = {}
     for grp in d.get("images") or []:
         for im in grp.get("images") or []:
@@ -85,6 +111,47 @@ def amazon_images(asin):
         if m:
             out.append(f"https://m.media-amazon.com/images/I/{m.group(1)}._SL1000_.jpg")
     return out[:9]
+
+
+def amazon_page(asin):
+    """The live Amazon page (verify_prompt.md step 1): title, selected variation, bullets, model / part number and the
+    Product details rows. Desktop Safari user agent, one page at a time with a pause; one retry after a pause if blocked."""
+    import html as H
+    ua = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15")
+    for attempt in range(2):
+        time.sleep(4 + 20 * attempt)
+        try:   # curl as verify_prompt.md says: --compressed, a fresh cookie jar, no Accept header
+            import subprocess
+            import tempfile
+            with tempfile.TemporaryDirectory() as td:
+                t = subprocess.run(["curl", "-sL", "--compressed", "-H", "Accept:", "-A", ua, "-c", os.path.join(td, "j"),
+                                    "-b", os.path.join(td, "j"), "--max-time", "60", f"https://www.amazon.com/dp/{asin}"],
+                                   capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001
+            t, err = "", repr(e)[:120]
+            continue
+        if "productTitle" not in t:
+            err = "no product title (blocked or captcha)"
+            continue
+        clean = lambda x: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", x or ""))).strip()
+        title = clean((re.search(r'id="productTitle"[^>]*>(.*?)</span>', t, re.S) or [None, ""])[1])
+        bul = re.search(r'id="feature-bullets"(.*?)</ul>', t, re.S)
+        bullets = [clean(x) for x in re.findall(r"<li[^>]*>(.*?)</li>", bul.group(1), re.S)] if bul else []
+        rows = {}
+        for k, v in re.findall(r"<tr[^>]*>\s*<th[^>]*>(.*?)</th>\s*<td[^>]*>(.*?)</td>", t, re.S):
+            k, v = clean(k), clean(v)
+            if k and v and len(k) < 50:
+                rows[k] = v[:200]
+        for k, v in re.findall(r'<span class="a-text-bold">\s*(.*?)\s*</span>\s*<span[^>]*>(.*?)</span>', t, re.S):
+            k, v = clean(k).strip(":\u200f\u200e "), clean(v)
+            if k and v and len(k) < 50:
+                rows.setdefault(k, v[:200])
+        sel = {clean(k).rstrip(":"): clean(v) for k, v in
+               re.findall(r'<label class="a-form-label">(.*?)</label>\s*<span class="selection">(.*?)</span>', t, re.S)}
+        model = next((rows[k] for k in rows if re.search(r"model|part number", k, re.I)), None)
+        return {"read": True, "title": title, "bullets": [b for b in bullets if b][:10], "selected": sel,
+                "model": model, "details": rows}
+    return {"read": False, "why": err}
 
 
 class QvcStop(Exception):
@@ -185,6 +252,8 @@ def prep(work, pairs=None):
         c["amazon_sheet"] = sheet(c["amazon_images"], os.path.join(work, "img", f"sheet_{c['asin']}.jpg"))
         c["qvc_sheet"] = sheet(c["qvc_images"], os.path.join(work, "img", f"sheet_{item}.jpg"))
         c["qvc_photo_missing"] = not c["qvc_images"]
+        c["amazon_listing"] = amazon_listing(c["asin"])
+        c["amazon_page"] = amazon_page(c["asin"])   # live page (selected variation); read:false = open it in Chrome
     json.dump(cases, open(os.path.join(work, "cases.json"), "w"), indent=1)
     print(len(cases), "cases ->", os.path.join(work, "cases.json"), "| without QVC photos:",
           sum(1 for c in cases if c["qvc_photo_missing"]), "| without Amazon photos:", sum(1 for c in cases if not c["amazon_images"]),
@@ -207,6 +276,9 @@ def apply(work):
             continue
         c = cases[k]
         rec = {"call": call, "why": str(a.get("why") or "")[:400], "at": C.today().isoformat(), "by": "qvc_check",
+               "principle": str(a.get("principle") or "")[:200] or None, "evidence": str(a.get("evidence") or "")[:400] or None,
+               "sources": [str(x)[:300] for x in (a.get("sources") or [])][:10],
+               "correct_asin": a.get("correct_asin") if call == "different" else None,
                "images": {"amazon": c.get("amazon_image_urls") or [], "qvc": [u for u, _ in zip(c.get("qvc_image_urls") or [], c.get("qvc_images") or [])]}}
         ex = dict(r.get("extra") or {})
         ex["photo_check"] = rec
@@ -222,7 +294,19 @@ def apply(work):
         n[call] += 1
     if up:
         C.hub_upsert_catalog(up)
-    print("recorded:", n)
+    # no near-misses (Nick, Nov 17): the right ASIN the check found for a wrong pair's QVC item is added by the next
+    # qvc_build.py run (Hub doc qvc_jobs/replacements); it gets its own check before it can post
+    reps = [{"asin": str(a["correct_asin"]).strip().upper(), "product_id": a["product_id"], "replaces": a["asin"],
+             "at": C.today().isoformat()} for k, a in ans.items()
+            if a.get("call") == "different" and re.fullmatch(r"B0[0-9A-Z]{8}", str(a.get("correct_asin") or "").strip().upper())]
+    if reps:
+        try:
+            old = (C.hub("GET", "/api/engine/docs/qvc_jobs/replacements").get("data") or {}).get("items") or []
+        except Exception:  # noqa: BLE001  (no doc yet)
+            old = []
+        allr = list({(x["asin"], x["product_id"]): x for x in old + reps}.values())
+        C.hub("PUT", "/api/engine/docs/qvc_jobs/replacements", {"items": allr, "at": C.today().isoformat()})
+    print("recorded:", n, "| right ASINs named for wrong pairs:", len(reps))
 
 
 if __name__ == "__main__":

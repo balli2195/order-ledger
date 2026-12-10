@@ -186,14 +186,31 @@ def build_brand(b, prods, sh_by_item):
         au = QM.amazon_units(row.get("amazon_title"))
         if au > (ex.get("pack_qty") or 1):
             ex["pack_qty"] = au   # an Amazon duo / 2-pack takes that many QVC units
+        sold = sold_sizes(p, prods, b["name"])
         why = QM.gate(row.get("sephora_name"), row.get("amazon_title"), row.get("confidence"), bool(mixed),
-                      None, ex.get("pack_qty") or 1)
+                      None, ex.get("pack_qty") or 1, sold_sizes=sold)
+        if why and why.startswith("Amazon listing is a set"):
+            # an Amazon set of items QVC sells as singles is a bundle lead at the real cost (one of each, prices added);
+            # no lead if any piece isn't sold at QVC (MATCHING_PRINCIPLES.md, Sets)
+            bun = bundle_of(row.get("amazon_title"), prods, b["name"])
+            if bun:
+                why = None
+                ex["bundle"] = bun
+                row["confidence"] = "medium"
+            else:
+                why = "Amazon listing is a set with a piece QVC doesn't sell on its own"
         vc = QM.variant_conflict(row.get("sephora_name"), row.get("amazon_title"))
+        so = QM.size_off(row.get("sephora_name"), row.get("amazon_title"), ex.get("pack_qty") or 1)
         if vc and not why and mixed:
             why = f"QVC set of different pieces and a variant word on one side only ({', '.join(vc)})"
-        if vc and not why:
+        if so and vc and not why:
+            why = f"{so} and a line word differs ({', '.join(vc)}): several differences make another product"
+        cw = list(vc) + ([so] if so else [])
+        if cw and not why:
+            # one difference can still be the same product: the check decides (Nick, Nov 20)
             row["confidence"] = "medium" if row.get("confidence") == "high" else row.get("confidence")
-            ex["variant_words"] = vc   # the match check decides
+            ex["variant_words"] = vc
+            ex["check_why"] = cw
         if not why and row.get("confidence") == "low":
             why = "low confidence (Lead DB review, Dec 9, 2026: nearly all low QVC pairs were wrong)"
         if why:
@@ -232,13 +249,65 @@ def nick_qvc_leads():
 
 
 NOISE = set("""duo trio set kit super size supersize mega jumbo mini travel twinpack twin pack piece pc pcs with w the and of
-auto delivery holiday box gift collection value exclusive edition limited by uva uvb broad spectrum oz fl""".split())
+auto delivery holiday box gift collection value exclusive edition limited by uva uvb broad spectrum oz fl
+new improved reformulated original version packaging formula""".split())   # versions match (MATCHING_PRINCIPLES.md)
 
 
 def core_words(text, brand):
     t = re.sub(r"[^a-z0-9 ]", " ", (text or "").lower().replace("-", " "))
     bw = set(re.sub(r"[^a-z0-9 ]", " ", (brand or "").lower()).split())
     return {w for w in t.split() if w not in NOISE and w not in bw and not re.search(r"\d", w) and len(w) > 1}
+
+
+def sold_sizes(p, prods, brand):
+    """Sizes QVC sells for the same product as other items (a real second size), {"oz": [...], "g": [...]}."""
+    a = core_words((p or {}).get("name"), brand)
+    out = {"oz": [], "g": []}
+    if len(a) < 2:
+        return out
+    for o in prods:
+        if o is p or o.get("productId") == (p or {}).get("productId"):
+            continue
+        if SMALL_RE.search(o.get("name") or ""):
+            continue   # a mini is its own rule
+        w = core_words(o.get("name"), brand)
+        if w and len(a & w) / len(a | w) >= 0.75:
+            z = QM.sizes(o.get("name") or "")
+            for k in out:
+                out[k] += z[k]
+    return out
+
+
+SMALL_RE = QM.SMALL
+
+
+def bundle_of(title, prods, brand):
+    """The QVC single items an Amazon set is made of: [{item, name}] when every piece is sold at QVC on its own, else None.
+    Pieces: the title (before ' - ' / ',' / '|') split on & / + / and / with, each naming a product type."""
+    head = re.split(r"\s[-|]\s|,", title or "")[0]
+    head = re.sub(r"(?i)\b(gift |value |holiday )?(set|kit|bundle|duo|trio|collection)\b", "", head)
+    parts = [x.strip() for x in re.split(r"\s(?:&|\+|and|with|w/)\s", head, flags=re.I) if x.strip()]
+    if len(parts) < 2 or not all(QM.types_of(x) for x in parts):
+        return None
+    out = []
+    for part in parts:
+        a = core_words(part, brand)
+        best = None
+        for o in prods:
+            u, mixed = (o.get("qvc") or {}).get("units") or (1, False)
+            if mixed or u != 1:
+                continue
+            w = core_words(o.get("name"), brand)
+            if not w or not a:
+                continue
+            j = len(a & w) / len(a | w)
+            if (j >= 0.6 or (w <= a and len(w) >= 2)) and not QM.gate(o["name"], part, "high"):
+                if not best or j > best[0]:
+                    best = (j, o)
+        if not best:
+            return None
+        out.append({"item": best[1]["skuId"], "name": best[1]["name"]})
+    return out if len({x["item"] for x in out}) == len(out) else None
 
 
 def relink(old_slug, brand, prods):
@@ -462,6 +531,49 @@ def add_lead_pairs(b, prods, rows, leads, sh_by_item):
     return n
 
 
+def add_replacements(dry_run=False):
+    """No near-misses (Nick, Nov 17): when the check calls a pair wrong and names the right ASIN for that QVC item
+    (Hub doc qvc_jobs/replacements), add that pair: medium confidence, its own check before it can post. Amazon data comes
+    from the SP-API catalog (title) and the daily run's Keepa refresh (prices); the QVC side is copied from the wrong pair."""
+    import sp_restrictions as spr
+    import qvc_check as QC
+    try:
+        reps = (C.hub("GET", "/api/engine/docs/qvc_jobs/replacements").get("data") or {}).get("items") or []
+    except Exception:  # noqa: BLE001
+        return 0
+    if not reps:
+        return 0
+    cat = {(r["asin"], r["product_id"]): r for r in C.hub_catalog_store("QVC")}
+    out, left = [], []
+    for x in reps:
+        if (x["asin"], x["product_id"]) in cat:
+            continue   # already there
+        t = cat.get((x["replaces"], x["product_id"]))
+        if not t:
+            left.append(x)
+            continue
+        title = ((QC.sp_item(x["asin"]).get("summaries") or [{}])[0]).get("itemName")
+        if not title:
+            left.append(x)
+            continue
+        ex = {k: v for k, v in (t.get("extra") or {}).items() if k in ("qvc_item", "qvc_units", "qvc_set", "qvc_share", "sh", "sh_unknown")}
+        ex.update({"pack_qty": QM.amazon_units(title), "replaces": x["replaces"], "check_why": ["named by the check as the right ASIN"]})
+        row = {k: t.get(k) for k in ("product_id", "sku_id", "sephora_name", "sephora_url", "price_lo", "price_hi", "sale_price",
+                                     "on_sale", "store", "brand")}
+        row.update({"asin": x["asin"], "amazon_title": title, "confidence": "medium", "active": True, "extra": ex,
+                    "match_reason": f"named by the photo / verify check ({x['at']}) as the right ASIN; {x['replaces']} was wrong",
+                    "sellable": spr.check(x["asin"]).get("status"), "buybox": None, "fba_low": None, "roi_now": None})
+        why = QM.gate(row["sephora_name"], title, "high", bool(ex.get("qvc_set")), None, ex["pack_qty"])
+        if why:
+            row["active"] = False
+            ex["qvc_gate"] = why
+        out.append(row)
+    if out and not dry_run:
+        C.log("replacement pairs:", len(out), C.hub_upsert_catalog(out))
+        C.hub("PUT", "/api/engine/docs/qvc_jobs/replacements", {"items": left, "at": str(C.today())})
+    return len(out)
+
+
 PAGE_TEXT = {}   # QVC item -> product page contents + description (read pages only)
 
 
@@ -521,6 +633,12 @@ def main():
     reads = qvc_reads(["brand:" + b["slug"] for b in brands])
     used, summary, all_rows = 0, [], []
     leads = nick_qvc_leads()
+    try:
+        nrep = add_replacements(a.dry_run)
+        if nrep:
+            C.log("right ASINs added for pairs the check called wrong:", nrep)
+    except Exception as e:  # noqa: BLE001
+        C.log("replacements failed:", repr(e)[:200])
     for b in brands:
         rd = reads.get("brand:" + b["slug"])
         if not rd or not rd["data"].get("items"):
@@ -547,6 +665,21 @@ def main():
         rows, r = build_brand(b, prods, sh)
         nx = expand_multiples(b, prods, rows, sh)
         nl = add_lead_pairs(b, prods, rows, leads, sh)
+        for x in rows:   # size outside 3.5% after duo copies and leads: the check decides, except on multi-unit items
+            ex_ = x.get("extra") or {}
+            if not x.get("active", True) or str(x.get("match_reason") or "").startswith("Nick lead") or ex_.get("bundle"):
+                continue
+            so_ = QM.size_off((x.get("sephora_name") or "") + " ; " + PAGE_TEXT.get(x["product_id"].split(":", 1)[1], ""),
+                              x.get("amazon_title"), ex_.get("pack_qty") or 1)
+            if not so_:
+                continue
+            if (ex_.get("qvc_units") or 1) > 1 or (ex_.get("pack_qty") or 1) > 1:
+                # a duo's unit share or an Amazon pack needs the unit sizes to agree (Westmore 3.4 oz Duo vs 7 oz)
+                x["active"] = False
+                ex_["qvc_gate"] = f"{so_} on a multi-unit item (the unit share only works for the same unit size)"
+            else:
+                x["confidence"] = "medium" if x.get("confidence") == "high" else x.get("confidence")
+                ex_["check_why"] = list(dict.fromkeys(list(ex_.get("check_why") or []) + [so_]))
         ns = share_sets(rows, b["name"])
         for x in rows:
             if (x.get("extra") or {}).get("set_split"):

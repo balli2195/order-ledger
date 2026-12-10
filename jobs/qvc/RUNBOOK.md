@@ -82,3 +82,16 @@ useless if we don't even know a pair match."
   answers same / different / unsure. `qvc_check.py apply` writes extra.photo_check {call, why, at, images}; the candidate
   note starts with "Photo check: same (date): why".
 - Product pages of queued pairs without photos go first in reader/qvc_todo.
+
+## Sephora matching principles apply to QVC (Lead DB, Dec 9, 2026)
+jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the rules for every store. On the QVC gate:
+- One differing line word (Detailer, Microfine, Tinted, Pearl, Lite, Max ...) sends the pair to the check (medium,
+  extra.check_why); two words, or one plus another product type, or one plus a size difference, block.
+- Size within 3.5% passes; outside it the check decides (reformulation, one-size product), except when QVC sells the
+  Amazon size as its own item (sold_sizes) or the item is a duo / Amazon pack (unit share needs the same unit size).
+  Mini / travel / trial on one side still blocks unless both sizes agree.
+- An Amazon set of QVC singles is a bundle (extra.bundle, priced one of each, S&H each); a piece QVC doesn't sell = no lead.
+- Versions match (new / improved / reformulated / packaging words ignored; SPF ignored). Refill vs jar blocks.
+- The check reads the SP-API listing data, all photos, the live page (curl, else Chrome) and searches the web when signals
+  conflict; it records principle, evidence and sources. "different" may name correct_asin: Hub doc
+  qvc_jobs/replacements, added by the next qvc_build.py run with its own check.

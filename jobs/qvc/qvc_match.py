@@ -130,7 +130,20 @@ def amazon_set(title):
     return None
 
 
-def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None, pack_qty=1, lead=False):
+def size_off(qtext, atext, pack_qty=1):
+    """Size check: False = both sides state a size and they agree within 3.5% (pack count counts like size);
+    a reason string = they disagree; None = a side has no size."""
+    qs, as_ = sizes(qtext), sizes(atext)
+    for k in ("oz", "g"):
+        if qs[k] and len(as_[k]) == 1:
+            want = as_[k][0] / max(int(pack_qty or 1), 1)
+            if any(abs(v - x) / max(v, x) <= 0.035 for x in qs[k] for v in (want, as_[k][0])):
+                return False
+            return f"size differs: QVC {', '.join(f'{x:.2f}' for x in qs[k])} {k}, Amazon {as_[k][0]:.2f} {k}" + (f" (pack of {pack_qty})" if (pack_qty or 1) > 1 else "")
+    return None
+
+
+def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None, pack_qty=1, lead=False, sold_sizes=None):
     """None = the pair passes; else the reason it's another product. lead=True (Nick's own QVC lead): only the hard
     size rule applies when the product page contents are known (Nick bought it; the lead decides the match)."""
     q, a = qvc_name or "", amazon_title or ""
@@ -187,29 +200,38 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             return f"collab edition (x {cm.group(1)}) not named on QVC"
         # soft line words are fine alone, but a soft word plus another product noun, or two soft words, is another product
         # (Pro Balm vs Primer, POREfectly Hydrated vs Porefessional)
-        soft = [v for v in sorted(VARIANT | {"hydrated", "hydrating"}) if (v in set(words(q))) != (v in set(words(a)))]
+        # MATCHING_PRINCIPLES.md (Nick, Nov 20): one difference can still be the same product (the check decides);
+        # several together make it another product. Pearl / Lite / Max count like the other line words.
+        soft = [v for v in sorted(VARIANT | HARD_VARIANT | {"hydrated", "hydrating"}) if (v in set(words(q))) != (v in set(words(a)))]
         if soft and ((tq and ta - tq) or len(soft) >= 2):   # tq empty: no QVC type to differ from (Algenist leads)
             return f"line word{'s' if len(soft) > 1 else ''} {'/'.join(soft)} on one side" + (f" with another product type ({'/'.join(sorted(ta - tq))})" if ta - tq else "")
-        hv = [v for v in sorted(HARD_VARIANT) if (v in set(words(q))) != (v in set(words(a)))]
-        if hv:
-            return f"'{hv[0]}' on one side only (another product line)"
+        # a refill is a refill; "refillable" describes the jar (MATCHING_PRINCIPLES.md)
+        if bool(re.search(r"\brefill\b", q, re.I)) != bool(re.search(r"\brefill\b", a, re.I)):
+            return "refill on one side only"
         st = amazon_set(a)
         if st and not qvc_mixed:
             return f"Amazon listing is a set ({st}); the QVC item is one product"
         if (not tq or not ta) and confidence != "high":
             return "no product type on one side and the match isn't high confidence"
     qs, as_ = sizes(q + " ; " + qc), sizes(a)
-    for k in ("oz", "g"):
-        if qs[k] and len(as_[k]) == 1:
-            want = as_[k][0] / max(int(pack_qty or 1), 1)
-            if not any(abs(v - x) / max(v, x) <= 0.035 for x in qs[k] for v in (want, as_[k][0])):
-                return f"size differs: QVC {', '.join(f'{x:.2f}' for x in qs[k])} {k}, Amazon {as_[k][0]:.2f} {k}" + (f" (pack of {pack_qty})" if (pack_qty or 1) > 1 else "")
-    # mini / trial / travel / deluxe on one side only: a block unless both sizes are stated and agree (round 4 review:
-    # They're Real Mini -> full 0.3 oz). Nick's leads bypass the gate (10 of his 329 QVC pairs differ on "mini").
+    # mini / trial / travel / deluxe on one side only: a block unless both sizes are stated and agree ("a Mini page never
+    # matches a full-size listing"). Nick's leads bypass the gate (10 of his 329 QVC pairs differ on "mini").
     if not lead and bool(SMALL.search(q)) != bool(SMALL.search(a)):
-        unit = "oz" if as_["oz"] else "g" if as_["g"] else None
-        if not (unit and qs[unit]):
+        if size_off(q + " ; " + qc, a, pack_qty) is not False:
             return "mini / travel / trial size on one side only"
+    # a size outside 3.5% is a block only when QVC sells the Amazon size as its own item (a real second size); else the
+    # check decides (reformulations: Studio Fix 15 g -> 12 g; one-size products: 4 g vs 5 g). size_off() tells the caller.
+    so = size_off(q + " ; " + qc, a, pack_qty)
+    if so and sold_sizes:
+        for k in ("oz", "g"):
+            for x in as_[k][:1]:
+                for v in (x, x / max(int(pack_qty or 1), 1)):
+                    if any(abs(v - y) / max(v, y) <= 0.035 for y in sold_sizes.get(k, [])):
+                        return f"{so}; QVC sells the Amazon size as another item"
+    if so and not lead:
+        vc = variant_conflict(q, a)
+        if vc:   # several differences together make another product (Nick, Nov 20)
+            return f"{so} and a line word differs ({', '.join(vc)})"
     # super-size / mini on one side only isn't a block (round 3: Nick's leads pair the Super-Size Eye Duo with 0.68 oz
     # listings): variant_conflict lowers the pair, and the daily run holds it until the QVC size is read and agrees
     return None
@@ -232,7 +254,7 @@ def variant_conflict(qvc_name, amazon_title):
     """A line / variant word on one side only (Detailer, Tinted, Rich ...): not a block, it lowers the pair to medium
     so the match check decides (Lead DB review round 3: Nick's lead pairs Tinted Day Defense Duo with B0BRQPPLPC)."""
     wq, wa = set(words(qvc_name)), set(words(amazon_title))
-    out = [v for v in sorted(VARIANT) if (v in wq) != (v in wa)]
+    out = [v for v in sorted(VARIANT | HARD_VARIANT) if (v in wq) != (v in wa)]
     if bool(BIG.search(qvc_name or "")) != bool(BIG.search(amazon_title or "")):
         out.append("super-size")
     tq, ta = types_of(qvc_name), types_of(amazon_title)

@@ -157,3 +157,31 @@ def test_photo_check_amazon_images_all_slots():
         qc.urllib.request.urlopen = old
     assert got == ["https://m.media-amazon.com/images/I/7191MPbg+mL._SL1000_.jpg",
                    "https://m.media-amazon.com/images/I/71VwLjxFs2L._SL1000_.jpg"], got
+
+
+def test_principles_alignment():
+    # MATCHING_PRINCIPLES.md (Nov 20, 2026), applied to QVC (Lead DB, Dec 9, 2026)
+    g, so = QM.gate, QM.size_off
+    # 1. one line word (even Pearl / Lite / Max) goes to the check; two words, or one plus another product type, block
+    assert g("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Pencil Max", "high") is None
+    assert "max" in QM.variant_conflict("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Pencil Max")
+    assert g("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil", "high")
+    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer", "Benefit POREfessional Pro Balm Face Primer", "medium")
+    assert g("Benefit They're Real! Mascara Mini", "Benefit They're Real Mascara 0.3 oz", "high")   # mini still blocks
+    # 2. size outside 3.5% goes to the check (reformulation, one-size product) unless QVC sells that size as its own item
+    assert so("MAC Studio Fix Powder 15 g", "MAC Studio Fix Powder Plus Foundation 12 g")
+    assert g("MAC Studio Fix Powder Plus Foundation 15 g", "MAC Studio Fix Powder Plus Foundation 12 g", "high") is None
+    assert g("Josie Maran Argan Body Butter 8 oz", "Josie Maran Argan Body Butter 4 oz", "high", sold_sizes={"oz": [4.0], "g": []})
+    assert g("Dr. Denese HydroShield Face Serum 1 oz", "Dr. Denese HydroShield Ultra Face Serum 1.7 oz", "high")  # size + word
+    # 3. an Amazon set of QVC singles is a bundle; a piece QVC doesn't sell = no lead
+    prods = [{"productId": "qvc:A1", "skuId": "A1", "name": "Benefit Precisely My Brow Pencil", "qvc": {"units": (1, False)}},
+             {"productId": "qvc:A2", "skuId": "A2", "name": "Benefit 24hr Brow Setter Gel", "qvc": {"units": (1, False)}}]
+    b = qb.bundle_of("Benefit Precisely My Brow Pencil & 24hr Brow Setter Gel Set", prods, "Benefit")
+    assert b and [x["item"] for x in b] == ["A1", "A2"], b
+    assert qb.bundle_of("Benefit Precisely My Brow Pencil & Gimme Brow Volumizing Gel", prods, "Benefit") is None
+    # 4. versions match: renamed / reformulated / new packaging, and a different SPF
+    assert g("Dr. Denese SPF 40 Defense Day Cream 4 oz", "NEW Dr. Denese Defense Day Cream SPF 30 Reformulated 4 oz", "high") is None
+    # 6. refill isn't the jar; pack count counts like size
+    assert g("Josie Maran Whipped Argan Body Butter 8 oz", "Josie Maran Whipped Argan Body Butter Refill 8 oz", "high")
+    assert g("Josie Maran Whipped Argan Body Butter 8 oz", "Josie Maran Whipped Argan Body Butter Refillable Jar 8 oz", "high") is None
+    assert so("Benefit Mascara 0.3 oz", "Benefit Mascara 0.6 oz (Pack of 2)", 2) is False

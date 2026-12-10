@@ -130,11 +130,27 @@ def main():
         a0 = am[unit][0]
         if any(abs(v - x) / max(v, x) <= 0.035 for x in q[unit] for v in (a0, a0 / pq)):
             return None
+        if any(str(w).startswith("size differs") for w in (r.get("extra") or {}).get("check_why") or []) \
+                or (r.get("extra") or {}).get("bundle"):
+            return None   # one difference: the check decides (reformulated / one-size products; MATCHING_PRINCIPLES.md)
         return f"size differs: QVC {', '.join(f'{x:.2f}' for x in q[unit])} {unit}, Amazon {a0:.2f} {unit}"
 
     def qvc_price(r, sh_default=None, skip_size=False):
         """(cost, full, label, item) for one Amazon unit, or (None, why). sh_default prices a pair whose S&H isn't read
         (0 = the best case, to tell whether its product page is worth reading)."""
+        bun = (r.get("extra") or {}).get("bundle")
+        if bun:   # an Amazon set of QVC singles: one of each, prices (and each item's S&H) added (MATCHING_PRINCIPLES.md)
+            tot = [0.0, 0.0]
+            labs = []
+            for b_ in bun:
+                rr = {**r, "product_id": "qvc:" + b_["item"], "extra": {}}
+                pp, why_ = qvc_price(rr, sh_default, skip_size=True)
+                if not pp:
+                    return None, f"bundle piece {b_['item']}: {why_}"
+                tot[0] += pp[0]; tot[1] += pp[1]
+                labs.append(f"{b_['name'][:40]} ({pp[2]})")
+            item = r["product_id"].split(":", 1)[1]
+            return (round(tot[0], 2), round(tot[1], 2), "bundle, one of each: " + "; ".join(labs), item), None
         item = r["product_id"].split(":", 1)[1]
         it = today_px.get(item)
         if not it or not it.get("price"):
