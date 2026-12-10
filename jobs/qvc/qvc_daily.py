@@ -290,9 +290,13 @@ def main():
         problems.append(f"feedback read failed: {e!r}")
 
     def checked(r):
-        ex = r.get("extra") or {}
-        return (r.get("match_ok") is True or ex.get("verified") or ex.get("screened")
-                or str(r.get("match_reason") or "").startswith("Nick lead"))
+        # photo check gate (Nick, Dec 9, 2026): only Nick's own OK or a photo check that says "same" lets a pair post;
+        # no exception for high confidence, his lead pairs or the older title-only screen
+        return r.get("match_ok") is True or ((r.get("extra") or {}).get("photo_check") or {}).get("call") == "same"
+
+    def photo_fail(r):
+        pc = (r.get("extra") or {}).get("photo_check") or {}
+        return f"photo check {pc['call']}: {pc.get('why') or ''}".strip() if pc.get("call") in ("different", "unsure", "unread") else None
 
     pool, held_rank, held_check, held_check_wrong, skipped = [], [], [], [], []
     for q, r, e in passed:
@@ -304,8 +308,8 @@ def main():
         if rf:
             held_rank.append((q, r, rf))
             continue
-        if ((r.get("extra") or {}).get("qvc_check") or {}).get("call") in ("different", "unsure"):
-            held_check_wrong.append((q, r, e))   # the QVC match check said another product: Nick decides (qvc_check.py)
+        if r.get("match_ok") is not True and photo_fail(r):
+            held_check_wrong.append((q, r, e))   # the photo check said different / unsure / QVC photo unread: Nick decides
             continue
         if not checked(r):
             held_check.append((q, r, e))
@@ -366,6 +370,8 @@ def main():
             bits.insert(0, f"QVC item comes in {it['colors']} colors: pick the Amazon one")
         if sc:
             bits.append(sc)
+        pc = (r.get("extra") or {}).get("photo_check") or {}
+        bits.insert(0, f"Photo check: same ({pc.get('at')}): {pc.get('why')}" if pc.get("call") == "same" else "Matched by Nick")
         row = {"asin": r["asin"], "product_id": r["product_id"], "found_on": day.isoformat(),
                "reason": "sale" if it.get("was") else "price_watch", "cost": e["cost"], "price_basis": e["label"][:200],
                "buybox": A["buybox"] or A["fba_low"], "roi_now": q, "lead_score_band": band,
@@ -425,7 +431,9 @@ def main():
         e = econ(r, p)
         if e["q"] is None:
             continue
-        if gated.get(r["asin"], "open") != "open":
+        if r.get("match_ok") is not True and photo_fail(r):
+            recheck.append({"id": oc["id"], "expire": True, "why": f"{day:%b %-d}: {photo_fail(r)}"[:300]})
+        elif gated.get(r["asin"], "open") != "open":
             recheck.append({"id": oc["id"], "expire": True, "why": f"Gated on Amazon on {day:%b %-d}"})
         elif e["q"] < PREFILTER:
             recheck.append({"id": oc["id"], "expire": True,
@@ -470,8 +478,24 @@ def main():
         it = today_px.get(item)
         if it:
             reread.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
-    reread = list({x["item"]: x for x in reread}.values())
     queue = [{"asin": r["asin"], "product_id": r["product_id"], "roi": round(q, 4)} for q, r, _ in held_check]
+    for oc in open_cands:
+        r = by_key.get((oc["asin"], oc["product_id"]))
+        if r and not checked(r) and not photo_fail(r):
+            queue.append({"asin": r["asin"], "product_id": r["product_id"], "roi": oc.get("roi_now")})
+    for q, r, _ in held_check_wrong:   # "QVC photo unread": check again once the page is read
+        if (((r.get("extra") or {}).get("photo_check") or {}).get("call")) == "unread":
+            queue.append({"asin": r["asin"], "product_id": r["product_id"], "roi": round(q, 4)})
+    queue = list({(x["asin"], x["product_id"]): x for x in queue}.values())
+    # product pages without photos for queued pairs go first in tomorrow's read (one page every 15 s, stop on 418)
+    no_photo = []
+    for x in queue:
+        item = x["product_id"].split(":", 1)[1]
+        if not ((preads.get(item) or {}).get("data") or {}).get("images"):
+            it = today_px.get(item) or {}
+            no_photo.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
+    reread = list({x["item"]: x for x in no_photo + reread}.values())
+    counts["photo_unread_pages"] = len({x["item"] for x in no_photo})
     C.save_json(f"{out}/candidates.json", view)
     C.save_json(f"{out}/check_queue.json", queue)
     C.save_json(f"{out}/product_todo.json", reread)
@@ -499,7 +523,7 @@ def main():
          f"sets of different pieces without a price share {len(held['set'])}, size not confirmed {len(held['size'])}, shade not sold at QVC {len(held['shade'])} "
          f"({counts.get('size_unread', 0)} QVC size unread; {counts.get('size_worth_reading', 0)} items queued for a product read)",
          f"- ROI >= 15% after live offers and restrictions: {len(passed)} ASINs ({counts['gated_today']} gated today)",
-         f"- Not posted: rank rule {len(held_rank)}, match check not done {len(held_check)}, check says another product {len(held_check_wrong)}, decided recently {len(skipped)}",
+         f"- Not posted: rank rule {len(held_rank)}, photo check not done {len(held_check)}, photo check says different / unsure / QVC photo unread {len(held_check_wrong)}, decided recently {len(skipped)}",
          f"- Posted: {len(cands)} ({sum(1 for c in cands if c['slow_reason'])} to Slow sellers); open ones re-priced {len(recheck) - counts['recheck_expired']}, expired {counts['recheck_expired']}",
          f"- Sold out or off the brand page: {counts['gone_marked']} pairs newly marked; {counts['retired']} set inactive after {GONE_DAYS} days; {counts['back']} back on QVC and switched on",
          f"- Keepa tokens: {tokens}{' (' + kstop + ')' if kstop else ''}; product pages queued for the reader: {len(reread)} ({counts['sh_worth_reading']} unread S&H on pairs at 15%+ before S&H)", ""]

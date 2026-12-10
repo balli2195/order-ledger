@@ -46,13 +46,14 @@
         badges: [...g.querySelectorAll('.productBadge, .productPromo')].map(txt).filter(Boolean),
         carts: (social.match(/([\d,]+) in carts/) || [])[1]?.replace(/,/g, '') || null,
         colors: colors || null,
+        img: (() => { const i = g.querySelector('img'); const u = i && (i.getAttribute('data-src') || i.getAttribute('src') || ''); return /scene7/.test(u) ? u.split('?')[0] : null; })(),
       };
     }).filter((x) => x.item);
     const m = txt(d.body).match(/\d+\s*-\s*\d+\s*of\s*(\d+)/);
     return { items, total: m ? Number(m[1]) : items.length };
   }
 
-  function parseProduct(d) {
+  function parseProduct(d, item) {
     const body = txt(d.body);
     const sh = body.match(/S&H:\s*\$\s*([\d.]+)/);
     const free = /S&H:\s*Free|Free S&H/i.test(body);
@@ -67,7 +68,15 @@
       shades = [...new Set([...els].map((e) => (e.getAttribute('data-colorname') || e.getAttribute('data-color') || e.getAttribute('aria-label') || e.getAttribute('title') || txt(e) || '').trim())
         .filter((t) => t && t.length <= 40 && !/select|choose|color$/i.test(t)))].slice(0, 80);
     } catch (e) { shades = []; }
-    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000), shades,
+    // product photos for the photo check (Nick, Dec 9, 2026): every QVC image URL on the page (scene7 CDN), item's own first
+    let images = [];
+    try {
+      const html = d.documentElement.innerHTML;
+      const found = html.match(/https?:\/\/qvc\.scene7\.com\/is\/image\/QVC\/[A-Za-z0-9_\/.\-]+/g) || [];
+      const own = item ? found.filter((u) => u.toLowerCase().includes('/' + item.toLowerCase())) : [];
+      images = [...new Set((own.length ? own : found).map((u) => u.replace(/^http:/, 'https:').replace(/\.(jpg|png)$/i, '')))].slice(0, 12);
+    } catch (e) { images = []; }
+    return { sh: sh ? Number(sh[1]) : null, free_sh: free && !sh, contents, desc: desc.slice(0, 3000), shades, images,
       oos: /\b(Sold Out|Currently unavailable|Waitlist|no longer available)\b/i.test(body), blocked: !/S&H|Add to Cart|Speed Buy/i.test(body) };
   }
 
@@ -114,7 +123,7 @@
         let pbuf = {};
         for (const p of products) {
           try {
-            pbuf[p.item] = parseProduct(await page(new URL(p.url, location.origin).pathname));
+            pbuf[p.item] = parseProduct(await page(new URL(p.url, location.origin).pathname), p.item);
           } catch (e) {
             qv.errors.push(p.item + ': ' + (e.message || e)); fails++;
           }

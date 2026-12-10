@@ -4,9 +4,19 @@
   python3 -I qvc_check.py prep  <work>          cases.json: each queued pair with the QVC item (name, pieces, contents,
                                                 description from the product page read) and the Amazon listing
                                                 (title, pack); one case per pair
-  python3 -I qvc_check.py apply <work>          reads <work>/answers.json [{asin, product_id, call, why}] and records it:
-                                                call "same" -> extra.screened (the daily run then posts it);
-                                                "different" / "unsure" -> extra.qvc_check (held; listed for Nick)
+  python3 -I qvc_check.py prep  <work> --pairs ASIN:A123456,...   the same for named pairs (tests), queue or not
+  python3 -I qvc_check.py apply <work>          reads <work>/answers.json [{asin, product_id, call, why}] and records it in
+                                                extra.photo_check {call, why, at, images}: "same" -> the daily run may post
+                                                it; "different" / "unsure" -> held, listed for Nick with the why.
+                                                A case without QVC photos is recorded "unread" ("QVC photo unread") whatever
+                                                the answer says.
+
+Photo check (Nick, Dec 9, 2026: "It's important that we are very confident that a pair matches so don't be conservative
+with image checking. The ROI is useless if we don't even know a pair match."): every case carries all Amazon images (SP-API
+catalog, free) and all QVC images (from the product page read, scene7 CDN), downloaded to <work>/img, plus one contact
+sheet per side when Pillow is installed. The checker looks at every photo, reads the label text (size, mini / travel,
+shade name, set contents; SPF doesn't matter, Nick's rule) and answers "same" only when the photos agree with each other and
+with the titles; anything it can't settle is "unsure".
 
 The checker (Claude in the routine) decides per case: is one Amazon unit exactly the QVC piece (same product, size,
 shade/scent when named)? A QVC duo of the same product fills a single listing (cost is shared by the job). A super-size
@@ -15,7 +25,12 @@ Writes only those two extra fields on pairs Nick hasn't decided (match_ok null).
 """
 import json
 import os
+import re
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "sephora")]
@@ -27,9 +42,111 @@ def pair(asin, pid):
                  if x["product_id"] == pid), None)
 
 
-def prep(work):
-    os.makedirs(work, exist_ok=True)
-    q = (C.hub("GET", "/api/engine/docs/qvc_jobs/check_queue").get("data") or {}).get("items") or []
+SP = "https://sellingpartnerapi-na.amazon.com"
+_tok = {}
+
+
+def sp_token():
+    if not _tok.get("t") or _tok["exp"] < time.time() + 60:
+        body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": os.environ["SPAPI_REFRESH_TOKEN"],
+                                       "client_id": os.environ["SPAPI_CLIENT_ID"],
+                                       "client_secret": os.environ["SPAPI_CLIENT_SECRET"]}).encode()
+        d = json.loads(urllib.request.urlopen(urllib.request.Request("https://api.amazon.com/auth/o2/token", data=body),
+                                              timeout=60).read())
+        _tok.update(t=d["access_token"], exp=time.time() + int(d.get("expires_in") or 3600))
+    return _tok["t"]
+
+
+def amazon_images(asin):
+    """Every image slot of the listing (MAIN, PT01..), largest variant, as a 1000 px URL. SP-API catalog: no Keepa tokens."""
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(f"{SP}/catalog/2022-04-01/items/{asin}?marketplaceIds=ATVPDKIKX0DER&includedData=images",
+                                         headers={"x-amz-access-token": sp_token()})
+            d = json.loads(urllib.request.urlopen(req, timeout=60).read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503):
+                time.sleep(2 * (attempt + 1))
+                continue
+            return []
+    else:
+        return []
+    best = {}
+    for grp in d.get("images") or []:
+        for im in grp.get("images") or []:
+            v = im.get("variant")
+            if v and (v not in best or (im.get("width") or 0) > (best[v].get("width") or 0)):
+                best[v] = im
+    order = sorted(best, key=lambda v: (v != "MAIN", v))
+    out = []
+    for v in order:
+        m = re.search(r"/images/I/([^./]+)", best[v]["link"])
+        if m:
+            out.append(f"https://m.media-amazon.com/images/I/{m.group(1)}._SL1000_.jpg")
+    return out[:9]
+
+
+class QvcStop(Exception):
+    pass
+
+
+_last_qvc = [0.0]
+
+
+def download(url, path, qvc=False):
+    if os.path.exists(path):
+        return path
+    if qvc:   # QVC's image CDN: one image every 4 s; a block answer stops every QVC download this run (never worked around)
+        w = _last_qvc[0] + 4 - time.time()
+        if w > 0:
+            time.sleep(w)
+        _last_qvc[0] = time.time()
+    try:
+        req = urllib.request.Request(url + ("?wid=1000" if qvc else ""), headers={"User-Agent": "Mozilla/5.0"})
+        data = urllib.request.urlopen(req, timeout=60).read()
+    except urllib.error.HTTPError as e:
+        if qvc and e.code in (403, 418, 429):
+            raise QvcStop(f"QVC image HTTP {e.code}")
+        return None
+    except Exception:  # noqa: BLE001
+        return None
+    with open(path, "wb") as f:
+        f.write(data)
+    return path
+
+
+def sheet(paths, out):
+    """All photos of one side tiled on one image (Pillow optional): the checker still opens each photo to read labels."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    ims = []
+    for p in paths:
+        try:
+            im = Image.open(p).convert("RGB")
+            im.thumbnail((500, 500))
+            ims.append(im)
+        except Exception:  # noqa: BLE001
+            pass
+    if not ims:
+        return None
+    cols = min(3, len(ims))
+    rows = (len(ims) + cols - 1) // cols
+    canvas = Image.new("RGB", (cols * 500, rows * 500), "white")
+    for i, im in enumerate(ims):
+        canvas.paste(im, ((i % cols) * 500 + (500 - im.width) // 2, (i // cols) * 500 + (500 - im.height) // 2))
+    canvas.save(out, quality=85)
+    return out
+
+
+def prep(work, pairs=None):
+    os.makedirs(os.path.join(work, "img"), exist_ok=True)
+    if pairs:
+        q = [{"asin": p.split(":")[0], "product_id": "qvc:" + p.split(":")[1], "roi": None} for p in pairs]
+    else:
+        q = (C.hub("GET", "/api/engine/docs/qvc_jobs/check_queue").get("data") or {}).get("items") or []
     items = sorted({x["product_id"].split(":", 1)[1] for x in q})
     reads = {}
     for i in range(0, len(items), 50):
@@ -37,7 +154,7 @@ def prep(work):
     cases = []
     for x in q:
         r = pair(x["asin"], x["product_id"])
-        if not r or r.get("match_ok") is not None:
+        if not r or (r.get("match_ok") is not None and not pairs):
             continue
         item = x["product_id"].split(":", 1)[1]
         d = reads.get(item) or {}
@@ -46,28 +163,61 @@ def prep(work):
                       "amazon_title": r.get("amazon_title"), "amazon_pack": ex.get("pack_qty"), "amazon_size": ex.get("amazon_size"),
                       "qvc_name": r.get("sephora_name"), "qvc_url": r.get("sephora_url"), "qvc_pieces": ex.get("qvc_units"),
                       "qvc_contents": d.get("contents"), "qvc_description": (d.get("desc") or "")[:1200],
-                      "matcher": f"{r.get('confidence')}: {r.get('match_reason')}"[:300], "roi": x.get("roi")})
+                      "matcher": f"{r.get('confidence')}: {r.get('match_reason')}"[:300], "roi": x.get("roi"),
+                      "qvc_shades": d.get("shades") or [], "qvc_image_urls": d.get("images") or [],
+                      "amazon_image_urls": amazon_images(x["asin"])})
+    stop = None
+    for c in cases:
+        item = c["product_id"].split(":", 1)[1]
+        c["amazon_images"] = [p for p in (download(u, os.path.join(work, "img", f"{c['asin']}_{i + 1}.jpg"))
+                                          for i, u in enumerate(c["amazon_image_urls"])) if p]
+        c["qvc_images"] = []
+        for i, u in enumerate(c["qvc_image_urls"]):
+            if stop:
+                break
+            try:
+                p = download(u, os.path.join(work, "img", f"{item}_{i + 1}.jpg"), qvc=True)
+            except QvcStop as e:
+                stop = str(e)
+                break
+            if p:
+                c["qvc_images"].append(p)
+        c["amazon_sheet"] = sheet(c["amazon_images"], os.path.join(work, "img", f"sheet_{c['asin']}.jpg"))
+        c["qvc_sheet"] = sheet(c["qvc_images"], os.path.join(work, "img", f"sheet_{item}.jpg"))
+        c["qvc_photo_missing"] = not c["qvc_images"]
     json.dump(cases, open(os.path.join(work, "cases.json"), "w"), indent=1)
-    print(len(cases), "cases ->", os.path.join(work, "cases.json"))
+    print(len(cases), "cases ->", os.path.join(work, "cases.json"), "| without QVC photos:",
+          sum(1 for c in cases if c["qvc_photo_missing"]), "| without Amazon photos:", sum(1 for c in cases if not c["amazon_images"]),
+          ("| QVC image downloads stopped: " + stop) if stop else "")
 
 
 def apply(work):
-    ans = json.load(open(os.path.join(work, "answers.json")))
-    up, n = [], {"same": 0, "different": 0, "unsure": 0}
-    for a in ans:
+    cases = {(c["asin"], c["product_id"]): c for c in json.load(open(os.path.join(work, "cases.json")))}
+    ans = {(a["asin"], a["product_id"]): a for a in json.load(open(os.path.join(work, "answers.json")))}
+    for k, c in cases.items():   # no QVC photo: never passed, whatever the answer
+        if c.get("qvc_photo_missing"):
+            ans[k] = {"asin": k[0], "product_id": k[1], "call": "unread", "why": "QVC photo unread"}
+    up, n = [], {"same": 0, "different": 0, "unsure": 0, "unread": 0}
+    for k, a in ans.items():
         call = a.get("call")
-        if call not in n:
+        if call not in n or k not in cases:
             continue
         r = pair(a["asin"], a["product_id"])
         if not r or r.get("match_ok") is not None:
             continue
-        rec = {"date": C.today().isoformat(), "call": call, "why": str(a.get("why") or "")[:300], "by": "qvc_check"}
+        c = cases[k]
+        rec = {"call": call, "why": str(a.get("why") or "")[:400], "at": C.today().isoformat(), "by": "qvc_check",
+               "images": {"amazon": c.get("amazon_image_urls") or [], "qvc": [u for u, _ in zip(c.get("qvc_image_urls") or [], c.get("qvc_images") or [])]}}
         ex = dict(r.get("extra") or {})
+        ex["photo_check"] = rec
         if call == "same":
-            ex["screened"] = rec
+            ex["screened"] = {k_: rec[k_] for k_ in ("call", "why", "by")} | {"date": rec["at"]}
             ex.pop("qvc_check", None)
+        elif call in ("different", "unsure"):
+            ex["qvc_check"] = {k_: rec[k_] for k_ in ("call", "why", "by")} | {"date": rec["at"]}
+            ex.pop("screened", None)
         else:
-            ex["qvc_check"] = rec
+            ex.pop("screened", None)
         up.append({"asin": r["asin"], "product_id": r["product_id"], "active": r["active"], "extra": ex})
         n[call] += 1
     if up:
@@ -77,4 +227,9 @@ def apply(work):
 
 if __name__ == "__main__":
     C.need_env("ENGINE_KEY")
-    {"prep": prep, "apply": apply}[sys.argv[1]](sys.argv[2])
+    if sys.argv[1] == "prep":
+        prs = sys.argv[sys.argv.index("--pairs") + 1].split(",") if "--pairs" in sys.argv else None
+        C.need_env("SPAPI_CLIENT_ID", "SPAPI_CLIENT_SECRET", "SPAPI_REFRESH_TOKEN")
+        prep(sys.argv[2], prs)
+    else:
+        apply(sys.argv[2])

@@ -68,3 +68,17 @@ need to include that one too."
 - A tool-only listing (brush) is fine for a QVC set that names that tool; it's wrong for the cosmetic alone.
 - Suggestions show every piece as https://www.amazon.com/dp/<ASIN> with its Buy Box (one suggestion per piece ASIN,
   same set ROI). Nick's lead pairs keep the qvc_share from his cost.
+
+## Photo check before posting (Nick, Dec 9, 2026)
+"It's important that we are very confident that a pair matches so don't be conservative with image checking. The ROI is
+useless if we don't even know a pair match."
+- A QVC pair is posted only when `extra.photo_check.call == "same"` (or Nick set match_ok). No exception for high
+  confidence, lead pairs or the older title-only screen. Different / unsure / "QVC photo unread" are held and listed.
+  Open suggestions whose photo check fails are expired by the daily run.
+- Photos: Amazon = every image slot from the SP-API catalog (free, 1000 px). QVC = every scene7 image URL on the product
+  page (qvc_reader.js `images`, kept by the Hub upload since this change), downloaded by `qvc_check.py prep` one every 4 s;
+  a 403/418/429 stops all QVC downloads for the run.
+- The routine's Claude opens every photo, reads the labels (size, mini/travel, shade, set contents; SPF doesn't matter) and
+  answers same / different / unsure. `qvc_check.py apply` writes extra.photo_check {call, why, at, images}; the candidate
+  note starts with "Photo check: same (date): why".
+- Product pages of queued pairs without photos go first in reader/qvc_todo.

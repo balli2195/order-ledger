@@ -1451,6 +1451,8 @@ def _qvc_item(v: dict) -> dict | None:
     out["badges"] = [_txt(b, 60) for b in (v.get("badges") or [])[:6] if b]
     out["carts"] = int(v["carts"]) if str(v.get("carts") or "").isdigit() else None
     out["colors"] = int(v["colors"]) if str(v.get("colors") or "").isdigit() else None
+    img = _txt(v.get("img"), 300)
+    out["img"] = img if img and img.startswith("https://qvc.scene7.com/") else None
     return out
 
 
@@ -1487,6 +1489,9 @@ async def upload_qvc_pages(token: str | None, body: dict) -> dict:
                 d = {"sh": _dec(v.get("sh"), "sh", 2), "free_sh": bool(v.get("free_sh")),
                      "contents": [_txt(x, 200) for x in (v.get("contents") or [])[:20] if x],
                      "desc": _txt(v.get("desc"), 3000), "colors": [_txt(x, 60) for x in (v.get("colors") or [])[:80] if x],
+                     "shades": [_txt(x, 60) for x in (v.get("shades") or [])[:80] if x],
+                     "images": [u for u in (_txt(x, 300) for x in (v.get("images") or [])[:12] if x)
+                                if u and u.startswith("https://qvc.scene7.com/")],
                      "oos": bool(v.get("oos")), "blocked": bool(v.get("blocked"))}
                 d["sh"] = float(d["sh"]) if d["sh"] is not None else None
                 await conn.execute("INSERT INTO store_pages (store, product_id, data, read_at) VALUES ('QVC', %s, %s, now()) "

@@ -136,3 +136,24 @@ def test_round5_review():
 def test_essence_is_its_own_product():
     assert QM.gate("Algenist GENIUS Liquid Collagen", "Algenist GENIUS Liquid Collagen Essence", "high")
     assert QM.gate("Algenist GENIUS Liquid Collagen", "Algenist GENIUS Liquid Collagen Serum - Firming and Hydrating Face Serum with Collagen + Vitamin E (30ml)", "high") is None
+
+
+def test_photo_check_amazon_images_all_slots():
+    # Nick, Dec 9, 2026: every Amazon image, largest variant per slot, MAIN first, as a 1000 px URL
+    import importlib.util, io, json as _j, os as _o
+    spec = importlib.util.spec_from_file_location("qvc_check", _o.path.join(_o.path.dirname(__file__), "..", "jobs", "qvc", "qvc_check.py"))
+    qc = importlib.util.module_from_spec(spec); spec.loader.exec_module(qc)
+    body = {"images": [{"images": [
+        {"variant": "PT01", "link": "https://m.media-amazon.com/images/I/51pe7Y8q7rL.jpg", "width": 500},
+        {"variant": "PT01", "link": "https://m.media-amazon.com/images/I/71VwLjxFs2L.jpg", "width": 2000},
+        {"variant": "MAIN", "link": "https://m.media-amazon.com/images/I/7191MPbg+mL.jpg", "width": 2000},
+        {"variant": "MAIN", "link": "https://m.media-amazon.com/images/I/415vlfisiaL._SL75_.jpg", "width": 75}]}]}
+    qc.sp_token = lambda: "t"
+    old = qc.urllib.request.urlopen
+    qc.urllib.request.urlopen = lambda *a, **k: io.BytesIO(_j.dumps(body).encode())
+    try:
+        got = qc.amazon_images("B0FX6TQSQ3")
+    finally:
+        qc.urllib.request.urlopen = old
+    assert got == ["https://m.media-amazon.com/images/I/7191MPbg+mL._SL1000_.jpg",
+                   "https://m.media-amazon.com/images/I/71VwLjxFs2L._SL1000_.jpg"], got
