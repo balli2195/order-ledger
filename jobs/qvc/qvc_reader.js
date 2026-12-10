@@ -58,7 +58,10 @@
     const sh = body.match(/S&H:\s*\$\s*([\d.]+)/);
     const free = /S&H:\s*Free|Free S&H/i.test(body);
     // description: the page's text between "Description" and "Print this Page", else the description block itself
-    let desc = (body.match(/Description\s+(.*?)\s+Print this Page/) || [])[1] || '';
+    // live page, Dec 9, 2026: the description sits in [data-testid="long-description-accordion-content"]
+    let desc = txt(d.querySelector('[data-testid="long-description-accordion-content"]'))
+      || txt(d.querySelector('[data-testid="product-description"]')).replace(/^Description\s*/, '')
+      || (body.match(/Description\s+(.*?)\s+Print this Page/) || [])[1] || '';
     if (!desc) {
       try {
         const blocks = [...d.querySelectorAll('[id*="escription"], [class*="escription"], [id*="ProductDetail"], [class*="productDetail"]')]
@@ -87,10 +90,24 @@
         swatchEls.push([name, e]);
       }
     } catch (e) { /* not read */ }
-    const shades = Object.keys(shade_stock).slice(0, 80);
-    // shade photos: QVC names a shade's image <item>_<code>.10x (A734795: _848 Natural, _849 Rich). Map each code to the
-    // shade whose swatch holds it, else to the shade name nearest that code in the page source. {code: shade}
+    // live page, Dec 9, 2026: <button data-testid="color-selector-849" data-link-name="Rich"> (849 = the shade photo code)
     const shade_images = {};
+    try {
+      for (const e of d.querySelectorAll('[data-testid^="color-selector-"]')) {
+        const code = (e.getAttribute('data-testid').match(/color-selector-(\d{2,5})/) || [])[1];
+        const name = (e.getAttribute('data-link-name') || '').trim();
+        if (!name || name.length > 50) continue;
+        if (!(name in shade_stock)) {
+          const lab = (e.getAttribute('aria-label') || '').replace(/\s+/g, ' ');
+          const m = lab.match(STOCK);
+          shade_stock[name] = m ? m[2] : (/sold out|unavailable/i.test(lab + ' ' + e.className) ? 'Sold Out' : null);
+        }
+        if (code) shade_images[code] = name;
+      }
+    } catch (e) { /* best effort */ }
+    const shades = Object.keys(shade_stock).slice(0, 80);
+    // shade photos: QVC names a shade's image <item>_<code>.10x (A734795: _849 Rich). Codes not set from the
+    // color-selector buttons: the swatch that holds the image, else the shade name nearest that code. {code: shade}
     try {
       for (const [name, e] of swatchEls) {
         const m = e.outerHTML.slice(0, 3000).match(/_(\d{2,5})\.1\d\d/);   // the swatch's own image only

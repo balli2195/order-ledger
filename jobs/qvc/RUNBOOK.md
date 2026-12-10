@@ -110,3 +110,19 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
   and the posted lead's note starts with "Buy QVC shade: ...".
 - No contact sheets (Pillow isn't installed for the routine's python): the checker opens each photo.
 - Tested on a mock page only (DOMParser in a browser tab, two layouts); not yet on a live QVC page.
+
+## Two browsers read QVC (Nick, Dec 9, 2026: "Can we do some one each")
+- chrome_old_mac (old MacBook Chrome, "Lead search" profile) and builtin_this_mac (the Claude app's built-in browser on
+  the new MacBook, signed out of QVC) each read part of the list. The machines have different public IPs, so each has
+  its own QVC limit. Both run qvc_reader.js and upload to the Hub with the same scoped token.
+- `qvc_split.py` splits the day: product pages to `products_on`, brands shared by page count, oldest-read first.
+  `--only <browser>` when the other is unavailable.
+- jobs/qvc/read_plan.json holds each browser's pace (gap_s) and page cap and which brands are read (`all_open`, or
+  `built_plus_unbuilt` with `unbuilt_per_day`). Nick's plans: 1 = built_plus_unbuilt, 20 a day, 60 s; 2 = the same
+  at 15 s; 3 = all_open at 60 s. Until he picks: all_open, 15 s, 150 pages per browser.
+- A 418 stops only the browser that got it; the run status names the browser.
+- Live page check (built-in browser, Dec 9, 9:40 PM, A734795, 2 fetches, nothing uploaded): S&H $3.50; swatches are
+  <button data-testid="color-selector-849" data-link-name="Rich">; only Rich is offered (Natural's photo _848 is still
+  on the page); the description is in [data-testid="long-description-accordion-content"]. The reader uses those first.
+- Not yet checked: whether a scheduled run can open the built-in browser without someone at the Mac. If it can't, the
+  routine records it and reads everything in Chrome.
