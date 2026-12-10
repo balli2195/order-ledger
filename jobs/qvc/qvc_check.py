@@ -21,7 +21,7 @@ Photo check (Nick, Dec 9, 2026: "It's important that we are very confident that 
 with image checking. The ROI is useless if we don't even know a pair match."): every case carries all Amazon images (SP-API
 catalog, free) and all QVC images (from the product page read, scene7 CDN), downloaded to <work>/img, plus one contact
 sheet per side when Pillow is installed. The checker looks at every photo, reads the label text (size, mini / travel,
-shade name, set contents; SPF doesn't matter, Nick's rule) and answers "same" only when the photos agree with each other and
+shade name, set contents; a different SPF is checked: same line in another version = same, sibling = different) and answers "same" only when the photos agree with each other and
 with the titles; anything it can't settle is "unsure".
 
 The checker (Claude in the routine) decides per case: is one Amazon unit exactly the QVC piece (same product, size,

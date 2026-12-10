@@ -78,7 +78,7 @@ useless if we don't even know a pair match."
 - Photos: Amazon = every image slot from the SP-API catalog (free, 1000 px). QVC = every scene7 image URL on the product
   page (qvc_reader.js `images`, kept by the Hub upload since this change), downloaded by `qvc_check.py prep` one every 4 s;
   a 403/418/429 stops all QVC downloads for the run.
-- The routine's Claude opens every photo, reads the labels (size, mini/travel, shade, set contents; SPF doesn't matter) and
+- The routine's Claude opens every photo, reads the labels (size, mini/travel, shade, set contents; a different SPF is checked: same line in another version = same, a sibling product = different) and
   answers same / different / unsure. `qvc_check.py apply` writes extra.photo_check {call, why, at, images}; the candidate
   note starts with "Photo check: same (date): why".
 - Product pages of queued pairs without photos go first in reader/qvc_todo.
