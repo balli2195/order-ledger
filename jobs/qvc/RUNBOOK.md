@@ -91,7 +91,11 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
   Amazon size as its own item (sold_sizes) or the item is a duo / Amazon pack (unit share needs the same unit size).
   Mini / travel / trial on one side still blocks unless both sizes agree.
 - An Amazon set of QVC singles is a bundle (extra.bundle, priced one of each, S&H each); a piece QVC doesn't sell = no lead.
-- Versions match (new / improved / reformulated / packaging words ignored; SPF ignored). Refill vs jar blocks.
+- Versions match (new / improved / reformulated / packaging words ignored). SPF stays out of the gate, but the check
+  confirms a different SPF is the same line in another version (same name, format, size), not a sibling product
+  (Nick, Dec 9: "sometimes a new variation of a product has a different spf and there is only the older one on amazon";
+  Vacation Classic Face Lotion SPF 45 is not Classic Lotion SPF 30); sibling = different, can't tell = unsure.
+  Refill vs jar blocks.
 - The check reads the SP-API listing data, all photos, the live page (curl, else Chrome) and searches the web when signals
   conflict; it records principle, evidence and sources. "different" may name correct_asin: Hub doc
   qvc_jobs/replacements, added by the next qvc_build.py run with its own check.

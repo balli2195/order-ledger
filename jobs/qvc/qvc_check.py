@@ -13,7 +13,8 @@
 
 Each case also carries the live Amazon page (verify_prompt.md): title, selected variation, bullets, model / part number,
 Product details rows. Evidence order (MATCHING_PRINCIPLES.md): model number = QVC item number, printed packaging, the
-brand's page (web search), the Amazon page, the title, Keepa. The UPC is only a clue. Answers may add principle, evidence,
+brand's page (web search), the Amazon page, the title, Keepa. The UPC is only a clue. A different SPF is checked, not
+skipped: same line in another version = same; a sibling product with another SPF = different; can't tell = unsure. Answers may add principle, evidence,
 sources [urls] and, for "different", correct_asin (the right listing for that QVC item, if found).
 
 Photo check (Nick, Dec 9, 2026: "It's important that we are very confident that a pair matches so don't be conservative
