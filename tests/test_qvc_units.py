@@ -61,7 +61,8 @@ def test_gate_catches_review_cases():
     g = QM.gate
     assert g("Josie Maran Mega-Size 24oz Argan Sugar Balm Body Scrub", "Josie Maran Whipped Argan Oil Body Butter 8 oz", "high")
     assert g("Westmore Beauty Body Coverage Perfector", "Westmore Beauty Face Coverage Perfector", "high")
-    assert g("Dr. Denese HydroShield Face Serum 1 oz", "Dr. Denese HydroShield Ultra Face Serum 1.7 oz", "high")
+    # Nick, Dec 10, 2026: a title size plus a one-side word goes to the photo check, not a block
+    assert g("Dr. Denese HydroShield Face Serum 1 oz", "Dr. Denese HydroShield Ultra Face Serum 1.7 oz", "high") is None
     assert g("Benefit They're Real! Mascara Mini", "Benefit They're Real Mascara Full Size and Mini", "high")
     assert g("Benefit Porefessional Primer Duo", "Benefit Prime & Set Pore Pack Primer Set", "high")
     assert g("Algenist GENIUS Liquid Collagen", "Algenist GENIUS Liquid Collagen Lip Serum", "high")
@@ -125,11 +126,13 @@ def test_round5_review():
     assert g("Benefit Cosmetics Roller Lash Curling & Lifting Mini", "Benefit Roller Lash Curling Mascara 0.3 oz", "high")
     assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer Mini", "Benefit POREfessional Primer Standard Size 0.75 oz", "high")
     assert g("Benefit Cosmetics They're Real! Mascara Mini", "Benefit They're Real Mascara", "high")
-    assert g("Benefit Cosmetics BADgal BANG! Volumizing Mascara Duo", "Benefit BADgal BANG Mascara Mini 0.14 oz", "high")
-    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer", "Benefit Cosmetics POREfessional Pro Balm Face Primer Pore Minimizer .75 oz", "medium")
-    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer Duo", "BENEFIT POREfectly Hydrated - Porefessional Hydrating & smoothing pore primer duo", "medium")
-    assert g("Dr. Denese - SPF 40 Tinted Defense Day Cream", "Dr. Denese Advanced SPF 30 Defense Day Cream | 2oz", "medium")
-    assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Women's x LoveShackFancy Forget The Filler Lip Plumping Gloss, Happy Thoughts", "high")
+    # Nick, Dec 10, 2026: an Amazon mini under a bigger QVC item, one-side words and collab editions aren't blocks
+    assert g("Benefit Cosmetics BADgal BANG! Volumizing Mascara Duo", "Benefit BADgal BANG Mascara Mini 0.14 oz", "high") is None
+    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer Duo", "BENEFIT POREfectly Hydrated - Porefessional Hydrating & smoothing pore primer duo", "medium") is None
+    assert g("Dr. Denese - SPF 40 Tinted Defense Day Cream", "Dr. Denese Advanced SPF 30 Defense Day Cream | 2oz", "medium") is None
+    a = "Lawless Women's x LoveShackFancy Forget The Filler Lip Plumping Gloss, Happy Thoughts"
+    assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", a, "high") is None
+    assert QM.special_edition(a, "Lawless Beauty Forget The Filler Lip Plumping Gloss") == "x LoveShackFancy"
     assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss", "Lawless Forget the Filler Lip Plumping Line Smoothing Gloss - Glazed", "high") is None
 
 
@@ -162,17 +165,17 @@ def test_photo_check_amazon_images_all_slots():
 def test_principles_alignment():
     # MATCHING_PRINCIPLES.md (Nov 20, 2026), applied to QVC (Lead DB, Dec 9, 2026)
     g, so = QM.gate, QM.size_off
-    # 1. one line word (even Pearl / Lite / Max) goes to the check; two words, or one plus another product type, block
+    # 1. a word on one side only goes to the check, never a block (Nick, Dec 10, 2026)
     assert g("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Pencil Max", "high") is None
     assert "max" in QM.variant_conflict("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Pencil Max")
-    assert g("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil", "high")
-    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer", "Benefit POREfessional Pro Balm Face Primer", "medium")
+    assert g("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil", "high") is None
+    assert QM.variant_conflict("Benefit Precisely My Brow Pencil", "Benefit Precisely My Brow Detailer Microfine Pencil")
     assert g("Benefit They're Real! Mascara Mini", "Benefit They're Real Mascara 0.3 oz", "high")   # mini still blocks
     # 2. size outside 3.5% goes to the check (reformulation, one-size product) unless QVC sells that size as its own item
     assert so("MAC Studio Fix Powder 15 g", "MAC Studio Fix Powder Plus Foundation 12 g")
     assert g("MAC Studio Fix Powder Plus Foundation 15 g", "MAC Studio Fix Powder Plus Foundation 12 g", "high") is None
     assert g("Josie Maran Argan Body Butter 8 oz", "Josie Maran Argan Body Butter 4 oz", "high", sold_sizes={"oz": [4.0], "g": []})
-    assert g("Dr. Denese HydroShield Face Serum 1 oz", "Dr. Denese HydroShield Ultra Face Serum 1.7 oz", "high")  # size + word
+    assert g("Dr. Denese HydroShield Face Serum 1 oz", "Dr. Denese HydroShield Ultra Face Serum 1.7 oz", "high") is None  # size + word: check
     # 3. an Amazon set of QVC singles is a bundle; a piece QVC doesn't sell = no lead
     prods = [{"productId": "qvc:A1", "skuId": "A1", "name": "Benefit Precisely My Brow Pencil", "qvc": {"units": (1, False)}},
              {"productId": "qvc:A2", "skuId": "A2", "name": "Benefit 24hr Brow Setter Gel", "qvc": {"units": (1, False)}}]
@@ -210,4 +213,33 @@ def test_includes_first_for_size_and_mini():
     why = QM.gate("Mini Miracle Night Cream", "Brand Mini Miracle Night Cream 1.7 oz", "high", False, ["1.7-oz Mini Miracle Night Cream"])
     assert not (why or "").startswith("mini"), why
     why = QM.gate("Miracle Night Cream Kit", "Brand Miracle Night Cream 1.7 oz", "high", False, ["0.5-oz Miracle Night Cream (travel size)"])
-    assert why and why.startswith("mini"), why
+    assert why and "mini" in why, why
+
+
+def test_block_review_dec10():
+    """Nick's review of 22 blocked QVC pairs (Dec 10, 2026): 12 wrong blocks, 10 right."""
+    g = QM.gate
+    # free gift in the Amazon title
+    assert g("Lawless Beauty Forget The Filler Lip Plumping Gloss",
+             "Lawless Women's Queen Size Forget The Filler Lip Plumper Line Gloss With Mini Mascara Gift", "low") is None
+    # a bag is a free extra, not a piece; "Sheer" goes to the check
+    assert qb.units_of("Benefit Cosmetics Juice Stick Dewy Sheer Gel Blush & Bag Set") == (1, False)
+    assert g("Benefit Cosmetics Juice Stick Dewy Sheer Gel Blush & Bag Set",
+             "BENEFIT Juice Stick Dewy Gel Blush #Crystah (Strawberry Pink), 0.28 Ounce / 8 g", "low") is None
+    # '&' between product words isn't a set (WEN cowash); '+' is
+    assert QM.amazon_set("WEN 319 by Chaz Dean Daily Cleansing Treatment - Cleansing Conditioner for Hair, Shampoo & Conditioner Cowash, 32 oz") is None
+    assert QM.amazon_set("Serious Skincare INSTA-TOX Wrinkle Smoothing Serum + Face Makeup Primer Set")
+    # title size never blocks (Glycolic Cleanser: title 32 oz, label 12 fl oz)
+    assert g("SERIOUS SKINCARE Super-Size Glycolic Cleanser 12oz", "Serious Skincare Glycolic Cleanser, 32 Ounce", "low") is None
+    # Benetint "Rose-tinted"; Bella Spirit "Hydrating ... Shampoo Alternative"
+    assert g("Benefit Cosmetics Benetint Cheek & Lip Stain", "Benefit Bene Tint Rose-tinted Lip & Cheek Stain, 0.2 Fl Oz", "medium") is None
+    # right blocks stay
+    assert g("Benefit Cosmetics The Porefessional Pore Minimizing Primer", "Benefit Cosmetics The POREfessional Good Cleanup Foaming Cleanser 5 oz / 147 mL", "low")
+    assert g("Benefit Cosmetics 24hr Brow Setter Gel Mini", "Benefit 24-HR Brow Setter setting gel Clear 0.24 oz", "medium")
+    assert g("SERIOUS SKINCARE Insta-Tox Facial Serum", "Serious Skincare INSTA-TOX Wrinkle Smoothing Serum + Face Makeup Primer Set", "medium")
+    # better pair: a smaller listing is blocked when a listing with the QVC size is paired to the same item
+    rows = [{"asin": "B00GX85PKI", "product_id": "qvc:A91087", "brand": "Dr. Denese", "active": True, "extra": {},
+             "sephora_name": "Dr. Denese Super Size HydroShield Dream Cream 3.4 oz", "amazon_title": "Dr. Denese HydroShield Dream Cream 1.7 oz"},
+            {"asin": "B07DD178TB", "product_id": "qvc:A91087", "brand": "Dr. Denese", "active": True, "extra": {},
+             "sephora_name": "Dr. Denese Super Size HydroShield Dream Cream 3.4 oz", "amazon_title": "Dr. Denese HydroShield Dream Cream 3.4 oz"}]
+    assert qb.better_pairs(rows) == 1 and not rows[0]["active"] and rows[1]["active"]

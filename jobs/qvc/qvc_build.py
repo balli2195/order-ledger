@@ -86,7 +86,7 @@ def units_of(name):
     -> (units, mixed). units = pieces in the item (1 for a single). mixed = the pieces may be different products (a set,
     'X & Y Duo', a 3pc regimen): then the price share of one piece isn't known and the pair is held until it's set
     (extra.qvc_share, or Nick marks it). A plain 'Duo' / 'Trio' / 'Twinpack' of one product is the same item n times."""
-    n = re.sub(r"\s+", " ", name or "")
+    n = QM.no_extra(re.sub(r"\s+", " ", name or ""))   # "& Bag Set": a free bag, not a piece (Nick, Dec 10, 2026)
     for rx, k in UNITS:
         m = rx.search(n)
         if m:
@@ -194,6 +194,51 @@ def keepa_for(b, budget_left):
     return "keepa", kp.state["used"] - before
 
 
+def decide(row, p, prods, brand, mixed, inc):
+    """The gate for one pair, in place: sets row active / confidence and extra qvc_gate, check_why, bundle,
+    special_edition. Used by the build and by regate_blocked (Nick's block review, Dec 10, 2026: 12 of 22 blocks were
+    wrong). Blocks only on a real other product; a word, a title size, low confidence or a set piece goes to the
+    photo check, which reads the Amazon label photos and QVC's Includes."""
+    ex = row["extra"]
+    for k in ("qvc_gate", "bundle", "special_edition", "variant_words"):
+        ex.pop(k, None)
+    sold = sold_sizes(p, prods, brand) if p else None
+    why = QM.gate(row.get("sephora_name"), row.get("amazon_title"), row.get("confidence"), bool(mixed),
+                  inc or None, ex.get("pack_qty") or 1, sold_sizes=sold)
+    if why and why.startswith("Amazon listing is a set"):
+        # an Amazon set of items QVC sells as singles is a bundle lead at the real cost (one of each, prices added);
+        # no lead if any piece isn't sold at QVC (MATCHING_PRINCIPLES.md, Sets)
+        bun = bundle_of(row.get("amazon_title"), prods, brand) if prods else None
+        if bun:
+            why = None
+            ex["bundle"] = bun
+            row["confidence"] = "medium"
+        else:
+            why = "Amazon listing is a set with a piece QVC doesn't sell on its own"
+    a_t = QM.no_gift(row.get("amazon_title"))
+    vc = QM.variant_conflict(QM.no_extra(row.get("sephora_name")), a_t)
+    so = QM.size_off(qvc_size_text(row.get("sephora_name"), inc), a_t, ex.get("pack_qty") or 1)
+    cw = list(vc) + ([so] if so else [])
+    if mixed:
+        cw.append("QVC set: this listing is one piece of it")   # split the set (Nick's rule 1, Dec 10, 2026)
+    se = QM.special_edition(a_t, row.get("sephora_name"))
+    if se:
+        ex["special_edition"] = se
+        cw.append(f"Special edition ({se}): Nick decides")
+    if row.get("confidence") == "low":
+        cw.append("low confidence")   # the photo check decides, not inactive (Nick, Dec 10, 2026)
+    if cw and not why:
+        row["confidence"] = "medium" if row.get("confidence") == "high" else row.get("confidence")
+        ex["variant_words"] = vc
+        ex["check_why"] = list(dict.fromkeys(cw))
+    else:
+        ex.pop("check_why", None)
+    row["active"] = not why
+    if why:
+        ex["qvc_gate"] = why   # kept off: never priced, posted or queued for the match check
+    return why
+
+
 def build_brand(b, prods, sh_by_item):
     import match as M
     import build as B
@@ -236,36 +281,7 @@ def build_brand(b, prods, sh_by_item):
         au = QM.amazon_units(row.get("amazon_title"))
         if au > (ex.get("pack_qty") or 1):
             ex["pack_qty"] = au   # an Amazon duo / 2-pack takes that many QVC units
-        sold = sold_sizes(p, prods, b["name"])
-        why = QM.gate(row.get("sephora_name"), row.get("amazon_title"), row.get("confidence"), bool(mixed),
-                      inc or None, ex.get("pack_qty") or 1, sold_sizes=sold)
-        if why and why.startswith("Amazon listing is a set"):
-            # an Amazon set of items QVC sells as singles is a bundle lead at the real cost (one of each, prices added);
-            # no lead if any piece isn't sold at QVC (MATCHING_PRINCIPLES.md, Sets)
-            bun = bundle_of(row.get("amazon_title"), prods, b["name"])
-            if bun:
-                why = None
-                ex["bundle"] = bun
-                row["confidence"] = "medium"
-            else:
-                why = "Amazon listing is a set with a piece QVC doesn't sell on its own"
-        vc = QM.variant_conflict(row.get("sephora_name"), row.get("amazon_title"))
-        so = QM.size_off(qvc_size_text(row.get("sephora_name"), inc), row.get("amazon_title"), ex.get("pack_qty") or 1)
-        if vc and not why and mixed:
-            why = f"QVC set of different pieces and a variant word on one side only ({', '.join(vc)})"
-        if so and vc and not why:
-            why = f"{so} and a line word differs ({', '.join(vc)}): several differences make another product"
-        cw = list(vc) + ([so] if so else [])
-        if cw and not why:
-            # one difference can still be the same product: the check decides (Nick, Nov 20)
-            row["confidence"] = "medium" if row.get("confidence") == "high" else row.get("confidence")
-            ex["variant_words"] = vc
-            ex["check_why"] = cw
-        if not why and row.get("confidence") == "low":
-            why = "low confidence (Lead DB review, Dec 9, 2026: nearly all low QVC pairs were wrong)"
-        if why:
-            row["active"] = False   # kept off: never priced, posted or queued for the match check
-            ex["qvc_gate"] = why
+        decide(row, p, prods, b["name"], bool(mixed), inc)
         requalify(row, sh or 0.0)
         rows.append(row)
     return rows, r
@@ -672,6 +688,51 @@ def requalify(row, sh):
         row["roi_now"] = row["roi_avg90"] = row["watch_price"] = None
 
 
+def _same_core(t1, t2, brand):
+    w1, w2 = core_words(t1, brand), core_words(t2, brand)
+    return bool(w1 and w2 and len(w1 & w2) / len(w1 | w2) >= 0.5)
+
+
+def better_pairs(rows):
+    """A bigger QVC item on a smaller Amazon listing can fill it, but a listing with the QVC size comes first (Nick,
+    Dec 10, 2026). When the same QVC item has an active pair whose size agrees (or a full-size pair while this listing
+    is a mini / travel size), this smaller listing is blocked and names the better pair; otherwise it stays with a
+    note. A QVC item smaller than the Amazon unit is left to the gate and the photo check."""
+    by = collections.defaultdict(list)
+    for r in rows:
+        if r.get("active", True) and not str(r.get("match_reason") or "").startswith("Nick lead"):
+            by[r["product_id"]].append(r)
+    n = 0
+    for item, rs in by.items():
+        for r in rs:
+            ex = r.get("extra") or {}
+            qt = qvc_size_text(r.get("sephora_name"), ex.get("qvc_includes"))
+            a = QM.no_gift(r.get("amazon_title"))
+            pq = ex.get("pack_qty") or 1
+            qs, as_ = QM.sizes(qt), QM.sizes(a)
+            k = "oz" if qs["oz"] and as_["oz"] else "g" if qs["g"] and as_["g"] else None
+            small_a = bool(QM.SMALL.search(a)) and not QM.SMALL.search(r.get("sephora_name") or "")
+            bigger = small_a or (k and QM.size_off(qt, a, pq) and max(qs[k]) > as_[k][0] / max(pq, 1) * 1.035)
+            if not bigger:
+                continue
+            best = None
+            for o in rs:
+                if o is r:
+                    continue
+                ot = QM.no_gift(o.get("amazon_title"))
+                if QM.size_off(qt, ot, (o.get("extra") or {}).get("pack_qty") or 1) is False or \
+                        (small_a and not QM.SMALL.search(ot) and _same_core(ot, a, r.get("brand") or "")):
+                    best = o
+                    break
+            if best:
+                r["active"] = False
+                ex["qvc_gate"] = f"a listing with the QVC size is paired ({best['asin']}): that pair is the better one"
+                n += 1
+            else:
+                ex["size_note"] = "QVC item is bigger than the Amazon unit; no same-size listing paired"
+    return n
+
+
 def recheck_contents(dry_run=False):
     """Pairs held or blocked only because the item name didn't settle what's in the item (set pieces, mini vs full, piece
     count, size) are decided again once the product page's Includes list is read (Nick, Dec 9, 2026). Updates only
@@ -725,6 +786,72 @@ def recheck_contents(dry_run=False):
     if out and not dry_run:
         C.log("contents recheck:", C.hub_upsert_catalog(out))
     return reopened, closed, len(out)
+
+
+def regate_blocked(dry_run=False, only=None):
+    """Run the current gate again on every blocked QVC pair (Nick's block review, Dec 10, 2026). Pairs blocked by a
+    gate rule are decided again from their stored names, the brand page read (sold sizes, bundles) and the Includes
+    list; a pair that now passes comes back (high becomes medium, so the photo check decides). Pairs off for other
+    reasons (not made by the latest build, listing dead, Nick's marks) are left alone. Returns ({old rule: back}, rows)."""
+    cfg = {b["name"]: b for b in json.load(open(os.path.join(HERE, "brands.json")))["brands"]}
+    cat = C.hub_catalog_store("QVC")
+    skip = re.compile(r"not made by the latest build|listing dead|Nick", re.I)
+    todo = [r for r in cat if not r.get("active", True) and (r.get("extra") or {}).get("qvc_gate")
+            and not skip.search(str(r["extra"]["qvc_gate"])) and r.get("match_ok") is not False
+            and not str(r.get("match_reason") or "").startswith("Nick lead")
+            and (only is None or (r["asin"], r["product_id"]) in only)]
+    slugs = {(cfg.get(r["brand"]) or {}).get("slug") for r in todo} - {None}
+    breads = qvc_reads(["brand:" + s for s in slugs])
+    prods_by = {}
+    for s in slugs:
+        rd = breads.get("brand:" + s)
+        if rd and rd["data"].get("items"):
+            rd["brand"] = next(n for n, b in cfg.items() if b["slug"] == s)
+            prods_by[rd["brand"]] = products_file(s, rd)
+    preads = qvc_reads(sorted({r["product_id"].split(":", 1)[1] for r in todo}))
+    back, changed = collections.Counter(), []
+    for r in todo:
+        row = {k: v for k, v in r.items()}
+        row["extra"] = dict(r.get("extra") or {})
+        old = re.sub(r"\s*[:(].*", "", row["extra"]["qvc_gate"])[:70]
+        prods = prods_by.get(r["brand"]) or []
+        p = next((x for x in prods if x["productId"] == r["product_id"]), None)
+        inc = ((preads.get(r["product_id"].split(":", 1)[1]) or {}).get("data") or {}).get("includes") or []
+        uu = (units_from_includes(inc, r["brand"]) if inc else None) or units_of(r.get("sephora_name"))
+        row["extra"]["qvc_units"] = uu[0]
+        if uu[1]:
+            row["extra"]["qvc_set"] = True
+        else:
+            row["extra"].pop("qvc_set", None)
+        if inc:
+            row["extra"]["qvc_includes"] = inc
+        decide(row, p, prods, r["brand"], uu[1], inc)
+        if row["active"]:
+            back[old] += 1
+            row["extra"]["regated"] = f"{C.today()}: was '{row['extra'].get('qvc_gate_was') or r['extra']['qvc_gate']}'"
+            row["extra"]["qvc_gate_was"] = r["extra"]["qvc_gate"]
+        changed.append(row)
+    # the better-pair rule needs every active pair of the item
+    act = collections.defaultdict(list)
+    for r in cat:
+        if r.get("active", True):
+            act[r["product_id"]].append(r)
+    for row in changed:
+        if row["active"]:
+            act[row["product_id"]].append(row)
+    for item, rs in act.items():
+        if any(x in changed for x in rs):
+            before = {id(x): x.get("active", True) for x in rs}
+            better_pairs(rs)
+            for x in rs:
+                if x in changed and before[id(x)] and not x["active"]:
+                    back[re.sub(r"\s*[:(].*", "", x["extra"]["qvc_gate_was"])[:70]] -= 1
+    out = [{"asin": x["asin"], "product_id": x["product_id"], "active": x["active"], "confidence": x.get("confidence"),
+            "extra": x["extra"]} for x in changed if x["active"] or x["extra"].get("qvc_gate") != (dict(next(
+                c for c in todo if c is not None and c["asin"] == x["asin"] and c["product_id"] == x["product_id"]).get("extra") or {})).get("qvc_gate")]
+    if out and not dry_run:
+        C.log("regate:", C.hub_upsert_catalog(out))
+    return back, out
 
 
 def main():
@@ -800,13 +927,11 @@ def main():
                               x.get("amazon_title"), ex_.get("pack_qty") or 1)
             if not so_:
                 continue
-            if (ex_.get("qvc_units") or 1) > 1 or (ex_.get("pack_qty") or 1) > 1:
-                # a duo's unit share or an Amazon pack needs the unit sizes to agree (Westmore 3.4 oz Duo vs 7 oz)
-                x["active"] = False
-                ex_["qvc_gate"] = f"{so_} on a multi-unit item (the unit share only works for the same unit size)"
-            else:
-                x["confidence"] = "medium" if x.get("confidence") == "high" else x.get("confidence")
-                ex_["check_why"] = list(dict.fromkeys(list(ex_.get("check_why") or []) + [so_]))
+            # a title size never blocks, multi-unit items too (Westmore: title 7 fl oz, label 3.4 fl oz; Nick, Dec 10):
+            # the photo check reads the Amazon label
+            x["confidence"] = "medium" if x.get("confidence") == "high" else x.get("confidence")
+            ex_["check_why"] = list(dict.fromkeys(list(ex_.get("check_why") or []) + [so_]))
+        better_pairs(rows)
         ns = share_sets(rows, b["name"])
         for x in rows:
             if (x.get("extra") or {}).get("set_split"):

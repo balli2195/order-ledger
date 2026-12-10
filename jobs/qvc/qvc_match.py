@@ -113,6 +113,23 @@ def sizes(t):
     return out
 
 
+GIFT = re.compile(r"\s*(?:[-,(]\s*)?(?:with|w/|\+|&|plus)\s+(?:a\s+|free\s+|bonus\s+)*(?:[\w.'-]+\s+){0,4}?(?:gift|freebie|bonus)\b\)?"
+                  r"|\s*[-,(]?\s*(?:free|bonus)\s+gift\b[^,)]*\)?", re.I)
+EXTRA = re.compile(r"\s*(?:&|\+|with|w/)\s+(?:a\s+)?(?:[\w-]+\s+){0,2}?(?:bag|pouch|case)(?:\s+set)?\b", re.I)
+
+
+def no_gift(title):
+    """The Amazon title without a free gift ("... With Mini Mascara Gift"): sellers add a hard-to-find extra to keep
+    other sellers off the listing; it doesn't make another product (Nick, Dec 10, 2026)."""
+    return re.sub(r"\s+", " ", GIFT.sub(" ", title or "")).strip()
+
+
+def no_extra(name):
+    """A name without a bag / pouch / case piece ("Dewy Sheer Gel Blush & Bag Set"): a free extra, not a piece
+    (Nick, Dec 10, 2026)."""
+    return re.sub(r"\s+", " ", EXTRA.sub(" ", name or "")).strip()
+
+
 def amazon_set(title):
     """Why an Amazon title reads as a set of different pieces, or None."""
     t = title or ""
@@ -121,9 +138,11 @@ def amazon_set(title):
     m = SET.search(t)
     if m and not SAME_PACK.search(t):
         return f"'{m.group(0)}'"
-    parts = [p for p in re.split(r"\s(?:&|\+|and)\s", t) if types_of(p)]
+    # only '+' joins pieces: '&' / 'and' between product words describes one product (WEN 319 "Cleansing Conditioner
+    # for Hair, Shampoo & Conditioner Cowash"; Nick, Dec 10, 2026)
+    parts = [p for p in re.split(r"\s\+\s", t) if types_of(p)]
     if len(parts) >= 2 and len({frozenset(types_of(p)) for p in parts}) >= 2:
-        return "two products joined by & / +"
+        return "two products joined by +"
     s = sizes(t)["oz"]
     if len(s) >= 2 and re.search(r"\d\s*(?:fl\.?\s*)?(?:oz|ml)\.?\s*(?:&|\+|and)\s*\d", t, re.I):
         return "two sizes joined by & / +"
@@ -146,7 +165,7 @@ def size_off(qtext, atext, pack_qty=1):
 def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None, pack_qty=1, lead=False, sold_sizes=None):
     """None = the pair passes; else the reason it's another product. lead=True (Nick's own QVC lead): only the hard
     size rule applies when the product page contents are known (Nick bought it; the lead decides the match)."""
-    q, a = qvc_name or "", amazon_title or ""
+    q, a = no_extra(qvc_name or ""), no_gift(amazon_title or "")
     if not a:
         return None if lead else "no Amazon title"
     qc = " ; ".join(contents or [])
@@ -179,6 +198,8 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
         for m in re.finditer(r"\s(?:&|\+|with|w/)\s+([A-Za-z]+)", a):
             w = m.group(1).lower()
             seg = re.split(r"[-,(|]", a[m.end() - len(m.group(1)):])[0]
+            if re.match(r"(?:[\w-]+\s+){0,2}?(bag|pouch|case)\b", seg, re.I):
+                continue   # a bag or pouch is a free extra, not a piece (Nick, Dec 10, 2026)
             if not types_of(seg) - types_of(q):   # "+ Vitamin E" is an ingredient, "& Fan" a piece (Dec 9, 2026)
                 continue
             if types_of(seg) <= types_of(a[:m.start()]):   # "Serum, Firming & Hydrating Face Serum": one product described
@@ -194,17 +215,9 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
             na = set(re.findall(rx, a, re.I))
             if nq and na and not (nq & na):
                 return f"{lab} differs: QVC {'/'.join(sorted(nq))}, Amazon {'/'.join(sorted(na))}"
-        # a collab edition ("x LoveShackFancy") on Amazon only: QVC's shade line doesn't carry it until its shade list says so
-        cm = re.search(r"\sx\s+([A-Z][A-Za-z]+)", a)
-        if cm and cm.group(1).lower() not in q.lower():
-            return f"collab edition (x {cm.group(1)}) not named on QVC"
-        # soft line words are fine alone, but a soft word plus another product noun, or two soft words, is another product
-        # (Pro Balm vs Primer, POREfectly Hydrated vs Porefessional)
-        # MATCHING_PRINCIPLES.md (Nick, Nov 20): one difference can still be the same product (the check decides);
-        # several together make it another product. Pearl / Lite / Max count like the other line words.
-        soft = [v for v in sorted(VARIANT | HARD_VARIANT | {"hydrated", "hydrating"}) if (v in set(words(q))) != (v in set(words(a)))]
-        if soft and ((tq and ta - tq) or len(soft) >= 2):   # tq empty: no QVC type to differ from (Algenist leads)
-            return f"line word{'s' if len(soft) > 1 else ''} {'/'.join(soft)} on one side" + (f" with another product type ({'/'.join(sorted(ta - tq))})" if ta - tq else "")
+        # a collab / special edition never blocks: special_edition() flags it "Nick decides". A word on one side only is
+        # judged case by case (Nick, Dec 10, 2026; MATCHING_PRINCIPLES.md 3): photos, then a search for both versions on
+        # the brand site. Never blocked on the word: variant_conflict sends it to the check.
         # a refill is a refill; "refillable" describes the jar (MATCHING_PRINCIPLES.md)
         if bool(re.search(r"\brefill\b", q, re.I)) != bool(re.search(r"\brefill\b", a, re.I)):
             return "refill on one side only"
@@ -219,9 +232,11 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
     qs, as_ = sizes(qz), sizes(a)
     # mini / trial / travel / deluxe on one side only: a block unless both sizes are stated and agree ("a Mini page never
     # matches a full-size listing"). Nick's leads bypass the gate (10 of his 329 QVC pairs differ on "mini").
-    if not lead and bool(SMALL.search(qc if contents else q)) != bool(SMALL.search(a)):
+    # a bigger QVC item on a smaller Amazon listing can fill it (Nick, Dec 10, 2026); a QVC mini never fills a
+    # full-size listing. Amazon mini vs QVC full: the build blocks it only when a full-size listing is paired too.
+    if not lead and SMALL.search(qc if contents else q) and not SMALL.search(a):
         if size_off(qz, a, pack_qty) is not False:
-            return "mini / travel / trial size on one side only"
+            return "QVC mini / travel / trial size on a full-size listing"
     # a size outside 3.5% is a block only when QVC sells the Amazon size as its own item (a real second size); else the
     # check decides (reformulations: Studio Fix 15 g -> 12 g; one-size products: 4 g vs 5 g). size_off() tells the caller.
     so = size_off(qz, a, pack_qty)
@@ -231,12 +246,22 @@ def gate(qvc_name, amazon_title, confidence=None, qvc_mixed=False, contents=None
                 for v in (x, x / max(int(pack_qty or 1), 1)):
                     if any(abs(v - y) / max(v, y) <= 0.035 for y in sold_sizes.get(k, [])):
                         return f"{so}; QVC sells the Amazon size as another item"
-    if so and not lead:
-        vc = variant_conflict(q, a)
-        if vc:   # several differences together make another product (Nick, Nov 20)
-            return f"{so} and a line word differs ({', '.join(vc)})"
+    # a title size never blocks on its own, with or without a line word: the photo check reads the Amazon label
+    # (Serious Skincare Glycolic Cleanser: title 32 oz, label 12 fl oz; Nick, Dec 10, 2026)
     # super-size / mini on one side only isn't a block (round 3: Nick's leads pair the Super-Size Eye Duo with 0.68 oz
     # listings): variant_conflict lowers the pair, and the daily run holds it until the QVC size is read and agrees
+    return None
+
+
+def special_edition(amazon_title, qvc_name=""):
+    """'x LoveShackFancy', 'Limited Edition', 'Holiday Edition' on Amazon only: never blocked, flagged for Nick."""
+    a, q = amazon_title or "", (qvc_name or "").lower()
+    cm = re.search(r"\sx\s+([A-Z][A-Za-z]+)", a)
+    if cm and cm.group(1).lower() not in q:
+        return f"x {cm.group(1)}"
+    em = re.search(r"\b(limited|holiday|special|collector'?s?)\s+edition\b", a, re.I)
+    if em and em.group(0).lower() not in q:
+        return em.group(0)
     return None
 
 

@@ -395,6 +395,10 @@ def main():
         bits.insert(0, f"Photo check: same ({pc.get('at')}): {pc.get('why')}" if pc.get("call") == "same" else "Matched by Nick")
         if pc.get("qvc_shade"):
             bits.insert(0, f"Buy QVC shade: {pc['qvc_shade']}")
+        if (r.get("extra") or {}).get("special_edition"):   # never blocked, Nick decides (Dec 10, 2026)
+            bits.insert(0, f"Special edition ({r['extra']['special_edition']}): Nick decides")
+        if (r.get("extra") or {}).get("size_note"):
+            bits.append(r["extra"]["size_note"])
         row = {"asin": r["asin"], "product_id": r["product_id"], "found_on": day.isoformat(),
                "reason": "sale" if it.get("was") else "price_watch", "cost": e["cost"], "price_basis": e["label"][:200],
                "buybox": A["buybox"] or A["fba_low"], "roi_now": q, "lead_score_band": band,

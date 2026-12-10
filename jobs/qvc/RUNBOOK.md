@@ -146,3 +146,24 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
 - Queue: those pairs' product pages read before the Includes parser go right after the photo-unread pages
   (counts.contents_unread_pages). Dec 9: 60 such pairs on 77 items with 269 active "QVC size unread" holds counted
   separately (those queue only when worth 15%+).
+
+## Nick's block review (Dec 10, 2026): block only a real other product
+Nick checked 22 blocked pairs: 10 blocks right, 12 wrong. The gate now (qvc_build.decide, used by the build and by
+regate_blocked) blocks only a real other product (type, area, refill, a set with a piece QVC doesn't sell, a QVC mini
+on a full-size listing, a listing whose QVC size another paired listing has). These go to the photo check instead:
+- a free gift in the Amazon title ("With Mini Mascara Gift": QM.no_gift); a bag / pouch / case is a free extra, not a
+  piece (QM.no_extra, units_of);
+- a word on one side only (Sheer, Ultra Fine, Rose-tinted, Hydrating): photos plus a search for both versions on the
+  brand site (MATCHING_PRINCIPLES.md 3);
+- a title size, alone or with a word, multi-unit items too: the photo label beats the title (Glycolic Cleanser title
+  32 oz, label 12 fl oz; Westmore title 7 fl oz, label 3.4 fl oz);
+- a QVC set: the listing is one piece of it (split pricing, share_sets);
+- '&' / 'and' between product words is one product described (WEN "Shampoo & Conditioner Cowash"); only '+' joins pieces;
+- collab / special editions (x LoveShackFancy): never blocked, the lead says "Special edition: Nick decides";
+- low confidence: the check decides, not inactive.
+- better_pairs: a bigger QVC item can fill a smaller listing (size_note), but when a listing with the QVC size (or a
+  full-size listing, for an Amazon travel size) is paired to the same item, the smaller one is blocked
+  (HydroShield 1.7 oz vs B07DD178TB 3.4 oz; Benetint travel size).
+Regate on Dec 10: 170 blocked pairs decided again, 150 back on (55 low confidence, 24 size, 16 set + word,
+10 '&' sets, 41 one-side words, 3 Amazon mini, 2 collab), 20 still blocked with a new reason. Nick's 20 verdicts
+are in match_gold/QVC (374 pairs: 339 correct, 35 wrong).
