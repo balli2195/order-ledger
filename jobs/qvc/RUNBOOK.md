@@ -96,7 +96,8 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
   (Nick, Dec 9: "sometimes a new variation of a product has a different spf and there is only the older one on amazon";
   Vacation Classic Face Lotion SPF 45 is not Classic Lotion SPF 30); sibling = different, can't tell = unsure.
   Refill vs jar blocks.
-- The check reads the SP-API listing data, all photos, the live page (curl, else Chrome) and searches the web when signals
+- The check reads the SP-API listing data, all photos, the live page when `amazon_page.read` is true (Claude in Chrome refuses
+  amazon.com since Dec 11, 2026, so never open it there; a case the other evidence can't settle is "unsure") and searches the web when signals
   conflict; it records principle, evidence and sources. "different" may name correct_asin: Hub doc
   qvc_jobs/replacements, added by the next qvc_build.py run with its own check.
 
@@ -105,6 +106,9 @@ jobs/sephora/MATCHING_PRINCIPLES.md and verify_prompt.md (Nov 20, 2026) are the 
   header/nav/footer: shades, shade_stock {shade: status}, shade_images {code: shade} (a734795_848.102 = Natural).
   Reads before this change hold QVC's site menu in `shades`; the daily run and the check ignore any read without
   shade_stock.
+- A pair whose own shade is on QVC's waitlist, sold out or coming soon is held ("shade not in stock at QVC", Dec 11, 2026);
+  the shade is the photo check's qvc_shade, else the longest shade name in the Amazon title. Its open suggestion expires,
+  and pairs at 15%+ stay on the reader's list so a restock is seen. An unread status never holds a pair.
 - An item is sold out only when no shade is in stock (one sold-out shade used to mark the whole item sold out).
 - Check cases carry qvc_image_shades (photo file -> shade) and qvc_shade_for_listing; the checker answers qvc_shade,
   and the posted lead's note starts with "Buy QVC shade: ...".

@@ -70,6 +70,26 @@ def age_days(ts):
         return 99
 
 
+NOT_BUYABLE = re.compile(r"^\s*(waitlist|sold out|out of stock|coming soon)", re.I)
+
+
+def shade_not_buyable(title, shade_stock, picked=None):
+    """Why the QVC shade this Amazon listing needs can't be bought today, else None (Dec 11, 2026: four waitlisted shades
+    were priced while only one other shade was in stock). The shade is the one the photo check picked, else the longest
+    QVC shade name in the Amazon title. An unread status (None) never holds a pair."""
+    stock = {k: v for k, v in (shade_stock or {}).items() if k}
+    low = {k.lower().strip(): k for k in stock}
+    if picked and picked.lower().strip() in low:
+        names = [low[picked.lower().strip()]]
+    else:
+        t = (title or "").lower()
+        hit = [x for x in stock if re.search(r"(?<!\w)" + re.escape(x.lower().strip()) + r"(?!\w)", t)]
+        names = [x for x in hit if not any(x != y and x.lower() in y.lower() for y in hit)]   # "Rich" inside "Rich Radiance"
+    if names and all(NOT_BUYABLE.search(stock[x] or "") for x in names):
+        return "shade not in stock at QVC: " + ", ".join(f"{x} ({stock[x]})" for x in names)
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -179,6 +199,10 @@ def main():
                 t = (r.get("amazon_title") or "").lower()
                 if not any(re.search(r"\b" + re.escape(x.lower()) + r"\b", t) for x in shades):
                     return None, "shade not sold at QVC"
+            nb = shade_not_buyable(r.get("amazon_title"), pd_.get("shade_stock"),
+                                   ((r.get("extra") or {}).get("photo_check") or {}).get("qvc_shade"))
+            if nb:
+                return None, nb
         ex = r.get("extra") or {}
         pq = int(C.fnum(ex.get("pack_qty")) or 1)
         price, was = it["price"], it.get("was")
@@ -254,12 +278,12 @@ def main():
                 "q": now if now is not None else avg}
 
     # ---- 4. prefilter, live offers, live restrictions
-    held = {"not_priced": [], "no_sh": [], "oos": [], "set": [], "size": [], "shade": []}
+    held = {"not_priced": [], "no_sh": [], "oos": [], "set": [], "size": [], "shade": [], "shade_oos": []}
     pre = []
     for r in pairs:
         p, why = qvc_price(r)
         if not p:
-            held["no_sh" if why.startswith("S&H") else "oos" if "sold out" in why else "set" if "set of" in why
+            held["shade_oos" if why.startswith("shade not in stock") else "no_sh" if why.startswith("S&H") else "oos" if "sold out" in why else "set" if "set of" in why
                  else "shade" if "shade" in why else "size" if "size" in why else "not_priced"].append((r, why))
             continue
         e = econ(r, p)
@@ -500,6 +524,19 @@ def main():
         reread.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
     counts["size_unread"] = sum(1 for _, w in held["size"] if w == "QVC size unread")
     counts["size_worth_reading"] = len({i for _, i in sworth})
+    # and pairs held only because their shade is waitlisted or sold out, if they reach 15%: without a new read of the page
+    # a restock would never be seen (Dec 11, 2026)
+    oworth = []
+    for r, _ in held["shade_oos"]:
+        p0, _ = qvc_price(r, skip_size=True)
+        if p0:
+            e0 = econ(r, p0)
+            if e0["q"] is not None and e0["q"] >= PREFILTER:
+                oworth.append((e0["q"], p0[3]))
+    for q0, item in sorted(oworth, reverse=True):
+        it = today_px.get(item)
+        reread.append({"item": item, "url": it.get("url") or f"/p/-/{item}"})
+    counts["shade_oos"] = len(held["shade_oos"])
     for c in cands + open_cands:
         item = c["product_id"].split(":", 1)[1]
         it = today_px.get(item)
@@ -581,7 +618,8 @@ def main():
     L = [f"# QVC daily ({day.isoformat()})" + (" — dry run, nothing posted" if a.dry_run else ""), "",
          f"- Pairs watched: {len(pairs)}; priced today: {len(pairs) - sum(len(v) for v in held.values())}",
          f"- Held: S&H not read {len(held['no_sh'])}, not on the brand page {len(held['not_priced'])}, sold out {len(held['oos'])}, "
-         f"sets of different pieces without a price share {len(held['set'])}, size not confirmed {len(held['size'])}, shade not sold at QVC {len(held['shade'])} "
+         f"sets of different pieces without a price share {len(held['set'])}, size not confirmed {len(held['size'])}, shade not sold at QVC {len(held['shade'])}, "
+         f"shade waitlisted or sold out {len(held['shade_oos'])} "
          f"({counts.get('size_unread', 0)} QVC size unread; {counts.get('size_worth_reading', 0)} items queued for a product read)",
          f"- ROI >= 15% after live offers and restrictions: {len(passed)} ASINs ({counts['gated_today']} gated today)",
          f"- Not posted: rank rule {len(held_rank)}, photo check not done {len(held_check)}, photo check says different / unsure / QVC photo unread {len(held_check_wrong)}, decided recently {len(skipped)}",

@@ -243,7 +243,7 @@ def prep(work, pairs=None):
         c["qvc_shade_for_listing"] = next((n for n in sorted(names, key=len, reverse=True)
                                            if re.search(r"\b" + re.escape(n.lower()) + r"\b", hay)), None)
         c["qvc_photo_missing"] = not c["qvc_images"]
-        c["amazon_page"] = amazon_page(c["asin"])   # live page (selected variation); read:false = open it in Chrome
+        c["amazon_page"] = amazon_page(c["asin"])   # live page (selected variation); read:false = decide without it (Chrome can't open amazon.com)
     json.dump(cases, open(os.path.join(work, "cases.json"), "w"), indent=1)
     print(len(cases), "cases ->", os.path.join(work, "cases.json"), "| without QVC photos:",
           sum(1 for c in cases if c["qvc_photo_missing"]), "| without Amazon photos:", sum(1 for c in cases if not c["amazon_images"]),

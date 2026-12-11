@@ -26,8 +26,16 @@ const row=s=>{const f=((s.skuRefinements||[]).find(x=>x&&x.key==='finish')||{val
 return[String(s.skuId),s.size||'',s.variationValue||'',d,(s.salePrice||s.listPrice||'').toString(),!!s.isOutOfStock,extra(s)];};
 const b64=async(u)=>{try{const r=await fetch(u,{credentials:'include'});if(!r.ok)return null;const b=await r.blob();if(!b.type.startsWith('image/')||b.size>380000)return null;
 return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok({ct:b.type,b64:String(fr.result).split(',')[1]});fr.onerror=()=>ok(null);fr.readAsDataURL(b);});}catch(e){return null;}};
-let imgBuf=[];const flushImgs=async()=>{while(imgBuf.length){const part=imgBuf.splice(0,30);try{const r=await fetch(H+'/api/store-skus/images',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Token':T},body:JSON.stringify({images:part})});
-if(r.status===200){window.sk.images=(window.sk.images||0)+part.length;}else window.sk.errors.push('images '+r.status);}catch(e){window.sk.errors.push('images '+String(e).slice(0,60));}}};
+// Dec 11, 2026: a failed image upload ("Failed to fetch", a timeout or a 5xx) is sent again after 5 s and 20 s in batches of
+// 10 (a batch of 30 can be several MB); saving the same image twice is harmless. Only a batch that fails 3 times is an error.
+const postImgs=async(part)=>{try{const r=await fetch(H+'/api/store-skus/images',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Token':T},body:JSON.stringify({images:part})});
+return{ok:r.status===200,again:r.status>=500||r.status===429||r.status===408,why:String(r.status)};}catch(e){return{ok:false,again:true,why:String(e).slice(0,60)};}};
+let imgBuf=[];const flushImgs=async()=>{while(imgBuf.length){let parts=[imgBuf.splice(0,30)];
+for(const wait of [0,5000,20000]){if(wait){window.sk.imgRetries=(window.sk.imgRetries||0)+1;await new Promise(z=>setTimeout(z,wait));}
+const failed=[];for(const part of parts){const r=await postImgs(part);if(r.ok){window.sk.images=(window.sk.images||0)+part.length;continue;}
+if(!r.again||wait===20000){window.sk.imgLost=(window.sk.imgLost||0)+part.length;window.sk.errors.push('images '+r.why+' ('+part.length+' not saved)');continue;}
+for(let k=0;k<part.length;k+=10)failed.push(part.slice(k,k+10));}
+parts=failed;if(!parts.length)break;}}};
 const grabImages=async(x)=>{if(!/colou?r|shade/i.test(x.vt||''))return;const many=x.skus.length>8;
 for(const r of x.skus.slice(0,60)){const e=r[6]||{};const sw=e.sw||('/productimages/sku/s'+r[0]+'+sw.jpg');const got=await b64(sw);if(got)imgBuf.push({sku_id:r[0],kind:'sw',...got});
 if(!many){const mu=(e.img||('/productimages/sku/s'+r[0]+'-main-zoom.jpg')).split('?')[0]+'?imwidth=315';const g2=await b64(mu);if(g2)imgBuf.push({sku_id:r[0],kind:'main',...g2});}
