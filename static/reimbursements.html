@@ -216,7 +216,8 @@
       const tot = WSK.reduce((a, [k]) => a + (s[k] || 0), 0) || 1;
       const segs = WSK.map(([k, c, l]) => s[k] > 0 ? `<span title="${l}: ${money(s[k], 0)}" class="${c.startsWith('#') ? '' : c}" style="width:${100 * s[k] / tot}%;${c.startsWith('#') ? 'background:' + c : ''}"></span>` : '').join('');
       const rows = WSK.filter(([k]) => s[k] > 0).map(([k, c, l]) => `<div><span>${swatch(c)}${l}</span><span>${money(s[k], 0)}</span></div>`).join('');
-      return `<div><div class="ch">${h}</div><div class="nm"><span>${name}</span><span>${money(tot, 0)}</span></div><div class="bar">${segs}</div><div class="rows">${rows}</div></div>`;
+      const over = s.paid - s.lost > 1 ? `<div><span>Paid is ${money(s.paid - s.lost, 0)} more than the loss: it includes payments for last year's losses</span></div>` : '';
+      return `<div><div class="ch">${h}</div><div class="nm"><span>${name}</span><span>${money(s.lost ?? tot, 0)}</span></div><div class="bar">${segs}</div><div class="rows">${rows}${over}</div></div>`;
     };
     $('#ws').innerHTML = one('1 · Sent to Amazon', 'Lost inbound', P.inbound) + '<div class="ar">→</div>' + one('2 · In the warehouse', 'Lost or damaged', P.warehouse);
   }
