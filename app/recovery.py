@@ -4,8 +4,9 @@ Per month of one year: how much inventory Amazon lost (at Nick's sourcing cost),
 shortfall, for three kinds of loss, plus how the money came back (by method). Built only from tables the Hub already
 refreshes every day, so it needs no job of its own:
 
-- Lost inbound: units missing from closed shipment plans (profit.missing_inbound, the Reimbursements-page numbers),
-  dated the day the plan's last shipment closed.
+- Lost inbound: units missing from closed shipment plans (profit.missing_inbound) plus the units Amazon already paid for,
+  dated the day the plan's last shipment closed. Seller Central stops showing a unit as missing once it's reimbursed, so
+  without the paid units the loss shrank every time Amazon paid (Nick, Dec 11 2026; profit.lost_units).
 - Lost / damaged in warehouse: inv_writeoff kinds 'lost' (net of found) and 'damaged' (the Profit page's write-off lines,
   from the inventory ledger), dated by the ledger event.
 - Not Amazon's fault (Nick, Nov 18 2026): damaged units Amazon moved on to DISTRIBUTOR_DAMAGED (ledger P +n into
@@ -13,7 +14,8 @@ refreshes every day, so it needs no job of its own:
   They are a real loss but not an unpaid claim, so they are taken out of "Damaged in warehouse" into their own line and
   are not part of the claimable shortfall.
 - Paid back: inbound_reimb (GET_FBA_REIMBURSEMENTS_DATA) Lost_Inbound, Lost_Warehouse, Damaged_Warehouse cash, net of
-  Reimbursement_Reversal rows (clawbacks), which are matched to their kind by orig_type.
+  Reimbursement_Reversal rows (clawbacks), which are matched to their kind by orig_type. GeneralAdjustment rows (top-ups
+  after an amount dispute) count too, by orig_type: they add money but no units, since they raise an earlier payment.
 - Cost: the latest InventoryLab cost per SKU (sku_costs), else the Hub's average order cost for the ASIN.
 
 Two ways to date a payment (by=):
@@ -24,7 +26,8 @@ Two ways to date a payment (by=):
   Payments for losses from before the year go to an "Earlier losses" line.
 
 Shortfall = lost at cost − paid. "Paid units at cost" = the same reimbursed units valued at Nick's cost, so
-(paid units at cost − paid) is how far below cost Amazon paid on the units it did reimburse.
+(paid units at cost − paid) is how far below cost Amazon paid on the units it did reimburse. The payout rate leaves out
+top-ups of payments from before the year, because those units aren't in the year's paid units.
 """
 from __future__ import annotations
 
@@ -63,6 +66,18 @@ def _d(v) -> date:
     return v if isinstance(v, date) else date.fromisoformat(str(v)[:10])
 
 
+def paid_by_plan(rows: list, case_plan: dict) -> dict:
+    """{(plan_key, sku): units Amazon paid cash for, net of clawbacks} from the Lost_Inbound payments and their reversals.
+    A reversal has no case ID, so it follows the payment it takes back. Payments of cases with no plan on file are left out."""
+    plan = {r["reimbursement_id"]: case_plan.get(str(r["case_id"] or "")) for r in rows if r["reason"] == "Lost_Inbound"}
+    out: dict = defaultdict(int)
+    for r in rows:
+        p = plan.get(r["reimbursement_id"] if r["reason"] == "Lost_Inbound" else r["orig_id"])
+        if p:
+            out[(p, r["sku"])] += int(r["qty_cash"] or 0)
+    return dict(out)
+
+
 async def report(year: int, by: str = "paid") -> dict:
     by = "loss" if by == "loss" else "paid"
     a, b = date(year, 1, 1), date(year, 12, 31)
@@ -82,7 +97,9 @@ async def report(year: int, by: str = "paid") -> dict:
         cases = await (await conn.execute("SELECT shipment_id, data FROM inbound_cases")).fetchall()
         ships = await (await conn.execute(
             "SELECT shipment_id, plan_key, last_receipt, closed_seen_at FROM inbound_shipments")).fetchall()
-    inbound_lost = await profit.missing_inbound(a0, b)
+        paid_rows = await (await conn.execute(
+            """SELECT reimbursement_id, sku, case_id, reason, qty_cash, orig_id FROM inbound_reimb
+               WHERE reason = 'Lost_Inbound' OR (reason = 'Reimbursement_Reversal' AND orig_type = 'Lost_Inbound')""")).fetchall()
 
     def cost(sku: str | None, asin: str | None = None) -> float | None:
         if sku and sku in sku_c:
@@ -101,6 +118,8 @@ async def report(year: int, by: str = "paid") -> dict:
         if isinstance(rr, dict) and rr.get("case"):
             rereview_ids.add(str(rr["case"]))
             case_ship[str(rr["case"])] = r["shipment_id"]
+    plan_of = {s["shipment_id"]: s["plan_key"] for s in ships}
+    inbound_lost = await profit.missing_inbound(a0, b, paid_by_plan(paid_rows, {c: plan_of.get(s) for c, s in case_ship.items()}))
     plan_close: dict = {}
     ship_plan: dict = {}
     for s in ships:
@@ -137,7 +156,7 @@ async def report(year: int, by: str = "paid") -> dict:
     def mkey(d: date):
         return d.month if d >= a else 0          # 0 = earlier losses (before the year)
 
-    blank = lambda: {"lost_u": 0, "lost_v": 0.0, "paid": 0.0, "paid_u": 0, "paid_cost": 0.0, "inv_u": 0}
+    blank = lambda: {"lost_u": 0, "lost_v": 0.0, "paid": 0.0, "paid_u": 0, "paid_cost": 0.0, "inv_u": 0, "prior_topup": 0.0}
     months = {m: {**{k: blank() for k in KIND_LABELS}, "methods": {k: 0.0 for k in METHODS}} for m in range(0, 13)}
     uncosted = 0
     queue = defaultdict(list)     # (kind, sku) -> [[day, units left]] for FIFO matching of payments to losses
@@ -173,17 +192,22 @@ async def report(year: int, by: str = "paid") -> dict:
         tot = sum(t for _, t in out) or 1
         return [(m, t / tot) for m, t in out]
 
+    this_year = {r["reimbursement_id"] for r in rb if _d(r["approval_date"]) >= a}
     for r in rb:
         reason = (r["reason"] or "").strip()
         rev = reason == "Reimbursement_Reversal"
-        kind = KINDS.get((r["orig_type"] or "").strip() if rev else reason)
+        top = reason == "GeneralAdjustment"      # raises an earlier payment: money, no new units
+        kind = KINDS.get((r["orig_type"] or "").strip() if rev or top else reason)
         if not kind:
             continue
         paid_day = _d(r["approval_date"])
         sku = r["sku"]
         amt, qc, qi = float(r["amount"] or 0), int(r["qty_cash"] or 0), int(r["qty_inv"] or 0)
         cid = str(r["case_id"] or "")
-        if rev:
+        if top:
+            qc = qi = 0
+            meth = "dispute" if kind == "inbound" else "wh_claim"
+        elif rev:
             meth = "clawback"
         elif kind == "inbound":
             meth = "rereview" if cid in rereview_ids else "case" if cid in case_ids else "dispute"
@@ -191,7 +215,7 @@ async def report(year: int, by: str = "paid") -> dict:
             meth = "wh_claim" if cid else "wh_auto"
         if by == "paid":
             where = [(paid_day.month, 1.0)] if paid_day >= a else []
-        elif rev:
+        elif rev or top:
             where = placed.get(f"{r['orig_id']}|{sku}") or [(mkey(paid_day), 1.0)]
         elif kind == "inbound" and cid in case_ship and plan_close.get(ship_plan.get(case_ship[cid])):
             where = [(mkey(plan_close[ship_plan[case_ship[cid]]]), 1.0)]
@@ -208,6 +232,8 @@ async def report(year: int, by: str = "paid") -> dict:
         for m, share in where:
             g = months[m][kind]
             g["paid"] += amt * share
+            if top and r["orig_id"] not in this_year:
+                g["prior_topup"] += amt * share
             g["paid_u"] += qc * share
             g["inv_u"] += qi * share
             g["paid_cost"] += qc * uc * share
@@ -222,7 +248,8 @@ async def report(year: int, by: str = "paid") -> dict:
         row["all"] = {x: round(sum(row[k][x] for k in CLAIMABLE), 2)
                       for x in ("lost_u", "lost_v", "paid", "paid_u", "paid_cost", "shortfall")}
         c = row["all"]["paid_cost"]
-        row["payout_rate"] = round(row["all"]["paid"] / c, 4) if c else None
+        prior = sum(src[k]["prior_topup"] for k in CLAIMABLE)
+        row["payout_rate"] = round((row["all"]["paid"] - prior) / c, 4) if c else None
         return row
 
     last = date.today().month if year == date.today().year else 12

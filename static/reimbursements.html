@@ -91,12 +91,12 @@
   <div class="rb-sec" style="margin-top:4px">Where it stands</div>
   <div class="ws-leg" id="wsLeg"></div>
   <div class="ws" id="ws"></div>
-  <p class="rc-note">Lost inbound = units missing from closed shipment plans (month the plan closed). Lost / damaged in warehouse = the Profit page's write-offs from the inventory ledger (lost is net of units found). Paid = Amazon's Lost_Inbound, Lost_Warehouse and Damaged_Warehouse reimbursements by approval month, net of clawbacks. Shortfall = lost at your cost − paid. Damaged units Amazon moves to “distributor damaged” (it says they arrived damaged) are shown separately as Not Amazon’s fault and left out of the shortfall. “By month paid” dates payments by approval; “by month of loss” puts each payment in the month of the loss it pays for (warehouse: first-in-first-out by SKU; lost inbound: the month the case’s shipment plan closed), so recent months still fill in as Amazon pays. Refreshes daily with the Hub's Amazon sync.</p>
+  <p class="rc-note">Lost inbound = units missing from closed shipment plans, plus the units Amazon already paid for (Seller Central stops showing those as missing), by the month the plan closed. Lost / damaged in warehouse = the Profit page's write-offs from the inventory ledger (lost is net of units found). Paid = Amazon's Lost_Inbound, Lost_Warehouse and Damaged_Warehouse reimbursements by approval month, with later top-ups, net of clawbacks. Shortfall = lost at your cost − paid. Damaged units Amazon moves to “distributor damaged” (it says they arrived damaged) are shown separately as Not Amazon’s fault and left out of the shortfall. “By month paid” dates payments by approval; “by month of loss” puts each payment in the month of the loss it pays for (warehouse: first-in-first-out by SKU; lost inbound: the month the case’s shipment plan closed), so recent months still fill in as Amazon pays. Refreshes daily with the Hub's Amazon sync.</p>
   <div class="stats" id="rcStats"></div>
   <div class="rc-chart" id="rcChart"></div>
   <div class="table-wrap" style="margin-top:10px"><table class="rb rc" id="rcTbl"></table></div>
   <div class="rb-sec" style="margin-top:18px">How the money came back (Amazon paid, by month)</div>
-  <p class="rc-note">Amount disputes top up payouts already made, and approved sourcing-cost raises make later payouts bigger; neither adds to "lost". Their effect shows as a higher payout rate (paid ÷ those units at your cost).</p>
+  <p class="rc-note">Amount disputes top up payouts already made, and approved sourcing-cost raises make later payouts bigger; neither adds to "lost". Their effect shows as a higher payout rate (paid ÷ those units at your cost; top-ups of last year’s payments are left out of the rate).</p>
   <div class="table-wrap"><table class="rb rc" id="rcMeth"></table></div>
 </div>
 <div id="toasts" class="toasts"></div>

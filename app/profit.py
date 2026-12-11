@@ -322,11 +322,21 @@ WO_KIND = {"lost": "Lost in warehouse (net of found)", "damaged": "Damaged in wa
            "returned": "Restocked customer returns"}
 
 
-async def missing_inbound(a: date, b: date) -> list[tuple]:
+def lost_units(missing: int, paid: int, api_short: int) -> int:
+    """Units of one SKU a plan really lost. `missing` is what Seller Central still shows missing, `paid` what Amazon has
+    reimbursed, `api_short` shipped − received by the API, which a payment doesn't change. Seller Central usually stops
+    counting a unit as missing once it's paid for, so paid units are added back, but only up to the API shortage (some
+    are still in `missing`), and never fewer than were paid for (Nick, Dec 11 2026)."""
+    return max(missing, paid, min(missing + paid, api_short))
+
+
+async def missing_inbound(a: date, b: date, paid: dict | None = None) -> list[tuple]:
     """Units missing from inbound shipment plans whose shipments are all closed, dated the day the plan's last shipment
     closed: [(day, sku, units)]. Same numbers as the Reimbursements page: per SKU across the plan (Amazon nets a plan's
     shipments), Seller Central's expected vs located for closed shipments when the Hub has it, else the API's
-    shipped vs received. Optional on the Profit page (Nick, Nov 8 2026: some of it may be prep-center mistakes)."""
+    shipped vs received. Optional on the Profit page (Nick, Nov 8 2026: some of it may be prep-center mistakes).
+    paid = {(plan_key, sku): units Amazon reimbursed}: also count those as lost (see lost_units); the Recovery section
+    passes it, the Profit page doesn't."""
     from . import inbound
     async with db.pool.connection() as conn:
         ships = {r["shipment_id"]: dict(r) for r in await (await conn.execute(
@@ -341,7 +351,8 @@ async def missing_inbound(a: date, b: date) -> list[tuple]:
     for sid, sh in ships.items():
         plans.setdefault(sh["plan_key"], []).append(sh)
     out = []
-    for ss in plans.values():
+    paid = paid or {}
+    for plan_key, ss in plans.items():
         if any(sh["status"] != "CLOSED" for sh in ss):
             continue
         closed = [sh["last_receipt"] or (sh["closed_seen_at"].date() if sh["closed_seen_at"] else None) for sh in ss]
@@ -351,15 +362,20 @@ async def missing_inbound(a: date, b: date) -> list[tuple]:
         if not (a <= day <= b):
             continue
         agg: dict = {}
+        api: dict = {}
         for sh in ss:
+            for r in by_ship.get(sh["shipment_id"], []):
+                api[r["sku"]] = api.get(r["sku"], 0) + r["shipped"] - r["received"]
             rows, _ = inbound._sc_rows(by_ship.get(sh["shipment_id"], []), scs.get(sh["shipment_id"]))
             for r in rows:
                 g = agg.setdefault(r["sku"], [0, 0])
                 g[0] += r["shipped"]
                 g[1] += r["received"]
-        for sku, (shipped, received) in agg.items():
-            if shipped > received:
-                out.append((day, sku, shipped - received))
+        for sku in [*agg, *(s for p, s in paid if p == plan_key and s not in agg)]:
+            shipped, received = agg.get(sku, (0, 0))
+            lost = lost_units(max(0, shipped - received), max(0, paid.get((plan_key, sku), 0)), max(0, api.get(sku, 0)))
+            if lost:
+                out.append((day, sku, lost))
     return out
 
 
