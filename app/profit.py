@@ -351,14 +351,18 @@ async def missing_inbound(a: date, b: date, paid: dict | None = None) -> list[tu
     for sid, sh in ships.items():
         plans.setdefault(sh["plan_key"], []).append(sh)
     out = []
+    recovery = paid is not None
     paid = paid or {}
     for plan_key, ss in plans.items():
         if any(sh["status"] != "CLOSED" for sh in ss):
             continue
         closed = [sh["last_receipt"] or (sh["closed_seen_at"].date() if sh["closed_seen_at"] else None) for sh in ss]
-        if any(c is None for c in closed):
+        known = [c for c in closed if c]
+        # A shipment Amazon never checked in has no date: Recovery dates the plan by its other shipments; the Profit page
+        # still skips the plan, as before (07/30/2026 14:40, FBA19KGGZ8SG; Dec 11 2026)
+        if not known or (not recovery and len(known) < len(closed)):
             continue
-        day = max(closed)
+        day = max(known)
         if not (a <= day <= b):
             continue
         agg: dict = {}
