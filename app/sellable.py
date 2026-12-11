@@ -35,6 +35,10 @@ SELLER_ID = os.environ.get("SPAPI_SELLER_ID", "A2UYRB3AYUMGAJ")
 listing_access = {"ok": None}   # None = not asked yet, False = Amazon refuses (no Product Listing role), True = works
 TZ = ZoneInfo("America/Chicago")
 RECHECK_DAYS = 14
+# "You can't list this" is asked again sooner, since Amazon lifts brand blocks (Nick, Dec 11 2026: B07D429MFW showed a
+# Dec 2 block that was gone by Dec 11): daily in the background, and whenever a lead is added if it's over an hour old.
+BLOCKED_RECHECK = timedelta(days=1)
+BLOCKED_RECHECK_ON_ADD = timedelta(hours=1)
 LOOKBACK_DAYS = 60
 BATCH = 100
 status: dict = {"last_batch": None, "last_error": None}
@@ -208,11 +212,16 @@ async def check(asins: list[str]) -> dict:
 
 async def is_fresh(asin: str) -> bool:
     async with db.pool.connection() as conn:
-        cur = await conn.execute("SELECT fba_checked_at, list_checked_at, amz_brand_checked_at FROM asin_flags WHERE asin=%s", ((asin or "").strip().upper(),))
+        cur = await conn.execute("SELECT fba_checked_at, list_ok, list_checked_at, amz_brand_checked_at FROM asin_flags WHERE asin=%s", ((asin or "").strip().upper(),))
         r = await cur.fetchone()
-    old = datetime.now(TZ) - timedelta(days=RECHECK_DAYS)
+    return _fresh(r, datetime.now(TZ))
+
+
+def _fresh(r: dict | None, now: datetime) -> bool:
+    old = now - timedelta(days=RECHECK_DAYS)
+    list_old = now - BLOCKED_RECHECK_ON_ADD if r and r["list_ok"] is False else old
     fresh_fba = bool(r and r["fba_checked_at"] and r["fba_checked_at"] > old)
-    fresh_list = bool(r and r["list_checked_at"] and r["list_checked_at"] > old) or listing_access["ok"] is False
+    fresh_list = bool(r and r["list_checked_at"] and r["list_checked_at"] > list_old) or listing_access["ok"] is False
     fresh_brand = bool(r and r["amz_brand_checked_at"] and r["amz_brand_checked_at"] > old)
     return fresh_fba and fresh_list and fresh_brand
 
@@ -230,10 +239,11 @@ async def backfill_once() -> int:
             "WHERE l.lead_date >= %s AND length(btrim(l.asin)) = 10 GROUP BY 1) x "
             "LEFT JOIN asin_flags f ON f.asin = x.a "
             "WHERE f.fba_checked_at IS NULL OR f.fba_checked_at < now() - make_interval(days => %s) "
-            "   OR (%s AND (f.list_checked_at IS NULL OR f.list_checked_at < now() - make_interval(days => %s))) "
+            "   OR (%s AND (f.list_checked_at IS NULL OR f.list_checked_at < now() - make_interval(days => %s) "
+            "            OR (f.list_ok = false AND f.list_checked_at < now() - %s))) "
             "   OR f.amz_brand_checked_at IS NULL "
             "ORDER BY (f.fba_checked_at IS NULL) DESC, (f.list_checked_at IS NULL) DESC, x.d DESC LIMIT %s",
-            (now.date() - timedelta(days=LOOKBACK_DAYS), RECHECK_DAYS, listing_access["ok"] is not False, RECHECK_DAYS, BATCH))
+            (now.date() - timedelta(days=LOOKBACK_DAYS), RECHECK_DAYS, listing_access["ok"] is not False, RECHECK_DAYS, BLOCKED_RECHECK, BATCH))
         asins = [r["a"] for r in await cur.fetchall()]
     if not asins:
         return 0
