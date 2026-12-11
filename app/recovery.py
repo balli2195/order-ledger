@@ -5,7 +5,8 @@ shortfall, for three kinds of loss, plus how the money came back (by method). Bu
 refreshes every day, so it needs no job of its own:
 
 - Lost inbound: units missing from closed shipment plans (profit.missing_inbound) plus the units Amazon already paid for,
-  dated the day the plan's last shipment closed. Seller Central stops showing a unit as missing once it's reimbursed, so
+  dated the day the plan was created (Nick, Dec 11 2026; before that, its last check-in, which put losses months after the
+  units were sent). Only plans whose shipments are all closed count, so recent months fill in as plans close. Seller Central stops showing a unit as missing once it's reimbursed, so
   without the paid units the loss shrank every time Amazon paid (Nick, Dec 11 2026; profit.lost_units).
 - Lost / damaged in warehouse: inv_writeoff kinds 'lost' (net of found) and 'damaged' (the Profit page's write-off lines,
   from the inventory ledger), dated by the ledger event.
@@ -22,7 +23,7 @@ Two ways to date a payment (by=):
 - "paid": the month Amazon approved it.
 - "loss" (Nick, Nov 18 2026): the month of the loss it pays for, so lost and paid line up. Warehouse payments are matched
   first-in-first-out to earlier losses of the same SKU and kind; lost-inbound payments go to the month their shipment's plan
-  closed (case ID -> shipment from inbound_cases), else FIFO by SKU; a clawback goes where its original payment went.
+  was created (case ID -> shipment from inbound_cases), else FIFO by SKU; a clawback goes where its original payment went.
   Payments for losses from before the year go to an "Earlier losses" line.
 
 Shortfall = lost at cost − paid. "Paid units at cost" = the same reimbursed units valued at Nick's cost, so
@@ -84,8 +85,8 @@ async def report(year: int, by: str = "paid") -> dict:
             (a if by == "paid" else a0, b))).fetchall()
         cases = await (await conn.execute("SELECT shipment_id, data FROM inbound_cases")).fetchall()
         ships = await (await conn.execute(
-            "SELECT shipment_id, plan_key, last_receipt, closed_seen_at FROM inbound_shipments")).fetchall()
-    inbound_lost = await profit.missing_inbound(a0, b)
+            "SELECT shipment_id, plan_key, plan_created, last_receipt, closed_seen_at FROM inbound_shipments")).fetchall()
+    inbound_lost = await profit.missing_inbound(a0, b, by_sent=True)
 
     def cost(sku: str | None, asin: str | None = None) -> float | None:
         if sku and sku in sku_c:
@@ -93,7 +94,7 @@ async def report(year: int, by: str = "paid") -> dict:
         k = (asin or sku_asin.get(sku or "") or "").strip().upper()
         return asin_c.get(k)
 
-    # case IDs -> method, and -> shipment -> the day its plan closed
+    # case IDs -> method, and -> shipment -> the day its plan was created
     case_ids, rereview_ids, case_ship = set(), set(), {}
     for r in cases:
         d = r["data"] or {}
@@ -104,13 +105,13 @@ async def report(year: int, by: str = "paid") -> dict:
         if isinstance(rr, dict) and rr.get("case"):
             rereview_ids.add(str(rr["case"]))
             case_ship[str(rr["case"])] = r["shipment_id"]
-    plan_close: dict = {}
+    plan_sent: dict = {}
     ship_plan: dict = {}
     for s in ships:
-        c = s["last_receipt"] or (s["closed_seen_at"].date() if s["closed_seen_at"] else None)
+        c = s["plan_created"] or s["last_receipt"] or (s["closed_seen_at"].date() if s["closed_seen_at"] else None)
         ship_plan[s["shipment_id"]] = s["plan_key"]
-        if c and (s["plan_key"] not in plan_close or c > plan_close[s["plan_key"]]):
-            plan_close[s["plan_key"]] = c
+        if c and (s["plan_key"] not in plan_sent or c < plan_sent[s["plan_key"]]):
+            plan_sent[s["plan_key"]] = c
 
     # losses (incl. the lookback, for matching) -> list of [day, kind, sku, units]
     losses: list = []
@@ -201,8 +202,8 @@ async def report(year: int, by: str = "paid") -> dict:
             where = [(paid_day.month, 1.0)] if paid_day >= a else []
         elif rev or top:
             where = placed.get(f"{r['orig_id']}|{sku}") or [(mkey(paid_day), 1.0)]
-        elif kind == "inbound" and cid in case_ship and plan_close.get(ship_plan.get(case_ship[cid])):
-            where = [(mkey(plan_close[ship_plan[case_ship[cid]]]), 1.0)]
+        elif kind == "inbound" and cid in case_ship and plan_sent.get(ship_plan.get(case_ship[cid])):
+            where = [(mkey(plan_sent[ship_plan[case_ship[cid]]]), 1.0)]
             place_fifo("inbound", sku, qc + qi, paid_day)    # use up matching losses so FIFO doesn't reuse them
         else:
             q_kind = kind

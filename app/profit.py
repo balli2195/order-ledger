@@ -343,13 +343,15 @@ def paid_by_plan(rows: list, case_plan: dict) -> dict:
     return dict(out)
 
 
-async def missing_inbound(a: date, b: date) -> list[tuple]:
+async def missing_inbound(a: date, b: date, by_sent: bool = False) -> list[tuple]:
     """Units missing from inbound shipment plans whose shipments are all closed, dated the day the plan's last shipment
     closed: [(day, sku, units)]. Same numbers as the Reimbursements page: per SKU across the plan (Amazon nets a plan's
     shipments), Seller Central's expected vs located for closed shipments when the Hub has it, else the API's
     shipped vs received, plus the units Amazon reimbursed (see lost_units): the payments are income on the Profit page, so
     leaving out those units' cost overstated profit (Nick, Dec 11 2026). Optional on the Profit page (Nick, Nov 8 2026:
-    some of it may be prep-center mistakes)."""
+    some of it may be prep-center mistakes).
+    by_sent: date a plan's loss by the day the plan was created instead (Recovery section; Nick, Dec 11 2026: late check-ins
+    put losses months after the units were sent)."""
     from . import inbound
     async with db.pool.connection() as conn:
         ships = {r["shipment_id"]: dict(r) for r in await (await conn.execute(
@@ -383,7 +385,7 @@ async def missing_inbound(a: date, b: date) -> list[tuple]:
         known = [c for c in closed if c]   # a shipment Amazon never checked in has no date: the others date the plan
         if not known:
             continue
-        day = max(known)
+        day = min(sh["plan_created"] for sh in ss if sh["plan_created"]) if by_sent and any(sh["plan_created"] for sh in ss) else max(known)
         if not (a <= day <= b):
             continue
         agg: dict = {}
