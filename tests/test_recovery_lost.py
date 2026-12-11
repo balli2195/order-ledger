@@ -1,6 +1,5 @@
 """Recovery: units Amazon paid for stay in "lost" (Nick, Dec 11, 2026)."""
-from app.profit import lost_units
-from app.recovery import paid_by_plan
+from app.profit import lost_units, paid_by_plan
 
 
 def test_paid_units_are_added_back():

@@ -35,6 +35,7 @@ import json
 import re
 import logging
 import time
+from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -330,13 +331,25 @@ def lost_units(missing: int, paid: int, api_short: int) -> int:
     return max(missing, paid, min(missing + paid, api_short))
 
 
-async def missing_inbound(a: date, b: date, paid: dict | None = None) -> list[tuple]:
+def paid_by_plan(rows: list, case_plan: dict) -> dict:
+    """{(plan_key, sku): units Amazon paid cash for, net of clawbacks} from the Lost_Inbound payments and their reversals.
+    A reversal has no case ID, so it follows the payment it takes back. Payments of cases with no plan on file are left out."""
+    plan = {r["reimbursement_id"]: case_plan.get(str(r["case_id"] or "")) for r in rows if r["reason"] == "Lost_Inbound"}
+    out: dict = defaultdict(int)
+    for r in rows:
+        p = plan.get(r["reimbursement_id"] if r["reason"] == "Lost_Inbound" else r["orig_id"])
+        if p:
+            out[(p, r["sku"])] += int(r["qty_cash"] or 0)
+    return dict(out)
+
+
+async def missing_inbound(a: date, b: date) -> list[tuple]:
     """Units missing from inbound shipment plans whose shipments are all closed, dated the day the plan's last shipment
     closed: [(day, sku, units)]. Same numbers as the Reimbursements page: per SKU across the plan (Amazon nets a plan's
     shipments), Seller Central's expected vs located for closed shipments when the Hub has it, else the API's
-    shipped vs received. Optional on the Profit page (Nick, Nov 8 2026: some of it may be prep-center mistakes).
-    paid = {(plan_key, sku): units Amazon reimbursed}: also count those as lost (see lost_units); the Recovery section
-    passes it, the Profit page doesn't."""
+    shipped vs received, plus the units Amazon reimbursed (see lost_units): the payments are income on the Profit page, so
+    leaving out those units' cost overstated profit (Nick, Dec 11 2026). Optional on the Profit page (Nick, Nov 8 2026:
+    some of it may be prep-center mistakes)."""
     from . import inbound
     async with db.pool.connection() as conn:
         ships = {r["shipment_id"]: dict(r) for r in await (await conn.execute(
@@ -344,6 +357,18 @@ async def missing_inbound(a: date, b: date, paid: dict | None = None) -> list[tu
         items = await (await conn.execute("SELECT * FROM inbound_items WHERE shipment_id = ANY(%s)", (list(ships),))).fetchall()
         scs = {r["shipment_id"]: dict(r) for r in await (await conn.execute(
             "SELECT * FROM inbound_sc WHERE shipment_id = ANY(%s)", (list(ships),))).fetchall()}
+        cases = await (await conn.execute("SELECT shipment_id, data FROM inbound_cases")).fetchall()
+        paid_rows = await (await conn.execute(
+            """SELECT reimbursement_id, sku, case_id, reason, qty_cash, orig_id FROM inbound_reimb
+               WHERE reason = 'Lost_Inbound' OR (reason = 'Reimbursement_Reversal' AND orig_type = 'Lost_Inbound')""")).fetchall()
+    case_plan: dict = {}
+    for c in cases:
+        d = c["data"] or {}
+        rr = d.get("rereview")
+        for cid in (d.get("case"), rr.get("case") if isinstance(rr, dict) else None):
+            if cid and c["shipment_id"] in ships:
+                case_plan[str(cid)] = ships[c["shipment_id"]]["plan_key"]
+    paid = paid_by_plan(paid_rows, case_plan)
     by_ship: dict = {}
     for i in items:
         by_ship.setdefault(i["shipment_id"], []).append(dict(i))
@@ -351,16 +376,12 @@ async def missing_inbound(a: date, b: date, paid: dict | None = None) -> list[tu
     for sid, sh in ships.items():
         plans.setdefault(sh["plan_key"], []).append(sh)
     out = []
-    recovery = paid is not None
-    paid = paid or {}
     for plan_key, ss in plans.items():
         if any(sh["status"] != "CLOSED" for sh in ss):
             continue
         closed = [sh["last_receipt"] or (sh["closed_seen_at"].date() if sh["closed_seen_at"] else None) for sh in ss]
-        known = [c for c in closed if c]
-        # A shipment Amazon never checked in has no date: Recovery dates the plan by its other shipments; the Profit page
-        # still skips the plan, as before (07/30/2026 14:40, FBA19KGGZ8SG; Dec 11 2026)
-        if not known or (not recovery and len(known) < len(closed)):
+        known = [c for c in closed if c]   # a shipment Amazon never checked in has no date: the others date the plan
+        if not known:
             continue
         day = max(known)
         if not (a <= day <= b):

@@ -66,18 +66,6 @@ def _d(v) -> date:
     return v if isinstance(v, date) else date.fromisoformat(str(v)[:10])
 
 
-def paid_by_plan(rows: list, case_plan: dict) -> dict:
-    """{(plan_key, sku): units Amazon paid cash for, net of clawbacks} from the Lost_Inbound payments and their reversals.
-    A reversal has no case ID, so it follows the payment it takes back. Payments of cases with no plan on file are left out."""
-    plan = {r["reimbursement_id"]: case_plan.get(str(r["case_id"] or "")) for r in rows if r["reason"] == "Lost_Inbound"}
-    out: dict = defaultdict(int)
-    for r in rows:
-        p = plan.get(r["reimbursement_id"] if r["reason"] == "Lost_Inbound" else r["orig_id"])
-        if p:
-            out[(p, r["sku"])] += int(r["qty_cash"] or 0)
-    return dict(out)
-
-
 async def report(year: int, by: str = "paid") -> dict:
     by = "loss" if by == "loss" else "paid"
     a, b = date(year, 1, 1), date(year, 12, 31)
@@ -97,9 +85,7 @@ async def report(year: int, by: str = "paid") -> dict:
         cases = await (await conn.execute("SELECT shipment_id, data FROM inbound_cases")).fetchall()
         ships = await (await conn.execute(
             "SELECT shipment_id, plan_key, last_receipt, closed_seen_at FROM inbound_shipments")).fetchall()
-        paid_rows = await (await conn.execute(
-            """SELECT reimbursement_id, sku, case_id, reason, qty_cash, orig_id FROM inbound_reimb
-               WHERE reason = 'Lost_Inbound' OR (reason = 'Reimbursement_Reversal' AND orig_type = 'Lost_Inbound')""")).fetchall()
+    inbound_lost = await profit.missing_inbound(a0, b)
 
     def cost(sku: str | None, asin: str | None = None) -> float | None:
         if sku and sku in sku_c:
@@ -118,8 +104,6 @@ async def report(year: int, by: str = "paid") -> dict:
         if isinstance(rr, dict) and rr.get("case"):
             rereview_ids.add(str(rr["case"]))
             case_ship[str(rr["case"])] = r["shipment_id"]
-    plan_of = {s["shipment_id"]: s["plan_key"] for s in ships}
-    inbound_lost = await profit.missing_inbound(a0, b, paid_by_plan(paid_rows, {c: plan_of.get(s) for c, s in case_ship.items()}))
     plan_close: dict = {}
     ship_plan: dict = {}
     for s in ships:
