@@ -25,6 +25,7 @@
   .st { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
   .st.eligible { background: var(--warn-soft); color: #9a5b00; }
   .st.case_open { background: color-mix(in srgb, #3b6fd4 14%, transparent); color: #2c5bb8; }
+  td.nry { color: var(--muted); }
   .st.receiving { background: var(--line-2); color: var(--muted); }
   .st.decided { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
   .st.expired { background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad); }
@@ -151,7 +152,7 @@
         <td><span class="chev">▸</span> <b>${esc(p.plan)}</b><div class="sub">${p.shipments.length} shipment${p.shipments.length === 1 ? '' : 's'} ${fcs}</div></td>
         <td><span class="st ${p.state}">${LABEL[p.state] || p.state}</span>${stx ? `<div class="sub">${stx}</div>` : ''}</td>
         <td class="num">${p.shipped.toLocaleString()}</td><td class="num">${p.received.toLocaleString()}</td>
-        <td class="num"><b>${p.missing}</b><div class="sub">${p.missing_value ? money(p.missing_value, 0) + ' est.' : ''}</div></td>
+        ${p.state === 'receiving' ? `<td class="num nry" title="Not counted as lost: Amazon is still receiving this plan">${p.missing.toLocaleString()}<div class="sub">not received yet</div></td>` : `<td class="num"><b>${p.missing}</b><div class="sub">${p.missing_value ? money(p.missing_value, 0) + ' est.' : ''}</div></td>`}
         <td class="num">${p.paid ? money(p.paid) : '·'}${p.paid_units ? `<div class="sub">${p.paid_units} units</div>` : ''}</td>
         <td class="num">${p.denied_units || '·'}</td>
         <td>${p.deadline ? `<span class="dl ${p.days_left <= 14 ? 'soon' : ''}">${sd(p.deadline)}</span><div class="sub">${p.days_left} day${p.days_left === 1 ? '' : 's'} left</div>` : '·'}</td>
@@ -166,16 +167,16 @@
       const cs = c ? `<b>${esc(c.id || '?')}</b> · ${c.status === 'decided' ? 'decided ' + sd(c.decided) : c.from_sc ? 'filed (per Seller Central)' : 'open since ' + sd(c.opened)}${c.rereview ? ` · re-review ${esc(c.rereview)}` : ''}` : (s.short ? (s.status !== 'CLOSED' ? 'still receiving' : !p.all_closed ? '<span class="sub">waiting for the rest of the plan to close</span>' : s.deadline && s.days_left >= 0 ? '<span class="st eligible">Not filed</span>' : '<span class="st expired">Window passed</span>') : '—');
       const src = s.source === 'seller_central' ? `<div class="sub" title="${esc(s.sc_msg || '')}">per Seller Central${s.sc_at ? ', read ' + sd(String(s.sc_at).slice(0, 10)) : ''}</div>` : (s.status === 'CLOSED' ? '<div class="sub" title="Seller Central\'s discrepancy table hasn\'t been read for this shipment yet; numbers are from the API">per API</div>' : '');
       return `<tr class="${shipHit(s) ? 'sh-hit' : ''}"><td><a class="mono" href="${sc(s.id)}" target="_blank" rel="noopener">${esc(s.id)}</a>${src}</td><td>${esc(s.fc || '')}</td><td>${esc(s.status)}</td>
-        <td class="num">${s.shipped}</td><td class="num">${s.received}</td><td class="num">${s.short || '·'}</td>
+        <td class="num">${s.shipped}</td><td class="num">${s.received}</td>${s.short && s.status !== 'CLOSED' ? `<td class="num nry">${s.short}<div class="sub">not received yet</div></td>` : `<td class="num">${s.short || '·'}</td>`}
         <td>${sd(s.delivered)}${s.delivered_est ? ' <span class="sub" title="Nothing was checked in, so there is no check-in date; estimated as a month after the plan">(est.)</span>' : ''}</td><td>${s.deadline ? `<span class="dl ${s.days_left <= 14 ? 'soon' : ''}">${sd(s.deadline)}</span>${s.days_left >= 0 ? ` <span class="sub">(${s.days_left}d)</span>` : ''}` : '·'}</td>
         <td>${cs}</td><td class="num">${c && c.paid ? money(c.paid) : '·'}</td><td class="num">${c && c.denied_units ? c.denied_units : '·'}</td></tr>
         ${c && c.deny && c.deny.length ? `<tr><td></td><td colspan="10"><div class="deny">${c.deny.slice(0, 8).map((x) => `<b>${esc(x.fnsku)} ×${x.units}</b> ${esc(x.note || '')}`).join('<br>')}${c.deny.length > 8 ? `<br>…and ${c.deny.length - 8} more` : ''}</div></td></tr>` : ''}`;
     }).join('');
     const sk = p.skus.slice(0, 60).map((r) => `<tr><td class="mono">${esc(r.sku)}</td><td class="mono">${esc(r.asin || '')}</td><td class="prod" title="${esc(r.title || '')}">${esc(r.title || '')}</td>
-      <td class="num">${r.shipped}</td><td class="num">${r.received}</td><td class="num">${r.missing ? `<b>${r.missing}</b>` : '·'}</td><td class="num">${r.extra || '·'}</td>
+      <td class="num">${r.shipped}</td><td class="num">${r.received}</td><td class="num${p.state === 'receiving' ? ' nry' : ''}">${!r.missing ? '·' : p.state === 'receiving' ? r.missing : `<b>${r.missing}</b>`}</td><td class="num">${r.extra || '·'}</td>
       <td class="num">${r.cost ? money(r.cost) : '·'}</td><td class="num">${r.paid_units || '·'}</td></tr>`).join('');
     return `<div class="rb-sec">Shipments</div><div class="table-wrap"><table class="ins"><thead><tr><th>Shipment</th><th>FC</th><th>Amazon status</th><th class="num">Shipped</th><th class="num">Received</th><th class="num">Missing</th><th>Delivered</th><th>File by</th><th>Case</th><th class="num">Paid</th><th class="num">Denied</th></tr></thead><tbody>${sh}</tbody></table></div>
-      ${p.skus.length ? `<div class="rb-sec">Products short or over (whole plan, netted across its shipments)</div><div class="table-wrap"><table class="ins"><thead><tr><th>SKU</th><th>ASIN</th><th>Product</th><th class="num">Shipped</th><th class="num">Received</th><th class="num">Missing</th><th class="num">Extra</th><th class="num">Cost</th><th class="num">Paid units</th></tr></thead><tbody>${sk}</tbody></table></div>${p.skus.length > 60 ? `<div class="sub">${p.skus.length - 60} more</div>` : ''}` : ''}`;
+      ${p.skus.length ? `<div class="rb-sec">Products short or over (whole plan, netted across its shipments)</div><div class="table-wrap"><table class="ins"><thead><tr><th>SKU</th><th>ASIN</th><th>Product</th><th class="num">Shipped</th><th class="num">Received</th><th class="num">${p.state === 'receiving' ? 'Not received yet' : 'Missing'}</th><th class="num">Extra</th><th class="num">Cost</th><th class="num">Paid units</th></tr></thead><tbody>${sk}</tbody></table></div>${p.skus.length > 60 ? `<div class="sub">${p.skus.length - 60} more</div>` : ''}` : ''}`;
   }
 
   $('#tbl').addEventListener('click', (e) => {
