@@ -158,6 +158,7 @@ def main():
         banners = []
         problems.append(f"deal banners not read: {e!r}"[:200])
     deals = C.parse_deals(banners, brands, day)
+    cat_codes, cat_codes_unpriced = C.category_codes(deals)
     minis = next((d_ for d_ in deals if d_["kind"] == "multibuy" and d_["what"] == "minis"), None)
     C.log(f"deal banners: {len(banners)}; deals: {[(d_['kind'], d_.get('brand') or d_.get('what'), d_['pct']) for d_ in deals]}")
     with open(os.path.join(C.DATA, "promo_banners.md"), "w") as f_:
@@ -193,6 +194,9 @@ def main():
         best = d if d and d[0] > 0 else None
         if minis and C.is_mini(r) and (best is None or minis["pct"] > best[0]):
             best = (minis["pct"], f"Buy {minis['buy']} minis, get {minis['pct'] * 100:.0f}% off — confirm this mini qualifies")
+        for x in cat_codes:   # a code on a whole category (Dec 22, 2026)
+            if (best is None or x["pct"] > best[0]) and C.in_category(r, x["category"]):
+                best = (x["pct"], x["label"])
         for x in manual:
             hit = r["product_id"] in (x.get("product_ids") or []) or (x.get("brand") and x["brand"].lower() == (r.get("brand") or "").lower())
             if hit and (best is None or float(x["pct"]) > best[0]):
@@ -1068,13 +1072,17 @@ def main():
         elif d_["kind"] == "multibuy":
             dl_parts.append(f"buy {d_['buy']} {d_['what']}, {p_} (minis priced at the deal, flagged to confirm)")
         else:
-            dl_parts.append(f"{d_['what']} {p_} (category deal; shows as markdowns)")
+            same_ = next((x for x in cat_codes if not d_.get("code") and x["pct"] == d_["pct"] and x["category"] in d_["what"].lower()), None)
+            how_ = (f"same deal as code {same_['code']}" if same_ else "shows as markdowns" if not d_.get("code") else
+                    f"needs code {d_['code']}: NOT in the prices" if d_ in cat_codes_unpriced else f"code {d_['code']} priced by the job")
+            dl_parts.append(f"{d_['what']} {p_} (category deal; {how_})")
     deal_txt = "; ".join(dl_parts)
     lines = [f"# Sephora daily watch, {day.isoformat()}{' (DRY RUN: nothing written to the Hub)' if a.dry_run else ''}", "",
              f"- Promo codes: {sale['text'] + ' (code ' + str(sale['code']) + ', ends ' + str(sale['ends']) + ')' if sale else ('none found' if sale_checked else 'NOT CHECKED (promo pages unreachable)')}",
              "- Markdowns today by brand (Sephora sale prices, priced by the job): " + (md_txt or "none"),
              "- Deals on Sephora's banners: " + (deal_txt or "none found"),
-             f"- Promo discounts applied: " + (", ".join(f"{'all other brands' if k == '*' else k}: {v[0] * 100:.0f}%" for k, v in disc.items()) or "none"),
+             f"- Promo discounts applied: " + (", ".join([f"{'all other brands' if k == '*' else k}: {v[0] * 100:.0f}%" for k, v in disc.items()]
+                                                         + [f"all {x['category']} {x['pct'] * 100:.0f}% (code {x['code']})" for x in cat_codes]) or "none"),
              f"- Sephora Sale page: {len(sp['products'])} items; {counts['sale_page_in_catalog']} in the catalog "
              f"({price_drops} newly on sale / cheaper), {len(sale_ended)} catalog sales ended, {len(new_products)} not in the "
              f"catalog ({counts['new_products_in_config']} from configured brands) -> new_products.json",

@@ -29,7 +29,8 @@ def main():
         if only not in names:
             sys.exit(f"--only must be one of {names}")
         names = [only]
-    brands = [b for b in json.load(open(os.path.join(HERE, "brands.json")))["brands"] if b.get("status") == "open" and b.get("qvc_url")]
+    brands = [b for b in json.load(open(os.path.join(HERE, "brands.json")))["brands"] if b.get("status") == "open" and b.get("qvc_url")
+              and b["slug"] not in (plan.get("skip_brands") or [])]
     try:
         todo = (json.load(open(sys.argv[sys.argv.index("--todo") + 1])) if "--todo" in sys.argv
                 else C.hub("GET", "/api/engine/docs/reader/qvc_todo").get("data") or {})

@@ -145,6 +145,29 @@ def units_from_includes(lines, brand=""):
     return sum(x["count"] for x in ps), len({(x["core"], x["size"]) for x in ps}) >= 2
 
 
+def share_of_one(ex, includes, brand=""):
+    """(units, share, same_item) of a pair for pricing. When QVC's Includes list says the item is n of ONE product ("Two 8-oz Phyto
+    Pumpkin Face + Body Scrubs"), the cost splits evenly and an old lead's or set's price share is ignored: B0DH98R2LJ kept
+    a 28% share from an earlier QVC item and showed 125% ROI instead of 28% (routine check, Dec 22, 2026)."""
+    uu = units_from_includes(includes, brand) if includes else None
+    if uu and uu[0] >= 2 and not uu[1]:
+        return uu[0], None, True
+    try:
+        u = int(float(ex.get("qvc_units") or 1))
+    except (TypeError, ValueError):
+        u = 1
+    try:
+        s = float(ex["qvc_share"]) if ex.get("qvc_share") not in (None, "") else None
+    except (TypeError, ValueError):
+        s = None
+    return u, s, False
+
+
+def skip_brands():
+    """Brand slugs whose QVC page isn't the brand's any more (read_plan.json skip_brands): not read, built or priced."""
+    return set(json.load(open(os.path.join(HERE, "read_plan.json"))).get("skip_brands") or [])
+
+
 def products_file(slug, brand_read):
     """The matcher's Sephora-format product list from a QVC brand page read."""
     prods = []
@@ -870,6 +893,7 @@ def main():
     seen = json.load(open(seen_path)) if os.path.exists(seen_path) else {}
     if a.new_only:
         have_keys = {(r["asin"], r["product_id"]) for r in C.hub_catalog_store("QVC")}
+    brands = [b for b in brands if b["slug"] not in skip_brands()]
     brands.sort(key=lambda b: -(b.get("nick_qvc") or {}).get("spend", 0))
     reads = qvc_reads(["brand:" + b["slug"] for b in brands])
     used, summary, all_rows = 0, [], []

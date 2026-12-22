@@ -14,5 +14,7 @@
   },
   "brands": "built_plus_unbuilt",
   "unbuilt_per_day": 20,
-  "contents_pages_per_day": 20
+  "contents_pages_per_day": 20,
+  "_skip_brands": "Brand pages that now open QVC's whole beauty list (about 1,000 items, none of the brand's; 20 pages each): not read, built or priced. Nick, Dec 22, 2026 (routine check item 1). Take a slug out when its page shows the brand again.",
+  "skip_brands": ["cay-skin", "josie-maran"]
 }

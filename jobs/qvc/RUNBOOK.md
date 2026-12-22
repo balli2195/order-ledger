@@ -15,6 +15,8 @@ Pick the store at the top of the Lead DB page (the select shows once there are t
   wait an hour or more.
 - Cost per Amazon unit = (QVC price + S&H) x share x Amazon pack. share = 1 / units for a duo / trio / twinpack of one
   product; a set of different pieces needs `extra.qvc_share` (Nick's lead cost share, or set by hand) or it isn't priced.
+  When the product page's Includes list says n of one product ("Two 8-oz ... Scrubs"), the split is 1 / n and any older
+  share is ignored (`share_of_one`, Dec 22, 2026: B0DH98R2LJ kept 28% from an earlier item and showed 125% ROI, real 28%).
   QVC Easy Pay is installments, not a discount; codes aren't applied.
 - Same filters as Sephora: ROI >= 15% (today's Buy Box, else lowest FBA, else 90-day average), live SP-API offers,
   live Listing Restrictions (open only), rank rule, decisions in the last 21 days, match-check gate, Lead Score
@@ -22,6 +24,10 @@ Pick the store at the top of the Lead DB page (the select shows once there are t
 - Match-check gate: posted only when Nick marked the pair OK, the pair came from his own QVC lead ("Nick lead <date>"),
   or the check passed it (`extra.verified` / `extra.screened`). Unchecked profitable pairs go to Hub doc
   `qvc_jobs/check_queue`.
+
+- Skipped brand pages (`skip_brands` in read_plan.json; Nick, Dec 22, 2026): Cay Skin and Josie Maran open QVC's whole
+  beauty list (about 1,000 items, none of the brand's, 20 pages each). They aren't read or built. Prices of other brands'
+  items in reads already saved are still used until the read is 2 days old. Take a slug out when its page is right again.
 
 ## Steps
 1. Engine key: `ENGINE_KEY=$(security find-generic-password -s hub-engine-key -w)` (plus keepa-api-key and the

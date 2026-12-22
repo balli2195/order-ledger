@@ -704,8 +704,39 @@ def parse_deals(banners: list[dict], brands: list[str], ref_day: dt.date | None 
                 k = ("category", name.lower(), pct)
                 if k not in seen:
                     seen.add(k)
-                    out.append({"kind": "category", "what": name, "pct": pct / 100, "up_to": bool(upto), "text": b["text"]})
+                    mc = re.search(r"\bcode\s+([A-Z0-9]{4,})", t)
+                    out.append({"kind": "category", "what": name, "pct": pct / 100, "up_to": bool(upto), "text": b["text"],
+                                **({"code": mc.group(1)} if mc else {})})
     return out
+
+
+# A code for a whole category ("20% off ALL fragrance with code ALLSCENTS", Dec 14-24, 2026) isn't a markdown: Sephora takes
+# it off at checkout, so the job has to (Nick, Dec 22, 2026, routine check item 2). Lead DB pairs have no category, so it's
+# read from the product name; only fragrance names say so reliably. Codes on other categories are reported, not priced.
+FRAGRANCE_RE = re.compile(r"\b(?:eau de (?:parfum|toilette|cologne)|parfum|perfume|cologne|edp|edt|(?:body|hair)[ &+and]* mist|"
+                          r"fragrance (?:mist|set|sampler|discovery|coffret|layering|tray))\b", re.I)
+CATEGORY_NAMES = {"fragrance": FRAGRANCE_RE}
+
+
+def category_codes(deals: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(priced, not_priced) category deals that need a code. Priced: 'NN% off ALL <category>' (not 'up to', not 'select')
+    in a category the product name can tell: {category, pct, code, label}."""
+    priced, rest = [], []
+    for d in deals:
+        if d.get("kind") != "category" or not d.get("code"):
+            continue
+        cat = next((c for c in CATEGORY_NAMES if re.match(rf"all\s+{c}s?\b", d["what"], re.I)), None)
+        if not cat or d.get("up_to"):
+            rest.append(d)
+            continue
+        priced.append({"category": cat, "pct": d["pct"], "code": d["code"],
+                       "label": f"code {d['code']}: {d['pct'] * 100:.0f}% off all {cat}; Sephora may leave some brands out (often CHANEL)"})
+    return priced, rest
+
+
+def in_category(row: dict, category: str) -> bool:
+    rx = CATEGORY_NAMES.get(category)
+    return bool(rx and rx.search(str(row.get("sephora_name") or "")))
 
 
 MINI_RE = re.compile(r"\bmini\b|\bminis\b|travel size|deluxe sample", re.I)

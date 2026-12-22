@@ -40,6 +40,10 @@ import slow_seller  # noqa: E402
 from daily_watch import rank_rule, flags_of, COLLECTOR_MAX_HOURS, COLLECTOR_HOURS  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qvc_match as QM  # noqa: E402
+_env = {k: os.environ.get(k) for k in ("SEPH_DATA", "SEPH_STATE")}
+from qvc_build import share_of_one, skip_brands  # noqa: E402
+for _k, _v in _env.items():   # qvc_build points the Sephora modules at its own folder; this job keeps the shared one
+    os.environ.pop(_k, None) if _v is None else os.environ.__setitem__(_k, _v)
 
 PREFILTER, CAND_MIN, DECIDED_DAYS, READ_MAX_DAYS = 0.15, 0.10, 21, 2
 GONE_DAYS = 14   # Nick, Dec 9, 2026 (option 1): sold out or off its brand page this long -> pair set inactive, never deleted
@@ -113,11 +117,12 @@ def main():
     # ---- 2. QVC prices (brand reads) and S&H (product reads)
     slugs = sorted({(brands_cfg.get(r["brand"]) or {}).get("slug") for r in cat} - {None})   # all pairs: retired ones may come back
     breads = qvc_reads(["brand:" + s for s in slugs])
-    today_px, stale_brands = {}, []
+    today_px, stale_brands, skipped = {}, [], skip_brands()
     for s in slugs:
         rd = breads.get("brand:" + s)
         if not rd or age_days(rd["read_at"]) > READ_MAX_DAYS:
-            stale_brands.append(s)
+            if s not in skipped:
+                stale_brands.append(s)
             continue
         for it in rd["data"].get("items") or []:
             today_px[it["item"]] = it
@@ -209,9 +214,8 @@ def main():
         full = was if was and was > price else price
         # one QVC item = qvc_units Amazon units (a duo of one product = 2); a set of different pieces needs its price
         # share (extra.qvc_share, the fraction of the item's cost this listing takes) or it isn't priced
-        u = int(C.fnum(ex.get("qvc_units")) or 1)
-        share = C.fnum(ex.get("qvc_share"))
-        if ex.get("qvc_set") and not share and r.get("match_ok") is not True:
+        u, share, same = share_of_one(ex, ((preads.get(item) or {}).get("data") or {}).get("includes") or ex.get("qvc_includes"), r.get("brand") or "")
+        if ex.get("qvc_set") and not same and not share and r.get("match_ok") is not True:
             return None, ("QVC set of different pieces: set contents unread" if ex.get("set_hold")
                           else "QVC set of different pieces: price share of this piece not set")
         frac = share if share else 1 / u
@@ -221,7 +225,7 @@ def main():
                + (f", x{pq} (Amazon {pq}-pack)" if pq > 1 else "")
                + ("; set of different pieces priced as one buy, pieces: " + ", ".join(
                    f"https://www.amazon.com/dp/{x['asin']} (Buy Box ${x.get('buybox') or 0:.2f})" for x in ex["set_pieces"])
-                  if ex.get("set_split") and ex.get("set_pieces") else ""))
+                  if ex.get("set_split") and ex.get("set_pieces") and not same else ""))
         return (round((price + sh) * frac * pq, 2), round((full + sh) * frac * pq, 2), lab, item), None
 
     # ---- 3. Amazon prices: Keepa recorder, then own Keepa pulls
@@ -437,7 +441,9 @@ def main():
     # (freshly read) brand page is checked for GONE_DAYS days, then set inactive with extra.qvc_retired. It stays in the
     # Lead DB. A retired pair whose item is back on its brand page and not sold out is switched on again. A product that
     # comes back under a new item number is matched as a new item by qvc_build.py --new-only (Nick's lead pairs relink).
-    fresh_brand = {s_ for s_ in slugs if s_ not in stale_brands and ("brand:" + s_) in breads}
+    # a skipped page lists other brands' items: their prices are used while the read is fresh, but it says nothing about
+    # its own brand's items (no sold-out marks from it)
+    fresh_brand = {s_ for s_ in slugs if s_ not in skipped and s_ not in stale_brands and ("brand:" + s_) in breads}
     life = []
     for r in cat:
         slug = (brands_cfg.get(r["brand"]) or {}).get("slug")
